@@ -1,0 +1,34 @@
+{
+  "description": "One kind of data the app collects, as App Store Connect's privacy questions ask it.",
+  "properties": {
+    "data_type": {
+      "maxLength": 100,
+      "minLength": 1,
+      "title": "Data Type",
+      "type": "string"
+    },
+    "linked_to_user": {
+      "default": false,
+      "title": "Linked To User",
+      "type": "boolean"
+    },
+    "purposes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Purposes",
+      "type": "array"
+    },
+    "used_for_tracking": {
+      "default": false,
+      "title": "Used For Tracking",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "data_type"
+  ],
+  "title": "PrivacyAnswer",
+  "type": "object"
+}

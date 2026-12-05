@@ -24,10 +24,16 @@ def load_exporter() -> ModuleType:
     return module
 
 
+def forbidden_strings() -> list[str]:
+    """Local paths in plain and JSON-escaped form (backslashes are doubled in JSON on Windows)."""
+    paths = [str(ROOT), str(Path.home())]
+    return [form for p in paths for form in (p, json.dumps(p)[1:-1])]
+
+
 def on_disk() -> dict[str, str]:
     """Every exported file as relative path -> text, read with `\\n` endings untouched."""
     return {
-        p.relative_to(SCHEMAS).as_posix(): p.read_bytes().decode("utf-8")
+        p.relative_to(SCHEMAS).as_posix(): p.read_bytes().decode("utf-8").replace("\r\n", "\n")
         for p in SCHEMAS.rglob("*.json")
     }
 
@@ -50,7 +56,8 @@ def test_export_is_deterministic_and_clean() -> None:
     for path, text in first.items():
         assert text.endswith("\n") and "\r" not in text, path
         assert json.loads(text) is not None
-        assert str(ROOT) not in text, f"{path} contains an absolute path"
+        for private in forbidden_strings():
+            assert private not in text, f"{path} contains a local path"
 
 
 def test_sixteen_events_and_a_union() -> None:
@@ -88,3 +95,32 @@ def test_validation_and_serialization_schemas_agree() -> None:
             assert exporter.model_schema(model, "validation") == exporter.model_schema(
                 model, "serialization"
             ), f"{model.__name__}: export *.input.json and *.output.json separately"
+
+
+def iter_objects(node: object, name: str = "") -> list[tuple[str, dict[str, object]]]:
+    """Every dict with `properties` in a schema, with a label."""
+    found: list[tuple[str, dict[str, object]]] = []
+    if isinstance(node, dict):
+        if isinstance(node.get("properties"), dict):
+            found.append((name, node))
+        for key, value in node.items():
+            found += iter_objects(value, key)
+    elif isinstance(node, list):
+        for item in node:
+            found += iter_objects(item, name)
+    return found
+
+
+def test_discriminators_are_required() -> None:
+    files = on_disk()
+    for event in events.EVENT_TYPES:
+        assert "kind" in json.loads(files[f"events/{event.__name__}.json"])["required"]
+    for name in ("TextPart", "ImagePart"):
+        assert "type" in json.loads(files[f"messages/{name}.json"])["required"]
+    # No single-value kind/type field may stay optional in any exported schema or $def.
+    for path, text in files.items():
+        for label, node in iter_objects(json.loads(text)):
+            for field in ("kind", "type"):
+                prop = node["properties"].get(field)  # type: ignore[attr-defined]
+                if isinstance(prop, dict) and "const" in prop:
+                    assert field in node.get("required", []), f"{path}: {label}.{field}"

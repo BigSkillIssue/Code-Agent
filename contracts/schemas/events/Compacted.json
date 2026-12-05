@@ -34,11 +34,12 @@
     }
   },
   "required": [
-    "session_id",
-    "ts",
+    "kind",
     "level",
+    "session_id",
+    "tokens_after",
     "tokens_before",
-    "tokens_after"
+    "ts"
   ],
   "title": "Compacted",
   "type": "object"

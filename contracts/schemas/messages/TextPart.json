@@ -13,7 +13,8 @@
     }
   },
   "required": [
-    "text"
+    "text",
+    "type"
   ],
   "title": "TextPart",
   "type": "object"

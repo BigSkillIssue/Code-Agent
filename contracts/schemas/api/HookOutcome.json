@@ -1,0 +1,17 @@
+{
+  "description": "What the hooks for one event decided.",
+  "properties": {
+    "block": {
+      "default": false,
+      "title": "Block",
+      "type": "boolean"
+    },
+    "message": {
+      "default": "",
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "title": "HookOutcome",
+  "type": "object"
+}

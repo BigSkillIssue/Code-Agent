@@ -1,6 +1,18 @@
 {
   "files": [
     {
+      "file": "api/Attachment.json",
+      "source": "forge.runtime.attachments:Attachment"
+    },
+    {
+      "file": "api/HookOutcome.json",
+      "source": "forge.hooks:HookOutcome"
+    },
+    {
+      "file": "api/Report.json",
+      "source": "forge.pipeline:Report"
+    },
+    {
       "file": "app/AppManifest.json",
       "source": "forge.app_manifest:AppManifest"
     },
@@ -195,6 +207,30 @@
     {
       "file": "ports/Turn.json",
       "source": "forge.ports:Turn"
+    },
+    {
+      "file": "structured/apple_listing.PrivacyAnswer.json",
+      "source": "forge.apple_listing:PrivacyAnswer"
+    },
+    {
+      "file": "structured/apple_review.ReviewAnswer.json",
+      "source": "forge.apple_review:ReviewAnswer"
+    },
+    {
+      "file": "structured/blueprint.Blueprint.json",
+      "source": "forge.blueprint:Blueprint"
+    },
+    {
+      "file": "structured/checks.Verdict.json",
+      "source": "forge.checks:Verdict"
+    },
+    {
+      "file": "structured/pipeline.ReviewAnswer.json",
+      "source": "forge.pipeline:ReviewAnswer"
+    },
+    {
+      "file": "structured/release_review.ReviewAnswer.json",
+      "source": "forge.release_review:ReviewAnswer"
     },
     {
       "file": "tools/app_check.json",

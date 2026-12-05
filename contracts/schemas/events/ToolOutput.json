@@ -30,10 +30,11 @@
     }
   },
   "required": [
-    "session_id",
-    "ts",
     "call_id",
-    "text"
+    "kind",
+    "session_id",
+    "text",
+    "ts"
   ],
   "title": "ToolOutput",
   "type": "object"

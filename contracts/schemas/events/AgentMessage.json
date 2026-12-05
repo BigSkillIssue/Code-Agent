@@ -34,11 +34,12 @@
     }
   },
   "required": [
+    "kind",
     "session_id",
-    "ts",
-    "to",
     "summary",
-    "text"
+    "text",
+    "to",
+    "ts"
   ],
   "title": "AgentMessage",
   "type": "object"

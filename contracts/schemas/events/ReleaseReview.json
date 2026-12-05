@@ -106,11 +106,12 @@
     }
   },
   "required": [
+    "kind",
     "session_id",
-    "ts",
     "stage",
-    "verdict",
-    "summary"
+    "summary",
+    "ts",
+    "verdict"
   ],
   "title": "ReleaseReview",
   "type": "object"

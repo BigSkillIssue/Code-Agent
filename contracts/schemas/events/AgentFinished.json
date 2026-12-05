@@ -34,11 +34,12 @@
     }
   },
   "required": [
-    "session_id",
-    "ts",
+    "kind",
+    "report",
     "role",
+    "session_id",
     "status",
-    "report"
+    "ts"
   ],
   "title": "AgentFinished",
   "type": "object"

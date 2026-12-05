@@ -81,9 +81,10 @@
     }
   },
   "required": [
+    "kind",
+    "questions",
     "session_id",
-    "ts",
-    "questions"
+    "ts"
   ],
   "title": "QuestionAsked",
   "type": "object"

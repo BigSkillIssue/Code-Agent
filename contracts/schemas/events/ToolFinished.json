@@ -19,8 +19,9 @@
         }
       },
       "required": [
+        "data_b64",
         "media_type",
-        "data_b64"
+        "type"
       ],
       "title": "ImagePart",
       "type": "object"
@@ -108,9 +109,10 @@
     }
   },
   "required": [
+    "kind",
+    "result",
     "session_id",
-    "ts",
-    "result"
+    "ts"
   ],
   "title": "ToolFinished",
   "type": "object"

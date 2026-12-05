@@ -30,10 +30,11 @@
     }
   },
   "required": [
+    "kind",
+    "ok",
     "session_id",
-    "ts",
     "step_id",
-    "ok"
+    "ts"
   ],
   "title": "StepDone",
   "type": "object"

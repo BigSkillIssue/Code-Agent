@@ -39,8 +39,9 @@
         }
       },
       "required": [
+        "data_b64",
         "media_type",
-        "data_b64"
+        "type"
       ],
       "title": "ImagePart",
       "type": "object"
@@ -342,7 +343,8 @@
         }
       },
       "required": [
-        "text"
+        "text",
+        "type"
       ],
       "title": "TextPart",
       "type": "object"

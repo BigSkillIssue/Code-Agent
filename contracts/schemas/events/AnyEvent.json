@@ -36,11 +36,12 @@
         }
       },
       "required": [
-        "session_id",
-        "ts",
+        "kind",
+        "report",
         "role",
+        "session_id",
         "status",
-        "report"
+        "ts"
       ],
       "title": "AgentFinished",
       "type": "object"
@@ -81,11 +82,12 @@
         }
       },
       "required": [
+        "kind",
         "session_id",
-        "ts",
-        "to",
         "summary",
-        "text"
+        "text",
+        "to",
+        "ts"
       ],
       "title": "AgentMessage",
       "type": "object"
@@ -126,11 +128,12 @@
         }
       },
       "required": [
-        "session_id",
-        "ts",
+        "kind",
         "level",
+        "session_id",
+        "tokens_after",
         "tokens_before",
-        "tokens_after"
+        "ts"
       ],
       "title": "Compacted",
       "type": "object"
@@ -163,9 +166,10 @@
         }
       },
       "required": [
+        "kind",
+        "message",
         "session_id",
-        "ts",
-        "message"
+        "ts"
       ],
       "title": "ErrorEvent",
       "type": "object"
@@ -285,11 +289,12 @@
         }
       },
       "required": [
+        "kind",
         "session_id",
-        "ts",
         "stage",
-        "verdict",
-        "summary"
+        "summary",
+        "ts",
+        "verdict"
       ],
       "title": "GuidelineReview",
       "type": "object"
@@ -313,8 +318,9 @@
         }
       },
       "required": [
+        "data_b64",
         "media_type",
-        "data_b64"
+        "type"
       ],
       "title": "ImagePart",
       "type": "object"
@@ -411,9 +417,10 @@
         }
       },
       "required": [
+        "kind",
         "session_id",
-        "ts",
-        "text"
+        "text",
+        "ts"
       ],
       "title": "ModelDelta",
       "type": "object"
@@ -448,9 +455,10 @@
         }
       },
       "required": [
+        "kind",
+        "message",
         "session_id",
         "ts",
-        "message",
         "usage"
       ],
       "title": "ModelDone",
@@ -509,9 +517,10 @@
         }
       },
       "required": [
+        "kind",
+        "plan",
         "session_id",
-        "ts",
-        "plan"
+        "ts"
       ],
       "title": "PlanUpdated",
       "type": "object"
@@ -597,9 +606,10 @@
         }
       },
       "required": [
+        "kind",
+        "questions",
         "session_id",
-        "ts",
-        "questions"
+        "ts"
       ],
       "title": "QuestionAsked",
       "type": "object"
@@ -710,11 +720,12 @@
         }
       },
       "required": [
+        "kind",
         "session_id",
-        "ts",
         "stage",
-        "verdict",
-        "summary"
+        "summary",
+        "ts",
+        "verdict"
       ],
       "title": "ReleaseReview",
       "type": "object"
@@ -751,10 +762,11 @@
         }
       },
       "required": [
-        "session_id",
-        "ts",
+        "kind",
         "ok",
-        "report"
+        "report",
+        "session_id",
+        "ts"
       ],
       "title": "SessionDone",
       "type": "object"
@@ -863,10 +875,11 @@
         }
       },
       "required": [
+        "kind",
+        "ok",
         "session_id",
-        "ts",
         "step_id",
-        "ok"
+        "ts"
       ],
       "title": "StepDone",
       "type": "object"
@@ -956,7 +969,8 @@
         }
       },
       "required": [
-        "text"
+        "text",
+        "type"
       ],
       "title": "TextPart",
       "type": "object"
@@ -1021,9 +1035,10 @@
         }
       },
       "required": [
+        "kind",
         "session_id",
-        "ts",
-        "todos"
+        "todos",
+        "ts"
       ],
       "title": "TodosUpdated",
       "type": "object"
@@ -1080,9 +1095,10 @@
         }
       },
       "required": [
+        "kind",
+        "result",
         "session_id",
-        "ts",
-        "result"
+        "ts"
       ],
       "title": "ToolFinished",
       "type": "object"
@@ -1119,10 +1135,11 @@
         }
       },
       "required": [
-        "session_id",
-        "ts",
         "call_id",
-        "text"
+        "kind",
+        "session_id",
+        "text",
+        "ts"
       ],
       "title": "ToolOutput",
       "type": "object"
@@ -1210,9 +1227,10 @@
         }
       },
       "required": [
+        "call",
+        "kind",
         "session_id",
-        "ts",
-        "call"
+        "ts"
       ],
       "title": "ToolStarted",
       "type": "object"

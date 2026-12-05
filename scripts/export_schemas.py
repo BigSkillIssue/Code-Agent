@@ -7,8 +7,23 @@ from typing import Any
 
 from pydantic import BaseModel, TypeAdapter
 
-from forge import app_manifest, config, events, plan, ports, todos
+from forge import (
+    app_manifest,
+    apple_listing,
+    apple_review,
+    blueprint,
+    checks,
+    config,
+    events,
+    hooks,
+    pipeline,
+    plan,
+    ports,
+    release_review,
+    todos,
+)
 from forge.providers import base
+from forge.runtime import attachments
 from forge.tools import REGISTRY
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,6 +74,25 @@ EVENT_MODELS: tuple[type[BaseModel], ...] = (
 APP_MODELS: tuple[type[BaseModel], ...] = (app_manifest.AppManifest, app_manifest.ManifestProblem)
 CONFIG_MODELS: tuple[type[BaseModel], ...] = (config.ForgeConfig,)
 
+API_MODELS: tuple[type[BaseModel], ...] = (
+    pipeline.Report,
+    attachments.Attachment,
+    hooks.HookOutcome,
+)
+# Models of structured model answers; three modules define a `ReviewAnswer`, so files are named
+# `<module>.<Class>`.
+STRUCTURED_MODELS: tuple[type[BaseModel], ...] = (
+    checks.Verdict,
+    blueprint.Blueprint,
+    pipeline.ReviewAnswer,
+    apple_review.ReviewAnswer,
+    release_review.ReviewAnswer,
+    apple_listing.PrivacyAnswer,
+)
+# Literal fields that tell a reader which variant a JSON object is; the parser rejects objects
+# without them, so the schema must require them although pydantic gives them a default.
+DISCRIMINATORS = ("kind", "type")
+
 GROUPS: tuple[tuple[str, tuple[type[BaseModel], ...]], ...] = (
     ("events", EVENT_MODELS),
     ("messages", MESSAGE_MODELS),
@@ -66,6 +100,8 @@ GROUPS: tuple[tuple[str, tuple[type[BaseModel], ...]], ...] = (
     ("ports", PORT_MODELS),
     ("config", CONFIG_MODELS),
     ("app", APP_MODELS),
+    ("api", API_MODELS),
+    ("structured", STRUCTURED_MODELS),
 )
 
 
@@ -79,9 +115,27 @@ def source_of(model: type[BaseModel]) -> str:
     return f"{model.__module__}:{model.__qualname__}"
 
 
+def require_discriminators(node: Any) -> None:
+    """Mark single-value `kind`/`type` fields as required, everywhere in a schema."""
+    if isinstance(node, list):
+        for item in node:
+            require_discriminators(item)
+    elif isinstance(node, dict):
+        props = node.get("properties")
+        if isinstance(props, dict):
+            for name in DISCRIMINATORS:
+                field = props.get(name)
+                if isinstance(field, dict) and "const" in field:
+                    node["required"] = sorted({*node.get("required", []), name})
+        for value in node.values():
+            require_discriminators(value)
+
+
 def model_schema(model: type[BaseModel], mode: Any = MODE) -> dict[str, Any]:
     """JSON Schema of one pydantic model (the same call `forge config schema` uses)."""
-    return model.model_json_schema(mode=mode)
+    schema = model.model_json_schema(mode=mode)
+    require_discriminators(schema)
+    return schema
 
 
 def tool_entries() -> dict[str, tuple[str, str]]:
@@ -99,9 +153,14 @@ def build_schemas() -> dict[str, str]:
     entries: dict[str, tuple[str, str]] = {}
     for group, models in GROUPS:
         for model in models:
-            path = f"{group}/{model.__name__}.json"
+            module = model.__module__.rsplit(".", 1)[-1]
+            stem = f"{module}.{model.__name__}" if group == "structured" else model.__name__
+            path = f"{group}/{stem}.json"
+            if path in entries:
+                raise SystemExit(f"schema name collision: {path} ({source_of(model)})")
             entries[path] = (source_of(model), dump(model_schema(model)))
     union = TypeAdapter(events.AnyEvent).json_schema(mode=MODE)
+    require_discriminators(union)
     entries["events/AnyEvent.json"] = ("forge.events:AnyEvent", dump(union))
     entries.update(tool_entries())
     index = [{"file": path, "source": entries[path][0]} for path in sorted(entries)]
@@ -110,9 +169,8 @@ def build_schemas() -> dict[str, str]:
     return files
 
 
-def write_schemas(out_dir: Path = OUT_DIR) -> list[str]:
+def write_schemas(files: dict[str, str], out_dir: Path = OUT_DIR) -> list[str]:
     """Write all schemas and delete stale files; returns the relative paths that changed."""
-    files = build_schemas()
     changed: list[str] = []
     for rel, text in files.items():
         target = out_dir / rel
@@ -127,13 +185,17 @@ def write_schemas(out_dir: Path = OUT_DIR) -> list[str]:
         if rel not in files:
             path.unlink()
             changed.append(rel)
+    for folder in sorted(out_dir.rglob("*"), reverse=True):
+        if folder.is_dir() and not any(folder.iterdir()):
+            folder.rmdir()
     return changed
 
 
 def main() -> int:
     """Regenerate contracts/schemas and report how many files changed."""
-    changed = write_schemas()
-    print(f"{len(build_schemas())} schema files, {len(changed)} changed")
+    files = build_schemas()
+    changed = write_schemas(files)
+    print(f"{len(files)} schema files, {len(changed)} changed")
     return 0
 
 

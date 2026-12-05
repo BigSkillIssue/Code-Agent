@@ -28,7 +28,7 @@ Do not read the whole of `docs/` every session; read what the step card points t
   Forge Web cards W24 ff., and the rules for working on both branches.
 - `docs/UMBAU.md`: the migration of Forge and Forge Web to TypeScript, Go and Rust (cards U.. on `main`, UW.. on
   the Forge Web branch), approved by the user on 2026-12-05; see *The migration* below. `ts/` is the TypeScript
-  workspace, `contracts/` the language-neutral contracts exported from Python, `rust/` the Rust helpers, and
+  workspace, `contracts/` the language-neutral contracts exported from Python (generated data: rule 8 does not apply, never edit by hand), `rust/` the Rust helpers, and
   `.claude/agents/` the subagent roles that build them.
 - When `PROGRESS.md` says "Next step: none", every card is done: read its *Open issues* (and Forge Web's) and ask
   the user what comes next instead of inventing steps.

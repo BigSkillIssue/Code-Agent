@@ -26,9 +26,10 @@
     }
   },
   "required": [
+    "kind",
+    "message",
     "session_id",
-    "ts",
-    "message"
+    "ts"
   ],
   "title": "ErrorEvent",
   "type": "object"

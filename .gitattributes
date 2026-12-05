@@ -2,3 +2,6 @@
 # CRLF a Windows batch file needs); the Gradle wrapper is binary.
 src/forge/templates/** text=auto eol=lf
 src/forge/templates/**/*.jar binary
+
+# Generated contracts are compared byte for byte by their tests (migration, docs/UMBAU.md).
+contracts/** text eol=lf

@@ -60,9 +60,10 @@
     }
   },
   "required": [
+    "kind",
     "session_id",
-    "ts",
-    "todos"
+    "todos",
+    "ts"
   ],
   "title": "TodosUpdated",
   "type": "object"

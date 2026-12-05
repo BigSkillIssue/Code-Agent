@@ -245,9 +245,10 @@
     }
   },
   "required": [
+    "kind",
+    "plan",
     "session_id",
-    "ts",
-    "plan"
+    "ts"
   ],
   "title": "PlanUpdated",
   "type": "object"
