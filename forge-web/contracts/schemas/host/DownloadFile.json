@@ -1,0 +1,27 @@
+{
+  "description": "One file an app's website offers for download (W39), with its size and SHA-256.",
+  "properties": {
+    "name": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9A-F]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size": {
+      "minimum": 0,
+      "title": "Size",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "size",
+    "sha256"
+  ],
+  "title": "DownloadFile",
+  "type": "object"
+}

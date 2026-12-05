@@ -1,0 +1,280 @@
+{
+  "$defs": {
+    "AppleBuildResult": {
+      "description": "What a build, a test run or an archive of an Apple project ended with.",
+      "properties": {
+        "action": {
+          "enum": [
+            "build",
+            "test",
+            "archive"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "artifact": {
+          "default": "",
+          "title": "Artifact",
+          "type": "string"
+        },
+        "issues": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AppleIssue"
+          },
+          "title": "Issues",
+          "type": "array"
+        },
+        "log_tail": {
+          "default": "",
+          "title": "Log Tail",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "ipados",
+            "macos",
+            "watchos"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "scheme": {
+          "title": "Scheme",
+          "type": "string"
+        },
+        "tests_failed": {
+          "default": 0,
+          "title": "Tests Failed",
+          "type": "integer"
+        },
+        "tests_run": {
+          "default": 0,
+          "title": "Tests Run",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ok",
+        "platform",
+        "action",
+        "scheme"
+      ],
+      "title": "AppleBuildResult",
+      "type": "object"
+    },
+    "AppleIssue": {
+      "description": "A compiler, linker or build-system message.",
+      "properties": {
+        "file": {
+          "default": "",
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "default": 0,
+          "title": "Line",
+          "type": "integer"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "message"
+      ],
+      "title": "AppleIssue",
+      "type": "object"
+    },
+    "AppleScreen": {
+      "description": "A screenshot of the app on a simulated device (or on the Mac).",
+      "properties": {
+        "dark": {
+          "title": "Dark",
+          "type": "boolean"
+        },
+        "device": {
+          "title": "Device",
+          "type": "string"
+        },
+        "image": {
+          "$ref": "#/$defs/ImagePart"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "ipados",
+            "macos",
+            "watchos"
+          ],
+          "title": "Platform",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "device",
+        "dark",
+        "image"
+      ],
+      "title": "AppleScreen",
+      "type": "object"
+    },
+    "ExportResult": {
+      "description": "How an export went; the file itself is sent like an archive.",
+      "properties": {
+        "artifact": {
+          "default": "",
+          "title": "Artifact",
+          "type": "string"
+        },
+        "file_name": {
+          "default": "",
+          "maxLength": 200,
+          "title": "File Name",
+          "type": "string"
+        },
+        "log_tail": {
+          "default": "",
+          "maxLength": 100000,
+          "title": "Log Tail",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "macos"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "size": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "ok",
+        "platform"
+      ],
+      "title": "ExportResult",
+      "type": "object"
+    },
+    "ImagePart": {
+      "description": "An image inside a message, base64 encoded.",
+      "properties": {
+        "data_b64": {
+          "title": "Data B64",
+          "type": "string"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "media_type",
+        "data_b64"
+      ],
+      "title": "ImagePart",
+      "type": "object"
+    }
+  },
+  "description": "How a job ended. `ok` is False when it could not run at all (no VM, no Xcode); a build\nthat ran and failed is ok with a failed `build`.",
+  "properties": {
+    "build": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AppleBuildResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "error": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Error",
+      "type": "string"
+    },
+    "export": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExportResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "hint": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Hint",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "screen": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AppleScreen"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Seconds",
+      "type": "number"
+    }
+  },
+  "required": [
+    "ok"
+  ],
+  "title": "JobResult",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "Results come from a Mac that ran someone's code: keep them small and well formed.",
+      "fields": [],
+      "name": "bounded"
+    }
+  ]
+}

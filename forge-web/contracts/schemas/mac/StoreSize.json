@@ -1,0 +1,23 @@
+{
+  "description": "An exact size the App Store takes for a screenshot, in pixels.",
+  "properties": {
+    "height": {
+      "maximum": 8000,
+      "minimum": 100,
+      "title": "Height",
+      "type": "integer"
+    },
+    "width": {
+      "maximum": 8000,
+      "minimum": 100,
+      "title": "Width",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "width",
+    "height"
+  ],
+  "title": "StoreSize",
+  "type": "object"
+}

@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "An agent Forge's lead may use (W53): written as a Forge agent file into the sandbox.",
+  "properties": {
+    "applies_to": {
+      "default": "always",
+      "enum": [
+        "always",
+        "product",
+        "ui"
+      ],
+      "title": "Applies To",
+      "type": "string"
+    },
+    "description": {
+      "default": "",
+      "maxLength": 300,
+      "title": "Description",
+      "type": "string"
+    },
+    "models": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 8,
+      "title": "Models",
+      "type": "array"
+    },
+    "name": {
+      "pattern": "^[a-z0-9-]{1,32}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "policy": {
+      "default": "recommended",
+      "enum": [
+        "required",
+        "recommended"
+      ],
+      "title": "Policy",
+      "type": "string"
+    },
+    "prompt": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Prompt",
+      "type": "string"
+    },
+    "tools": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 60,
+      "title": "Tools",
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "prompt"
+  ],
+  "title": "AgentSpec",
+  "type": "object"
+}

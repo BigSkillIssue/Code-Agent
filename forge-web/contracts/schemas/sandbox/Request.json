@@ -1,0 +1,31 @@
+{
+  "description": "A call the other side answers with exactly one Response with the same id.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "integer"
+    },
+    "method": {
+      "title": "Method",
+      "type": "string"
+    },
+    "params": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Params",
+      "type": "object"
+    },
+    "type": {
+      "const": "request",
+      "default": "request",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "method"
+  ],
+  "title": "Request",
+  "type": "object"
+}

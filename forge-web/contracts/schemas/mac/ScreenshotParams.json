@@ -1,0 +1,74 @@
+{
+  "$defs": {
+    "StoreSize": {
+      "description": "An exact size the App Store takes for a screenshot, in pixels.",
+      "properties": {
+        "height": {
+          "maximum": 8000,
+          "minimum": 100,
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 8000,
+          "minimum": 100,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "title": "StoreSize",
+      "type": "object"
+    }
+  },
+  "description": "Start the app on a device (or the Mac) and take a picture; with `fit`, made exactly that\nsize for the App Store (scaled, padded, without transparency).",
+  "properties": {
+    "dark": {
+      "default": false,
+      "title": "Dark",
+      "type": "boolean"
+    },
+    "device": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Device"
+    },
+    "fit": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/StoreSize"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "platform": {
+      "enum": [
+        "ios",
+        "ipados",
+        "macos",
+        "watchos"
+      ],
+      "title": "Platform",
+      "type": "string"
+    }
+  },
+  "required": [
+    "platform"
+  ],
+  "title": "ScreenshotParams",
+  "type": "object"
+}

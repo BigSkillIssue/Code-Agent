@@ -1,0 +1,29 @@
+{
+  "description": "A message on a `pty` channel that changes the terminal size.",
+  "properties": {
+    "cols": {
+      "maximum": 500,
+      "minimum": 10,
+      "title": "Cols",
+      "type": "integer"
+    },
+    "rows": {
+      "maximum": 200,
+      "minimum": 4,
+      "title": "Rows",
+      "type": "integer"
+    },
+    "type": {
+      "const": "resize",
+      "default": "resize",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "cols",
+    "rows"
+  ],
+  "title": "PtyResize",
+  "type": "object"
+}

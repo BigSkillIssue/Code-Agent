@@ -1,0 +1,78 @@
+{
+  "encryption_key_hex": "c330bc0e6cbdaf548645ff10d43b8248",
+  "fernet_key_b64": "Vd56QIU4l71-h4-A1tHtcsMwvA5sva9UhkX_ENQ7gkg=",
+  "generate": [
+    {
+      "iv_hex": "01010101010101010101010101010101",
+      "plaintext": "hello",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAAQEBAQEBAQEBAQEBAQEBAf5kNUp3fNI6CC_LiE9yUWZRawotG4DUvD5CEgJfXEVEwItgfR8yFZ4YKQJp4tFseg=="
+    },
+    {
+      "iv_hex": "02020202020202020202020202020202",
+      "plaintext": "",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAAgICAgICAgICAgICAgICAoTUtX2G8q5HCqoAQLmcPPWkzZurfZYZAIFyQdeKdQKDxG0pUUVx5wYM0N8hO1f7VQ=="
+    },
+    {
+      "iv_hex": "03030303030303030303030303030303",
+      "plaintext": "Grüße 日本語 🔐",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAAwMDAwMDAwMDAwMDAwMDA4-x7ja47WBG4qs7QKnJpwt4nDMu7Jg0L4jEWRPciOEfwahLGv5i4i68BUyzgxETFp8pxsUoCygzg5ekN5hv50M="
+    },
+    {
+      "iv_hex": "04040404040404040404040404040404",
+      "plaintext": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EABAQEBAQEBAQEBAQEBAQEBHypxMmyQrNSG-Wejz2JQS3yx54YrUeq8KahA1WXvulSFXkPB0gB1LMT8MMlX-SJH26ObC4lH15z6eOM1nQCiYLZOIM_l7eWb1znjWLLWk33slZntZCeSWtV-rOcO2MIm9jRu2QE_Hl7L26ak9FxUapKdIMxOGz4RtEslnlHiOxor1B9L0IL0FhmmIsv3rsUyQ=="
+    },
+    {
+      "iv_hex": "05050505050505050505050505050505",
+      "plaintext": "{\"KEY\": \"value with \\\"quotes\\\"\"}",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EABQUFBQUFBQUFBQUFBQUFBbrukRp11vRbvYaWQlLDRX70eIOnQUpD4hkcphIcuEXs5DeVaoodkazPq4h3DtENoulIPU9jekTdfgJQlf30yCm28aFOrqavaq-VgTIsKMes"
+    }
+  ],
+  "how": "Vault.encrypt: Fernet (cryptography's spec). The Fernet key is urlsafe_base64(HMAC-SHA256(key=master, msg=b'fernet')); its first 16 bytes sign, its last 16 encrypt. Token = urlsafe_base64(0x80 | time u64 big endian | iv 16 | AES-128-CBC with PKCS7 padding of the UTF-8 plaintext | HMAC-SHA256 of everything before, 32 bytes), with '=' padding. The stored value is that ASCII token; there is no TTL check.",
+  "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "open_only": [
+    {
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "plaintext": "only decrypt me",
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_8e-g=="
+    },
+    {
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "plaintext": "ключ 🗝",
+      "token": "gAAAAABlU_EHoaGhoaGhoaGhoaGhoaGhoVpJJnhWjCjXp-MSgO7UNGcapOb0ZkE8egxHu7zAW_tCnf8UUyIFZiIPBXYZ36ggHw=="
+    },
+    {
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "plaintext": "",
+      "token": "gAAAAABlU_EOoqKioqKioqKioqKioqKioqL9Fin6HY5ueRxXgl4CyIq8g6xHoJOlt-_3GG4TyzqiOmVG0zOhzVs9_nUpQ2YKrA=="
+    }
+  ],
+  "reject": [
+    {
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_Ae-g==",
+      "why": "one character changed"
+    },
+    {
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_8e-g==",
+      "why": "another master key"
+    },
+    {
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "token": "!!!",
+      "why": "not base64"
+    },
+    {
+      "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "token": "",
+      "why": "empty"
+    }
+  ],
+  "signing_key_hex": "55de7a40853897bd7e878f80d6d1ed72"
+}

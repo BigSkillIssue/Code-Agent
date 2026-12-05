@@ -1,0 +1,51 @@
+{
+  "codes": [
+    {
+      "code": "287082",
+      "time": 59
+    },
+    {
+      "code": "081804",
+      "time": 1111111109
+    },
+    {
+      "code": "005924",
+      "time": 1234567890
+    },
+    {
+      "code": "279037",
+      "time": 2000000000
+    }
+  ],
+  "digits": 6,
+  "how": "HOTP over the 30-second step counter (u64 big endian), HMAC-SHA1 of the raw key, dynamic truncation, 6 digits. The secret is stored base32 (spaces and case ignored). verify() accepts a code of the current step or one before or after it, but only a step greater than the last one used, and returns that step (null: no).",
+  "secret_base32": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+  "step_seconds": 30,
+  "verify": [
+    {
+      "code": "287082",
+      "last_step": 0,
+      "now": 59,
+      "step": 1
+    },
+    {
+      "code": "287082",
+      "last_step": 1,
+      "now": 59,
+      "step": null
+    },
+    {
+      "code": "287082",
+      "last_step": 0,
+      "now": 89,
+      "step": 1
+    },
+    {
+      "code": "287082",
+      "last_step": 0,
+      "now": 200,
+      "step": null
+    }
+  ],
+  "window_steps": 1
+}

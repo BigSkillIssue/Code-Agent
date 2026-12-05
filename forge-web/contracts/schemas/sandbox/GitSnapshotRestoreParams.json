@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "git.snapshot_restore: the bundles of a snapshot's chain (oldest first, in the transfer\nfolder), the snapshot's commit and the new branch's name (a suffix is added if taken).",
+  "properties": {
+    "branch": {
+      "pattern": "^restore/[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$",
+      "title": "Branch",
+      "type": "string"
+    },
+    "bundles": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Bundles",
+      "type": "array"
+    },
+    "commit": {
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Commit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "bundles",
+    "commit",
+    "branch"
+  ],
+  "title": "GitSnapshotRestoreParams",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "Plain names of the server's bundles, never paths.",
+      "fields": [
+        "bundles"
+      ],
+      "name": "bundle_names"
+    }
+  ]
+}

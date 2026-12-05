@@ -1,0 +1,67 @@
+{
+  "description": "How a job ended: its tests, the app's assembly name, and what it sent (`size` bytes).",
+  "properties": {
+    "error": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Error",
+      "type": "string"
+    },
+    "hint": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Hint",
+      "type": "string"
+    },
+    "log_tail": {
+      "default": "",
+      "maxLength": 100000,
+      "title": "Log Tail",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "pack_id": {
+      "default": "",
+      "pattern": "^(|[A-Za-z][A-Za-z0-9]{0,39})$",
+      "title": "Pack Id",
+      "type": "string"
+    },
+    "seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Seconds",
+      "type": "number"
+    },
+    "signed": {
+      "default": false,
+      "title": "Signed",
+      "type": "boolean"
+    },
+    "size": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Size",
+      "type": "integer"
+    },
+    "tests_failed": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Tests Failed",
+      "type": "integer"
+    },
+    "tests_passed": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Tests Passed",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ok"
+  ],
+  "title": "JobResult",
+  "type": "object"
+}

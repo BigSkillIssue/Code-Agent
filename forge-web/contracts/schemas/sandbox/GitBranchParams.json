@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "description": "git.bundle_out, git.bundle_in: which branch.",
+  "properties": {
+    "branch": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Branch",
+      "type": "string"
+    }
+  },
+  "required": [
+    "branch"
+  ],
+  "title": "GitBranchParams",
+  "type": "object"
+}

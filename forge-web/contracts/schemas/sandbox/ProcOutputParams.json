@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "description": "procs.output: lines from `since` on.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "limit": {
+      "default": 500,
+      "maximum": 5000,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "since": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Since",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "ProcOutputParams",
+  "type": "object"
+}

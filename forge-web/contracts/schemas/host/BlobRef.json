@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "One blob: its id, whose it is, and its size and SHA-256 (of the sealed bytes).",
+  "properties": {
+    "id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "owner": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "title": "Owner",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "size": {
+      "maximum": 53687091200,
+      "minimum": 0,
+      "title": "Size",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "owner",
+    "size",
+    "sha256"
+  ],
+  "title": "BlobRef",
+  "type": "object"
+}

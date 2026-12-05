@@ -1,0 +1,138 @@
+{
+  "$defs": {
+    "DeviceAction": {
+      "description": "One thing the agent does on the device. Points are pixels of the last screenshot.",
+      "properties": {
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "up",
+                "down",
+                "left",
+                "right"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "key": {
+          "anyOf": [
+            {
+              "enum": [
+                "back",
+                "home",
+                "enter",
+                "tab",
+                "escape",
+                "menu",
+                "delete"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Key"
+        },
+        "kind": {
+          "enum": [
+            "tap",
+            "type",
+            "swipe",
+            "key",
+            "screenshot",
+            "read",
+            "stop"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "seq": {
+          "minimum": 1,
+          "title": "Seq",
+          "type": "integer"
+        },
+        "submit": {
+          "default": false,
+          "title": "Submit",
+          "type": "boolean"
+        },
+        "target": {
+          "default": "",
+          "maxLength": 500,
+          "title": "Target",
+          "type": "string"
+        },
+        "text": {
+          "default": "",
+          "maxLength": 5000,
+          "title": "Text",
+          "type": "string"
+        },
+        "x": {
+          "anyOf": [
+            {
+              "maximum": 20000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "X"
+        },
+        "y": {
+          "anyOf": [
+            {
+              "maximum": 20000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Y"
+        }
+      },
+      "required": [
+        "seq",
+        "kind"
+      ],
+      "title": "DeviceAction",
+      "type": "object"
+    }
+  },
+  "description": "The next action, or nothing yet (ask again).",
+  "properties": {
+    "action": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DeviceAction"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "ended": {
+      "default": false,
+      "title": "Ended",
+      "type": "boolean"
+    }
+  },
+  "title": "DeviceNext",
+  "type": "object"
+}

@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "description": "Arguments of a `connect` channel: a port on the sandbox's loopback interface.",
+  "properties": {
+    "port": {
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Port",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "port"
+  ],
+  "title": "ConnectArgs",
+  "type": "object"
+}

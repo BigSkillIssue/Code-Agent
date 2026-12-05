@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "description": "fs.rename: from where to where.",
+  "properties": {
+    "dst": {
+      "title": "Dst",
+      "type": "string"
+    },
+    "src": {
+      "title": "Src",
+      "type": "string"
+    }
+  },
+  "required": [
+    "src",
+    "dst"
+  ],
+  "title": "RenameParams",
+  "type": "object"
+}

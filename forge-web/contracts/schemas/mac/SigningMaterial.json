@@ -1,0 +1,66 @@
+{
+  "$defs": {
+    "Profile": {
+      "description": "A provisioning profile, as App Store Connect makes it.",
+      "properties": {
+        "data_b64": {
+          "maxLength": 200000,
+          "title": "Data B64",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 200,
+          "title": "Name",
+          "type": "string"
+        },
+        "uuid": {
+          "pattern": "^[0-9A-Fa-f-]{36}$",
+          "title": "Uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "uuid",
+        "data_b64"
+      ],
+      "title": "Profile",
+      "type": "object"
+    }
+  },
+  "description": "What one export needs to sign, and nothing more: the distribution certificate with its\nkey (and for the Mac the installer's) as password-protected .p12, and the profiles.",
+  "properties": {
+    "installer_p12_b64": {
+      "default": "",
+      "maxLength": 100000,
+      "title": "Installer P12 B64",
+      "type": "string"
+    },
+    "p12_b64": {
+      "maxLength": 100000,
+      "title": "P12 B64",
+      "type": "string"
+    },
+    "password": {
+      "maxLength": 200,
+      "minLength": 16,
+      "title": "Password",
+      "type": "string"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/Profile"
+      },
+      "maxItems": 10,
+      "title": "Profiles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "p12_b64",
+    "password",
+    "profiles"
+  ],
+  "title": "SigningMaterial",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "fs.read: how much to read, from where.",
+  "properties": {
+    "limit": {
+      "default": 900000,
+      "maximum": 900000,
+      "minimum": 0,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "offset": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Offset",
+      "type": "integer"
+    },
+    "path": {
+      "default": "",
+      "title": "Path",
+      "type": "string"
+    }
+  },
+  "title": "ReadParams",
+  "type": "object"
+}

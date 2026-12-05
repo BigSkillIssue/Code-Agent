@@ -1,0 +1,43 @@
+{
+  "additionalProperties": false,
+  "description": "pty.create: size, folder and program of a new terminal.",
+  "properties": {
+    "argv": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Argv"
+    },
+    "cols": {
+      "default": 80,
+      "maximum": 500,
+      "minimum": 10,
+      "title": "Cols",
+      "type": "integer"
+    },
+    "cwd": {
+      "default": "",
+      "title": "Cwd",
+      "type": "string"
+    },
+    "rows": {
+      "default": 24,
+      "maximum": 200,
+      "minimum": 4,
+      "title": "Rows",
+      "type": "integer"
+    }
+  },
+  "title": "PtyCreateParams",
+  "type": "object"
+}

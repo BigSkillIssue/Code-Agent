@@ -1,0 +1,450 @@
+{
+  "$defs": {
+    "AndroidBuild": {
+      "description": "What an `android` job builds with: the admin's build image and the upload's version.",
+      "properties": {
+        "image": {
+          "pattern": "^[a-z0-9][a-z0-9._/-]{0,199}(:[A-Za-z0-9._-]{1,128})?(@sha256:[0-9a-f]{64})?$",
+          "title": "Image",
+          "type": "string"
+        },
+        "version_code": {
+          "maximum": 2100000000,
+          "minimum": 1,
+          "title": "Version Code",
+          "type": "integer"
+        },
+        "version_name": {
+          "pattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$",
+          "title": "Version Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "image",
+        "version_code",
+        "version_name"
+      ],
+      "title": "AndroidBuild",
+      "type": "object"
+    },
+    "BlobRef": {
+      "additionalProperties": false,
+      "description": "One blob: its id, whose it is, and its size and SHA-256 (of the sealed bytes).",
+      "properties": {
+        "id": {
+          "pattern": "^[0-9a-f]{32}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "owner": {
+          "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+          "title": "Owner",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "maximum": 53687091200,
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "owner",
+        "size",
+        "sha256"
+      ],
+      "title": "BlobRef",
+      "type": "object"
+    },
+    "DeployPlan": {
+      "description": "One release of an app in one environment.",
+      "properties": {
+        "app": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "App",
+          "type": "string"
+        },
+        "build_image_network": {
+          "default": "forge-build",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$",
+          "title": "Build Image Network",
+          "type": "string"
+        },
+        "database": {
+          "default": false,
+          "title": "Database",
+          "type": "boolean"
+        },
+        "environment": {
+          "enum": [
+            "staging",
+            "production"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "release": {
+          "maximum": 1000000000,
+          "minimum": 1,
+          "title": "Release",
+          "type": "integer"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/ServicePlan"
+          },
+          "maxItems": 8,
+          "minItems": 1,
+          "title": "Services",
+          "type": "array"
+        },
+        "storage_gb": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Storage Gb",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app",
+        "environment",
+        "release",
+        "services"
+      ],
+      "title": "DeployPlan",
+      "type": "object"
+    },
+    "Limits": {
+      "description": "What one app may use on the host, for each of its containers.",
+      "properties": {
+        "cpus": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 16,
+          "title": "Cpus",
+          "type": "number"
+        },
+        "memory_mb": {
+          "default": 512,
+          "maximum": 65536,
+          "minimum": 64,
+          "title": "Memory Mb",
+          "type": "integer"
+        },
+        "pids": {
+          "default": 256,
+          "maximum": 4096,
+          "minimum": 16,
+          "title": "Pids",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "ServicePlan": {
+      "description": "One service of a release, resolved by the server from the product's forge.app.toml.",
+      "properties": {
+        "build": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Build",
+          "type": "array"
+        },
+        "check_build": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check Build"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Command",
+          "type": "array"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 64,
+          "title": "Env",
+          "type": "object"
+        },
+        "health": {
+          "default": "/healthz",
+          "pattern": "^/[\\x21-\\x7e]{0,199}$",
+          "title": "Health",
+          "type": "string"
+        },
+        "image": {
+          "pattern": "^[a-z0-9][a-z0-9._/-]{0,199}(:[A-Za-z0-9._-]{1,128})?(@sha256:[0-9a-f]{64})?$",
+          "title": "Image",
+          "type": "string"
+        },
+        "migrate": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Migrate",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "output": {
+          "default": "dist",
+          "maxLength": 200,
+          "title": "Output",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1024,
+          "title": "Port",
+          "type": "integer"
+        },
+        "root": {
+          "default": ".",
+          "maxLength": 200,
+          "title": "Root",
+          "type": "string"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "pattern": "^/[A-Za-z0-9/_-]{0,99}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "runtime": {
+          "enum": [
+            "python3.12",
+            "node22",
+            "static"
+          ],
+          "title": "Runtime",
+          "type": "string"
+        },
+        "secrets": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Secrets",
+          "type": "array"
+        },
+        "test": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Test",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "runtime",
+        "image",
+        "port"
+      ],
+      "title": "ServicePlan",
+      "type": "object"
+    },
+    "SqlQuery": {
+      "description": "What a `sql` job runs on the app's own database (W54: Forge's agent working on its\nproduct): one statement or a few, with a time limit; read-only unless `write`.",
+      "properties": {
+        "query": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Query",
+          "type": "string"
+        },
+        "timeout_s": {
+          "default": 15,
+          "maximum": 120,
+          "minimum": 1,
+          "title": "Timeout S",
+          "type": "integer"
+        },
+        "write": {
+          "default": false,
+          "title": "Write",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "title": "SqlQuery",
+      "type": "object"
+    }
+  },
+  "description": "One job for the worker (see the module's notes for the kinds).",
+  "properties": {
+    "android": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AndroidBuild"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "app": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "title": "App",
+      "type": "string"
+    },
+    "blob": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BlobRef"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "domains": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Domains",
+      "type": "array"
+    },
+    "environment": {
+      "enum": [
+        "staging",
+        "production"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "check",
+        "backup",
+        "migrate",
+        "release",
+        "rollback",
+        "stop",
+        "start",
+        "logs",
+        "archive",
+        "restore_drill",
+        "delete",
+        "domains",
+        "android",
+        "sql",
+        "blob_put",
+        "blob_get",
+        "blob_delete"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DeployPlan"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "sql": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SqlQuery"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "timeout_s": {
+      "default": 1800,
+      "exclusiveMinimum": 0,
+      "maximum": 21600,
+      "title": "Timeout S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "app",
+    "environment"
+  ],
+  "title": "HostJob",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "An app's name, which is also its host name.",
+      "fields": [
+        "app"
+      ],
+      "name": "_app"
+    },
+    {
+      "check": "Plain host names only: they go into the edge's configuration.",
+      "fields": [
+        "domains"
+      ],
+      "name": "plain_domains"
+    },
+    {
+      "check": "Planned jobs carry the plan of the same app and environment; no other job does.",
+      "fields": [],
+      "name": "plan_fits"
+    }
+  ]
+}

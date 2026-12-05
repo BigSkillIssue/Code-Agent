@@ -2,7 +2,8 @@
 
 The server talks to each project's sandbox daemon over **one byte stream** (a `docker exec -i … forge-sandbox
 attach` pipe, or a local socket in local mode). Many logical **channels** share that stream.
-Code: `forge_sandbox/frames.py`, `protocol.py`, `mux.py`, `rpc.py`.
+Code: `forge_sandbox/frames.py`, `protocol.py`, `mux.py`, `rpc.py`. Machine-readable forms of everything in
+this document (and of the other protocols) are in `contracts/`, see "Contracts" at the end.
 
 ## Frames
 
@@ -86,7 +87,10 @@ the peer may be untrusted; the details go to the local log. Parameters are valid
 | `procs.list` / `procs.output` / `procs.stop` | — / `id`, `since`, `limit` / `id` | info / `{lines, from, next, …}` / info |
 | `pty.create` / `pty.list` / `pty.resize` / `pty.close` | `cols`, `rows`, `cwd`, `argv` / — / `id`, `cols`, `rows` / `id` | terminal info |
 | `forward.listen` | `target`, `port` (0 = any) | `{target, port}` on 127.0.0.1 inside the sandbox |
-| `ports.list` | — | listening ports `{port, address}` (without the daemon's own) |
+| `ports.list` | `owned` (only ports of programs the daemon started; in local mode the host's other programs listen too) | listening ports `{port, address}` (without the daemon's own) |
+| `git.init` | — | `{created}` — makes the workspace a git repository on branch `main` unless it is one, and keeps Forge's working files out of its commits (`git_failed` if `git init` fails) |
+| `git.snapshot` | `previous` (the previous snapshot's ref `refs/forge-web/snapshots/<n>`, or none), `full` (pack everything, not only what is new since `previous`) | W66: records the working tree as it is (untracked files included, ignored ones and Forge's working files left out) as a commit under `refs/forge-web/snapshots/<n>`, through a temporary index, never touching the user's branch, HEAD, index or files, and packs it as `.git/forge-transfer/snapshot.bundle` for the server to keep. `{unchanged: true, ref, commit, tree}` when the tree is the previous snapshot's, else `{unchanged: false, ref, commit, tree, full, bundle, size}`; older snapshot refs are dropped. `no_repo`, `git_failed` |
+| `git.snapshot_restore` | `bundles` (names `snap-<32 hex>.bundle` of the chain, oldest first, in the transfer folder), `commit`, `branch` (`restore/YYYY-MM-DD-HHMM`) | `{branch, commit}` — reads the bundles, makes a new branch at the snapshot's commit (a `-2`, `-3`, … suffix if the name is taken) and deletes the bundles; `not_found` when the commit is not in what was sent, `git_failed` |
 | `git.status` / `git.diff` | — / `path`, `staged`, `limit` | `{repo, branch, upstream, ahead, behind, files}` / `{diff, truncated}` |
 | `git.stage` / `git.unstage` / `git.discard` | `paths` | `{ok}` — discard resets tracked files to HEAD and deletes new ones |
 | `git.commit` | `message`, `name`, `email` | `{commit}`; `nothing_staged` |
@@ -102,9 +106,30 @@ the peer may be untrusted; the details go to the local log. Parameters are valid
 | `chat.send` | `chat_id`, `text` (a prompt, or a `/command`), `attachments` (W45: up to 10 `{path, name, media_type, size}` under `.forge/attachments/`) | chat info; `busy` while a turn runs |
 | `chat.answer` | `chat_id`, `request_id`, `answer` | `{accepted}` — only the first answer is accepted |
 | `chat.cancel` / `chat.close` / `chat.list` | `chat_id` / `chat_id` / — | chat info / chat info / all chats |
+| `chat.warm` | — | `{warm: true}` — starts a spare worker (Forge already imported, no chat yet) unless one is waiting, so the next `chat.open` starts at once; the daemon also warms the next one after each chat takes the spare. A failure only means the next chat starts cold |
 | `daemon.info` | — | the hello info |
 
 Notification (daemon → server): `procs.exited {id, exit_code}`.
+
+There are **47** methods in all (`contracts/methods.json` lists them with their parameter models, read from
+the handler tables); `forward.listen` is in `forward.py`, the rest in the daemon's other modules.
+
+### Chat options (`chat.open`)
+
+`options` is a `ChatOptions` (`contracts/schemas/sandbox/ChatOptions.json`); every key is optional and unknown
+keys are refused. How the worker turns them into Forge's configuration is in `forge_sandbox/worker.py`
+(`config_overrides`):
+
+| Option | Meaning |
+| --- | --- |
+| `mode` | `ask` (approve every change), `edits` (default; changes run, commands ask), `auto` |
+| `model`, `roles`, `effort`, `providers` | `provider/model` for every role, per-role fallback chains, reasoning effort (`auto`, `low`, `medium`, `high`), provider configurations (name → `ProviderConfig`) |
+| `agents`, `max_parallel_agents` | the admin's built-in agents (W53, written as Forge agent files), and the plan's limit on agents at once (W56) |
+| `sandbox_mode`, `max_cost_usd` | Forge's sandbox mode and cost limit |
+| `apple_url`, `apple_token_env`, `apple_max_mb`, `apple_review` | Apple projects: where the server's Mac build service is (the gateway inside the sandbox, `http://127.0.0.1:<port>`), the variable holding the run token, the upload limit, and `apple_review`: the worker sets Forge's `apple.review` so Apple's guidelines are checked (a Forge config key, not a method) |
+| `app_review` | sets Forge's `app.review`: the release review, the blueprint and the go-live question (S66–S68) |
+| `product_url`, `product_flow`, `apps_domain`, `code_private` | the agent's product tools (W54; a stdio MCP server `forge_web` is added), Forge Web's own flow (W55), the apps domain, and the owner's plan hiding the code from people (W57) |
+| `fake_script` | FakeProvider turns (development and tests only) |
 
 ## Channel kinds
 
@@ -148,3 +173,36 @@ Git actions from the web UI run with `core.hooksPath=/dev/null`: repository hook
 Pushing and pulling never happen in the sandbox: the server runs a git job (a throwaway container, or a
 child process in local mode) that only exchanges bundle files with the project, has the user's token on
 stdin and runs git with no system or global config, no hooks, https only and no redirects.
+
+## Contracts (`contracts/`)
+
+`contracts/` is generated from the Python code by `scripts/export_contracts.py` and never edited by hand
+(`uv run python scripts/export_contracts.py`; `--check` fails when the files are stale, and
+`tests/test_contracts_export.py` does the same and reads every vector back with the product code). It is what a
+port to another language is checked against; running the exporter twice changes nothing.
+
+| Path | Contents |
+| --- | --- |
+| `schemas/<group>/<Model>.json`, `schemas/index.json` | one JSON Schema per wire model (pydantic's), groups `sandbox`, `mac`, `host`, `windows`, `devices`; the index gives each model's source `module:Class`. What a schema cannot say (custom validators) is under `x-validators` |
+| `methods.json` | the 47 control-channel methods with their parameter models, the notification, the four channel kinds and their argument models |
+| `vectors/frames.json` | the frame header, the type codes, example frames as hex, a split message, streams a reader must refuse, control messages as written and as parsed |
+| `vectors/fernet.json`, `multifernet.json` | stored secrets (`Vault.encrypt`) with fixed IVs and times; keys that rotate |
+| `vectors/purpose_keys.json`, `sign.json`, `run_token.json` | `Vault.derive(purpose)`, the WireGuard key pair derived from the master key, `sign()`, signed cookies, the chats' gateway tokens |
+| `vectors/argon2id.json`, `token_hash.json`, `totp.json` | password hashes (fixed salt) and verification, how access tokens are stored, the second factor |
+| `vectors/sealed.json`, `fbk1.json` | secrets sealed to a host (X25519, HKDF-SHA256, ChaCha20-Poly1305) and the `FBK1` backup file format |
+
+Every vector file has a `how` field that describes the procedure in a few sentences. All keys are fake (bytes
+0x00…0x1f and the like); the random values (IVs, nonces, salts, one-time keys) and the clock are fixed by the
+exporter, so a port can reproduce every output byte for byte, and each file also has "open only" and `reject`
+cases. The Mac, host and Windows protocols are HTTP with JSON bodies (`wire` modules, each documented at its
+top); their endpoints are:
+
+| Worker | Endpoints (all but `join` with `Authorization: Bearer <worker token>`) |
+| --- | --- |
+| Mac (`fmw_…`) | `POST /api/mac/poll`, `GET /api/mac/jobs/<id>/source`, `GET /api/mac/jobs/<id>/signing`, `POST /api/mac/jobs/<id>/archive`, `POST /api/mac/jobs/<id>/result` |
+| Host (`fhw_…`) | `POST /api/host/join` (no token: a one-time `fjn_…` code), `POST /api/host/poll`, `GET /api/host/mesh`, `GET /api/host/jobs/<id>/source`, `GET /api/host/jobs/<id>/secrets` (sealed), `POST /api/host/jobs/<id>/archive` (a backup file), `POST /api/host/jobs/<id>/artifact` (an Android bundle), `POST /api/host/jobs/<id>/result`, `POST /api/host/metrics`, `GET /api/host/downloads` and `GET /api/host/downloads/<app>/<name>`, `GET`/`PUT /api/host/blob/<id>` |
+| Windows (`fww_…`) | `POST /api/win/poll`, `GET /api/win/jobs/<id>/source`, `POST /api/win/jobs/<id>/package`, `POST /api/win/jobs/<id>/result` |
+| Device sessions (host and Windows) | `device_wire`, under `/api/host/devices` and `/api/win/devices`: `POST …/poll`, `GET …/<session>/source`, `POST …/<session>/next`, `POST …/<session>/answer`, `POST …/<session>/ended` |
+
+The device wire exists twice (`forge_hostworker.device_wire`, `forge_winworker.device_wire`); the two are the
+same text, and the export lists both under `schemas/devices/`.

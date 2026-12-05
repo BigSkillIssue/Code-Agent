@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "Arguments of a `pty` channel: which terminal.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "PtyAttachArgs",
+  "type": "object"
+}

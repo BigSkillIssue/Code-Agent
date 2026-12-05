@@ -1,0 +1,28 @@
+{
+  "cases": [
+    {
+      "secret": "0123456789abcdef0123456789abcdef-test_secret",
+      "sha256_hex": "6f4efa3d44ddb63734f9970737db1bf3be0705fdb2f8ba59224b7a38c25dc258"
+    },
+    {
+      "secret": "short",
+      "sha256_hex": "f9b0078b5df596d2ea19010c001bbd009e651de2c57e8fb7e355f31eb9d3f739"
+    }
+  ],
+  "how": "Worker, host and join tokens look like '<prefix>_<id>_<secret>' (prefixes fhw host, fmw Mac, fww Windows, fjn one-time join code; id: 16 hex characters; secret: token_urlsafe(32)). The database keeps only hex(SHA-256(UTF-8 secret)) of the third part and compares in constant time. Browser session tokens (token_urlsafe(32)) are stored as hex(SHA-256(token)) the same way.",
+  "same_as": [
+    "forge_web.hosting.hosts.secret_hash",
+    "forge_web.apple.workers.secret_hash",
+    "forge_web.auth.sessions.token_id"
+  ],
+  "session_token_id": [
+    {
+      "id": "6f4efa3d44ddb63734f9970737db1bf3be0705fdb2f8ba59224b7a38c25dc258",
+      "token": "0123456789abcdef0123456789abcdef-test_secret"
+    },
+    {
+      "id": "f9b0078b5df596d2ea19010c001bbd009e651de2c57e8fb7e355f31eb9d3f739",
+      "token": "short"
+    }
+  ]
+}

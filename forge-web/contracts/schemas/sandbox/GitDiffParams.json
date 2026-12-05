@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "description": "git.diff: of one path or everything; staged or not.",
+  "properties": {
+    "limit": {
+      "default": 800000,
+      "maximum": 900000,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "path": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Path"
+    },
+    "staged": {
+      "default": false,
+      "title": "Staged",
+      "type": "boolean"
+    }
+  },
+  "title": "GitDiffParams",
+  "type": "object"
+}

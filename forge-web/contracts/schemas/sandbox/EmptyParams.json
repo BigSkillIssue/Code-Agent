@@ -1,0 +1,7 @@
+{
+  "additionalProperties": false,
+  "description": "A method without parameters.",
+  "properties": {},
+  "title": "EmptyParams",
+  "type": "object"
+}

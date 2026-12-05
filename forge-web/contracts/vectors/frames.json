@@ -1,0 +1,325 @@
+{
+  "bad_streams": [
+    {
+      "error": "protocol_error",
+      "hex": "000100010000000101",
+      "why": "payload larger than 65536"
+    },
+    {
+      "error": "protocol_error",
+      "hex": "000000000000000100",
+      "why": "unknown frame type 0"
+    },
+    {
+      "error": "protocol_error",
+      "hex": "000000000000000109",
+      "why": "unknown frame type 9"
+    },
+    {
+      "error": "protocol_error",
+      "hex": "0000000000",
+      "why": "stream ends inside a header"
+    },
+    {
+      "error": "protocol_error",
+      "hex": "0000000a000000010173686f7274",
+      "why": "stream ends inside a payload"
+    }
+  ],
+  "constants": {
+    "control_channel": 0,
+    "daemon_opens": "even channel ids",
+    "frame_types": {
+      "CLOSE": 7,
+      "CREDIT": 8,
+      "DATA": 1,
+      "MESSAGE": 2,
+      "MESSAGE_MORE": 3,
+      "OPEN": 4,
+      "OPEN_FAIL": 6,
+      "OPEN_OK": 5
+    },
+    "header_size": 9,
+    "management_frames": [
+      "CREDIT",
+      "OPEN",
+      "OPEN_FAIL",
+      "OPEN_OK"
+    ],
+    "max_channels": 256,
+    "max_payload": 65536,
+    "protocol_version": 1,
+    "server_opens": "odd channel ids",
+    "window_bytes": 1048576
+  },
+  "control": {
+    "invalid": [
+      {
+        "json": "{\"type\":\"ping\"}",
+        "why": "unknown type"
+      },
+      {
+        "json": "{\"type\":\"request\",\"method\":\"a.b\"}",
+        "why": "request without id"
+      },
+      {
+        "json": "{\"type\":\"hello\",\"role\":\"worker\",\"version\":\"1\"}",
+        "why": "hello with a bad role"
+      },
+      {
+        "json": "[1,2]",
+        "why": "not an object"
+      },
+      {
+        "json": "{oops",
+        "why": "not JSON"
+      }
+    ],
+    "open": {
+      "json": "{\"kind\":\"chat\",\"args\":{\"chat_id\":\"chat-0001\",\"after_seq\":12}}",
+      "parsed": {
+        "args": {
+          "after_seq": 12,
+          "chat_id": "chat-0001"
+        },
+        "kind": "chat"
+      }
+    },
+    "open_fail_fallback": {
+      "parsed": {
+        "code": "open_failed",
+        "message": "the channel could not be opened"
+      },
+      "payload": "not json"
+    },
+    "valid": [
+      {
+        "json": "{\"type\":\"hello\",\"protocol\":1,\"role\":\"daemon\",\"version\":\"0.1.0\",\"info\":{\"workspace\":\"/workspace\"}}",
+        "name": "hello",
+        "parsed": {
+          "info": {
+            "workspace": "/workspace"
+          },
+          "protocol": 1,
+          "role": "daemon",
+          "type": "hello",
+          "version": "0.1.0"
+        }
+      },
+      {
+        "json": "{\"type\":\"request\",\"id\":7,\"method\":\"fs.read\",\"params\":{\"path\":\"src/app.py\",\"limit\":1000}}",
+        "name": "request",
+        "parsed": {
+          "id": 7,
+          "method": "fs.read",
+          "params": {
+            "limit": 1000,
+            "path": "src/app.py"
+          },
+          "type": "request"
+        }
+      },
+      {
+        "json": "{\"type\":\"response\",\"id\":7,\"ok\":true,\"result\":{\"path\":\"src/app.py\",\"size\":3,\"text\":\"hi\\n\"},\"error\":null}",
+        "name": "response ok",
+        "parsed": {
+          "error": null,
+          "id": 7,
+          "ok": true,
+          "result": {
+            "path": "src/app.py",
+            "size": 3,
+            "text": "hi\n"
+          },
+          "type": "response"
+        }
+      },
+      {
+        "json": "{\"type\":\"response\",\"id\":8,\"ok\":false,\"result\":null,\"error\":{\"code\":\"not_found\",\"message\":\"no such file\"}}",
+        "name": "response error",
+        "parsed": {
+          "error": {
+            "code": "not_found",
+            "message": "no such file"
+          },
+          "id": 8,
+          "ok": false,
+          "result": null,
+          "type": "response"
+        }
+      },
+      {
+        "json": "{\"type\":\"notify\",\"method\":\"procs.exited\",\"params\":{\"id\":\"p1\",\"exit_code\":0}}",
+        "name": "notify",
+        "parsed": {
+          "method": "procs.exited",
+          "params": {
+            "exit_code": 0,
+            "id": "p1"
+          },
+          "type": "notify"
+        }
+      }
+    ]
+  },
+  "credit": {
+    "amount": 524288,
+    "channel": 3,
+    "hex": "00000004000000030800080000"
+  },
+  "frames": [
+    {
+      "channel": 0,
+      "hex": "0000006100000000027b2274797065223a2268656c6c6f222c2270726f746f636f6c223a312c22726f6c65223a226461656d6f6e222c2276657273696f6e223a22302e312e30222c22696e666f223a7b22776f726b7370616365223a222f776f726b7370616365227d7d",
+      "length": 97,
+      "name": "example 0",
+      "payload_hex": "7b2274797065223a2268656c6c6f222c2270726f746f636f6c223a312c22726f6c65223a226461656d6f6e222c2276657273696f6e223a22302e312e30222c22696e666f223a7b22776f726b7370616365223a222f776f726b7370616365227d7d",
+      "payload_utf8": "{\"type\":\"hello\",\"protocol\":1,\"role\":\"daemon\",\"version\":\"0.1.0\",\"info\":{\"workspace\":\"/workspace\"}}",
+      "type": "MESSAGE",
+      "type_code": 2
+    },
+    {
+      "channel": 0,
+      "hex": "0000005800000000027b2274797065223a2272657175657374222c226964223a372c226d6574686f64223a2266732e72656164222c22706172616d73223a7b2270617468223a227372632f6170702e7079222c226c696d6974223a313030307d7d",
+      "length": 88,
+      "name": "example 1",
+      "payload_hex": "7b2274797065223a2272657175657374222c226964223a372c226d6574686f64223a2266732e72656164222c22706172616d73223a7b2270617468223a227372632f6170702e7079222c226c696d6974223a313030307d7d",
+      "payload_utf8": "{\"type\":\"request\",\"id\":7,\"method\":\"fs.read\",\"params\":{\"path\":\"src/app.py\",\"limit\":1000}}",
+      "type": "MESSAGE",
+      "type_code": 2
+    },
+    {
+      "channel": 0,
+      "hex": "0000006700000000027b2274797065223a22726573706f6e7365222c226964223a372c226f6b223a747275652c22726573756c74223a7b2270617468223a227372632f6170702e7079222c2273697a65223a332c2274657874223a2268695c6e227d2c226572726f72223a6e756c6c7d",
+      "length": 103,
+      "name": "example 2",
+      "payload_hex": "7b2274797065223a22726573706f6e7365222c226964223a372c226f6b223a747275652c22726573756c74223a7b2270617468223a227372632f6170702e7079222c2273697a65223a332c2274657874223a2268695c6e227d2c226572726f72223a6e756c6c7d",
+      "payload_utf8": "{\"type\":\"response\",\"id\":7,\"ok\":true,\"result\":{\"path\":\"src/app.py\",\"size\":3,\"text\":\"hi\\n\"},\"error\":null}",
+      "type": "MESSAGE",
+      "type_code": 2
+    },
+    {
+      "channel": 0,
+      "hex": "0000006900000000027b2274797065223a22726573706f6e7365222c226964223a382c226f6b223a66616c73652c22726573756c74223a6e756c6c2c226572726f72223a7b22636f6465223a226e6f745f666f756e64222c226d657373616765223a226e6f20737563682066696c65227d7d",
+      "length": 105,
+      "name": "example 3",
+      "payload_hex": "7b2274797065223a22726573706f6e7365222c226964223a382c226f6b223a66616c73652c22726573756c74223a6e756c6c2c226572726f72223a7b22636f6465223a226e6f745f666f756e64222c226d657373616765223a226e6f20737563682066696c65227d7d",
+      "payload_utf8": "{\"type\":\"response\",\"id\":8,\"ok\":false,\"result\":null,\"error\":{\"code\":\"not_found\",\"message\":\"no such file\"}}",
+      "type": "MESSAGE",
+      "type_code": 2
+    },
+    {
+      "channel": 0,
+      "hex": "0000004c00000000027b2274797065223a226e6f74696679222c226d6574686f64223a2270726f63732e657869746564222c22706172616d73223a7b226964223a227031222c22657869745f636f6465223a307d7d",
+      "length": 76,
+      "name": "example 4",
+      "payload_hex": "7b2274797065223a226e6f74696679222c226d6574686f64223a2270726f63732e657869746564222c22706172616d73223a7b226964223a227031222c22657869745f636f6465223a307d7d",
+      "payload_utf8": "{\"type\":\"notify\",\"method\":\"procs.exited\",\"params\":{\"id\":\"p1\",\"exit_code\":0}}",
+      "type": "MESSAGE",
+      "type_code": 2
+    },
+    {
+      "channel": 1,
+      "hex": "0000003d00000001047b226b696e64223a2263686174222c2261726773223a7b22636861745f6964223a22636861742d30303031222c2261667465725f736571223a31327d7d",
+      "length": 61,
+      "name": "example 5",
+      "payload_hex": "7b226b696e64223a2263686174222c2261726773223a7b22636861745f6964223a22636861742d30303031222c2261667465725f736571223a31327d7d",
+      "payload_utf8": "{\"kind\":\"chat\",\"args\":{\"chat_id\":\"chat-0001\",\"after_seq\":12}}",
+      "type": "OPEN",
+      "type_code": 4
+    },
+    {
+      "channel": 1,
+      "hex": "000000000000000105",
+      "length": 0,
+      "name": "example 6",
+      "payload_hex": "",
+      "payload_utf8": "",
+      "type": "OPEN_OK",
+      "type_code": 5
+    },
+    {
+      "channel": 3,
+      "hex": "0000003f00000003067b22636f6465223a22746f6f5f6d616e795f6368616e6e656c73222c226d657373616765223a22746f6f206d616e79206f70656e206368616e6e656c73227d",
+      "length": 63,
+      "name": "example 7",
+      "payload_hex": "7b22636f6465223a22746f6f5f6d616e795f6368616e6e656c73222c226d657373616765223a22746f6f206d616e79206f70656e206368616e6e656c73227d",
+      "payload_utf8": "{\"code\":\"too_many_channels\",\"message\":\"too many open channels\"}",
+      "type": "OPEN_FAIL",
+      "type_code": 6
+    },
+    {
+      "channel": 5,
+      "hex": "0000000e00000005010001feff62696e61727920e29883",
+      "length": 14,
+      "name": "example 8",
+      "payload_hex": "0001feff62696e61727920e29883",
+      "type": "DATA",
+      "type_code": 1
+    },
+    {
+      "channel": 5,
+      "hex": "00000004000000050800080000",
+      "length": 4,
+      "name": "example 9",
+      "payload_hex": "00080000",
+      "payload_utf8": "\u0000\b\u0000\u0000",
+      "type": "CREDIT",
+      "type_code": 8
+    },
+    {
+      "channel": 7,
+      "hex": "0000001100000007037b2274797065223a20226974656d222c20",
+      "length": 17,
+      "name": "example 10",
+      "payload_hex": "7b2274797065223a20226974656d222c20",
+      "payload_utf8": "{\"type\": \"item\", ",
+      "type": "MESSAGE_MORE",
+      "type_code": 3
+    },
+    {
+      "channel": 7,
+      "hex": "00000009000000070222736571223a20317d",
+      "length": 9,
+      "name": "example 11",
+      "payload_hex": "22736571223a20317d",
+      "payload_utf8": "\"seq\": 1}",
+      "type": "MESSAGE",
+      "type_code": 2
+    },
+    {
+      "channel": 5,
+      "hex": "000000000000000507",
+      "length": 0,
+      "name": "example 12",
+      "payload_hex": "",
+      "payload_utf8": "",
+      "type": "CLOSE",
+      "type_code": 7
+    }
+  ],
+  "how": "Frame = length u32 | channel u32 | type u8 | payload (length bytes), big endian, 9-byte header, length <= 65536. Types: 1 DATA, 2 MESSAGE (last or only part of a JSON object), 3 MESSAGE_MORE, 4 OPEN {kind,args}, 5 OPEN_OK, 6 OPEN_FAIL {code,message}, 7 CLOSE, 8 CREDIT (u32 big endian: bytes the peer may send). A JSON message longer than 65536 bytes is cut into pieces of 65536: MESSAGE_MORE for each but the last, MESSAGE for the last. Control messages are compact UTF-8 JSON (separators ',' and ':', no ASCII escaping of non-ASCII). Reading rejects: length > 65536, unknown type, a stream ending inside a frame; a clean end between frames is the normal end.",
+  "split_message": {
+    "channel": 9,
+    "frames": [
+      {
+        "length": 65536,
+        "type": "MESSAGE_MORE"
+      },
+      {
+        "length": 65536,
+        "type": "MESSAGE_MORE"
+      },
+      {
+        "length": 155,
+        "type": "MESSAGE"
+      }
+    ],
+    "message": "compact JSON of {\"type\":\"notify\",\"method\":\"x.big\",\"params\":{\"data\":\"a\" * 131172}}",
+    "message_bytes": 131227,
+    "message_sha256": "baea30bfeefa4503a4bd8ec9ef2ac24bb8b0b1bb6f52bdc311cd8d9eb6fe5550",
+    "stream_bytes": 131254,
+    "stream_sha256": "4ac153d3914cd9d7f84a476550e2e6d0fecfd58e1ae83d000f3fcceee60ac58b"
+  },
+  "stream_hex": "0000006100000000027b2274797065223a2268656c6c6f222c2270726f746f636f6c223a312c22726f6c65223a226461656d6f6e222c2276657273696f6e223a22302e312e30222c22696e666f223a7b22776f726b7370616365223a222f776f726b7370616365227d7d0000005800000000027b2274797065223a2272657175657374222c226964223a372c226d6574686f64223a2266732e72656164222c22706172616d73223a7b2270617468223a227372632f6170702e7079222c226c696d6974223a313030307d7d0000006700000000027b2274797065223a22726573706f6e7365222c226964223a372c226f6b223a747275652c22726573756c74223a7b2270617468223a227372632f6170702e7079222c2273697a65223a332c2274657874223a2268695c6e227d2c226572726f72223a6e756c6c7d0000006900000000027b2274797065223a22726573706f6e7365222c226964223a382c226f6b223a66616c73652c22726573756c74223a6e756c6c2c226572726f72223a7b22636f6465223a226e6f745f666f756e64222c226d657373616765223a226e6f20737563682066696c65227d7d0000004c00000000027b2274797065223a226e6f74696679222c226d6574686f64223a2270726f63732e657869746564222c22706172616d73223a7b226964223a227031222c22657869745f636f6465223a307d7d0000003d00000001047b226b696e64223a2263686174222c2261726773223a7b22636861745f6964223a22636861742d30303031222c2261667465725f736571223a31327d7d0000000000000001050000003f00000003067b22636f6465223a22746f6f5f6d616e795f6368616e6e656c73222c226d657373616765223a22746f6f206d616e79206f70656e206368616e6e656c73227d0000000e00000005010001feff62696e61727920e29883000000040000000508000800000000001100000007037b2274797065223a20226974656d222c2000000009000000070222736571223a20317d000000000000000507"
+}

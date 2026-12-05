@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "description": "Traffic that may come in on `forge0`: from this address, on these ports.",
+  "properties": {
+    "port_from": {
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Port From",
+      "type": "integer"
+    },
+    "port_to": {
+      "maximum": 65535,
+      "minimum": 1,
+      "title": "Port To",
+      "type": "integer"
+    },
+    "protocol": {
+      "enum": [
+        "tcp",
+        "udp"
+      ],
+      "title": "Protocol",
+      "type": "string"
+    },
+    "source": {
+      "maxLength": 15,
+      "title": "Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source",
+    "protocol",
+    "port_from",
+    "port_to"
+  ],
+  "title": "MeshRule",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "The first port comes first.",
+      "fields": [],
+      "name": "a_range"
+    },
+    {
+      "check": "An address of the network.",
+      "fields": [
+        "source"
+      ],
+      "name": "in_the_network"
+    }
+  ]
+}

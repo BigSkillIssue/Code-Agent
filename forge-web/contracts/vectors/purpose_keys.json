@@ -1,0 +1,21 @@
+{
+  "how": "Vault.derive(purpose) = HMAC-SHA256(key=master, msg=UTF-8 purpose), 32 raw bytes. The master key is 32 random bytes kept as lower-case hex plus a line feed in <data dir>/secret.key (mode 0600); the file is created with O_EXCL on first use. 'fernet' is the one purpose that equals the Fernet key's raw bytes (see fernet.json): never use that name for anything else. WireGuard: the private key is derive('wireguard mesh') with RFC 7748 clamping (byte0 &= 248; byte31 = (byte31 & 127) | 64), base64; the public key is X25519(private, basepoint), base64.",
+  "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "master_key_file": {
+    "content": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\n",
+    "name": "secret.key"
+  },
+  "purposes": {
+    "domain-verify": "44b659b728f158d2045424437525668a848c793d02377181cdcdf1b5a72ee09c",
+    "fernet": "55de7a40853897bd7e878f80d6d1ed72c330bc0e6cbdaf548645ff10d43b8248",
+    "gateway-token": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
+    "oauth-flow": "b83b11445ec07c844e7a9ac104f0dfa01854a187505114e71fef0773b856e75b",
+    "preview": "cbf2b5433a814c160b0174231c18524c641c2ce14eae4e4ae0c6ed1bf7cdab4c",
+    "second-factor": "cc339ad62466403dde6c507001d593f32f9da4095e23cda669f1c385413dab73",
+    "wireguard mesh": "c52cfdd69998593f8087ead16f55f61ac112505559c80322d2e2c61287605260"
+  },
+  "wireguard": {
+    "private_b64": "wCz91pmYWT+Ah+rRb1X2GsESUFVZyAMi0uLGEodgUmA=",
+    "public_b64": "OVHb8M7kYMp0DYuGox7dKvvCHSVy9o8M5DISWEMdY0o="
+  }
+}

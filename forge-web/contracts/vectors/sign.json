@@ -1,0 +1,89 @@
+{
+  "cases": [
+    {
+      "key_hex": "746573742d7365637265742d6b65792d303030312d7878787878787878787878",
+      "message": "",
+      "signature": "KTWhV93I7W42i8wdjxzwmceCovpStX2KE5MRaoIERvI"
+    },
+    {
+      "key_hex": "746573742d7365637265742d6b65792d303030312d7878787878787878787878",
+      "message": "chat-1.3",
+      "signature": "rKxm-o43U6EtTyrghOIObP_hldYFSu3ZvwIMh9X4hvg"
+    },
+    {
+      "key_hex": "746573742d7365637265742d6b65792d303030312d7878787878787878787878",
+      "message": "ünï.cödé/☃",
+      "signature": "eVFx2eifLqbDdTRP18YScHhgWRx8SHt-wb421oW15zY"
+    },
+    {
+      "key_hex": "746573742d7365637265742d6b65792d303030312d7878787878787878787878",
+      "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "Z9j6gbfaaEIPThxoUB8H6-sxMDcuLgHpPQOtXqxt8WY"
+    },
+    {
+      "key_hex": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
+      "message": "",
+      "signature": "xN7fALmNIyZ3toXF0PZONqW6ijVVTXTBRWXicXNV5Fc"
+    },
+    {
+      "key_hex": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
+      "message": "chat-1.3",
+      "signature": "_l2mvP2_nH53T2MZSUTfBA7U3di4IAdqqPP0fD5rHIk"
+    },
+    {
+      "key_hex": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
+      "message": "ünï.cödé/☃",
+      "signature": "6LpggJ5bUmACNBofI0_Yd5YykqeCgkDxr16yn9CLdWk"
+    },
+    {
+      "key_hex": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
+      "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "signature": "88_TM51r0GQ9J7Nz92hQZ8-ose328uoij9Zs0_JmsyM"
+    }
+  ],
+  "cookies": {
+    "oauth_flow": {
+      "flow": {
+        "expires": 4000000000,
+        "intent": "login",
+        "invite": "",
+        "next": "/projects",
+        "nonce": "nonce-0123",
+        "provider": "github",
+        "state": "state-0123",
+        "user_id": "user-0001",
+        "verifier": "verifier-0123"
+      },
+      "format": "payload = urlsafe_base64(json.dumps(flow fields in this order, Python default separators ', ' and ': ')) without '=' padding",
+      "purpose": "oauth-flow",
+      "value": "eyJwcm92aWRlciI6ICJnaXRodWIiLCAic3RhdGUiOiAic3RhdGUtMDEyMyIsICJ2ZXJpZmllciI6ICJ2ZXJpZmllci0wMTIzIiwgIm5vbmNlIjogIm5vbmNlLTAxMjMiLCAiaW50ZW50IjogImxvZ2luIiwgIm5leHQiOiAiL3Byb2plY3RzIiwgInVzZXJfaWQiOiAidXNlci0wMDAxIiwgImludml0ZSI6ICIiLCAiZXhwaXJlcyI6IDQwMDAwMDAwMDB9.y1KUK7HJMyRpXg-MGCvihoc1vSf8cUvMAYaA09ZDmBQ"
+    },
+    "pending_second_factor": {
+      "expires": 4000000000,
+      "format": "payload = user_id.expires",
+      "purpose": "second-factor",
+      "user_id": "user-0001",
+      "value": "user-0001.4000000000.zCH3sUMeTkM8Gbl3uCM_oFFXtFox91zgypVvOGMg3sU"
+    },
+    "preview": {
+      "format": "payload = user_id.session_id.project_id.port.expires (expires as an integer); the ids contain no '.'",
+      "grant": {
+        "expires": 1700003600.0,
+        "port": 5173,
+        "project_id": "project-0001",
+        "session_id": "session-0001",
+        "user_id": "user-0001"
+      },
+      "purpose": "preview",
+      "value": "user-0001.session-0001.project-0001.5173.1700003600.GiqJmnxm0LzYVBjO0qnaKme-sNX7cq7edrQUTOEgNPg"
+    }
+  },
+  "domain_verify": {
+    "domain": "shop.example.com",
+    "how": "hmac-sha256(derive('domain-verify'), '<project_id>:<domain>') as lower-case hex, first 32 characters (the app's TXT value)",
+    "project_id": "project-0001",
+    "purpose": "domain-verify",
+    "token": "966b4c369df4f466a18a8f65b37c664e"
+  },
+  "how": "sign(key, message) = urlsafe_base64(HMAC-SHA256(key, UTF-8 message)) without '=' padding, cut to 43 characters (which is the whole 32-byte digest). Verification recomputes it and compares in constant time. Cookies are '<payload>.<sign(key, payload)>'; the payload formats are in `cookies`. Keys are the purpose keys of purpose_keys.json."
+}

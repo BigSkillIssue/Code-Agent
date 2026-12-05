@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "description": "git.switch: to which branch; `create` makes it from the current one.",
+  "properties": {
+    "branch": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Branch",
+      "type": "string"
+    },
+    "create": {
+      "default": false,
+      "title": "Create",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "branch"
+  ],
+  "title": "GitSwitchParams",
+  "type": "object"
+}

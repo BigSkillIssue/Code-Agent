@@ -1,0 +1,38 @@
+{
+  "description": "The worker has room for more jobs; `running` names the jobs it works on, so the server can\noffer again a job whose answer never reached the worker (None: a worker too old to say).",
+  "properties": {
+    "free_slots": {
+      "maximum": 8,
+      "minimum": 1,
+      "title": "Free Slots",
+      "type": "integer"
+    },
+    "running": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 16,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Running"
+    },
+    "version": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "free_slots"
+  ],
+  "title": "PollRequest",
+  "type": "object"
+}

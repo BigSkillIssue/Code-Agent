@@ -1,0 +1,43 @@
+{
+  "description": "The host's token, answered this once, with its id, name and roles.",
+  "properties": {
+    "host_id": {
+      "pattern": "^[0-9a-f]{16}$",
+      "title": "Host Id",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 200,
+      "title": "Name",
+      "type": "string"
+    },
+    "roles": {
+      "items": {
+        "enum": [
+          "apps",
+          "db",
+          "ai",
+          "storage"
+        ],
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Roles",
+      "type": "array"
+    },
+    "token": {
+      "maxLength": 200,
+      "title": "Token",
+      "type": "string"
+    }
+  },
+  "required": [
+    "host_id",
+    "name",
+    "roles",
+    "token"
+  ],
+  "title": "JoinAnswer",
+  "type": "object"
+}

@@ -1,0 +1,26 @@
+{
+  "description": "One of the host's own checks of a release (a service's tests or its migrations).",
+  "properties": {
+    "detail": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Detail",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 80,
+      "title": "Name",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "name",
+    "ok"
+  ],
+  "title": "CheckState",
+  "type": "object"
+}

@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "description": "git.archive: which commit.",
+  "properties": {
+    "commit": {
+      "pattern": "^[0-9a-f]{40,64}$",
+      "title": "Commit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "commit"
+  ],
+  "title": "GitArchiveParams",
+  "type": "object"
+}

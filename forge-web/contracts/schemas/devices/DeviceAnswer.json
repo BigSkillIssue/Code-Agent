@@ -1,0 +1,67 @@
+{
+  "description": "What an action did: a line of text and the screen afterwards (seq 0: the app started).",
+  "properties": {
+    "error": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Error",
+      "type": "string"
+    },
+    "height": {
+      "default": 0,
+      "maximum": 20000,
+      "minimum": 0,
+      "title": "Height",
+      "type": "integer"
+    },
+    "hint": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Hint",
+      "type": "string"
+    },
+    "image_b64": {
+      "default": "",
+      "maxLength": 8000000,
+      "title": "Image B64",
+      "type": "string"
+    },
+    "media_type": {
+      "default": "image/png",
+      "enum": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "title": "Media Type",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "seq": {
+      "minimum": 0,
+      "title": "Seq",
+      "type": "integer"
+    },
+    "text": {
+      "default": "",
+      "maxLength": 50000,
+      "title": "Text",
+      "type": "string"
+    },
+    "width": {
+      "default": 0,
+      "maximum": 20000,
+      "minimum": 0,
+      "title": "Width",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "seq",
+    "ok"
+  ],
+  "title": "DeviceAnswer",
+  "type": "object"
+}

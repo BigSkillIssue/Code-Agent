@@ -1,0 +1,53 @@
+{
+  "ephemeral_private_hex": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+  "ephemeral_public_b64": "eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=",
+  "generate": [
+    {
+      "box": {
+        "ephemeral": "eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=",
+        "nonce": "AAECAwQFBgcICQoL",
+        "sealed": "DCGr1N7WYqyyWz5pyMTHns/Qq4eJotsk6TKXJNi1ShehnWbkVwMfywhBjOSz/upROCNba5rdvxyDDNkvmL08"
+      },
+      "key_hex": "bf9a86501e0ad9bd428fb598722ee53ce188b9f9f7bfd4c4768f489f0dd4a6be",
+      "nonce_hex": "000102030405060708090a0b",
+      "plaintext_utf8": "{\"DATABASE_URL\": \"postgres://user:pass@db/app\"}",
+      "shared_secret_hex": "04c304fb1ca83cee75e206344231f33797e07d9929db670994b7c6fbeb1dc255"
+    },
+    {
+      "box": {
+        "ephemeral": "eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=",
+        "nonce": "7u7u7u7u7u7u7u7u",
+        "sealed": "zWKm+9F8sGVI1VU0RbAPTto7t7IEx3ND0T2l4c8="
+      },
+      "key_hex": "bf9a86501e0ad9bd428fb598722ee53ce188b9f9f7bfd4c4768f489f0dd4a6be",
+      "nonce_hex": "eeeeeeeeeeeeeeeeeeeeeeee",
+      "plaintext_utf8": "ünï 🔐 {}",
+      "shared_secret_hex": "04c304fb1ca83cee75e206344231f33797e07d9929db670994b7c6fbeb1dc255"
+    },
+    {
+      "box": {
+        "ephemeral": "eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=",
+        "nonce": "AQEBAQEBAQEBAQEB",
+        "sealed": "vamETQ6pzzjop02EIkKuKA=="
+      },
+      "key_hex": "bf9a86501e0ad9bd428fb598722ee53ce188b9f9f7bfd4c4768f489f0dd4a6be",
+      "nonce_hex": "010101010101010101010101",
+      "plaintext_utf8": "",
+      "shared_secret_hex": "04c304fb1ca83cee75e206344231f33797e07d9929db670994b7c6fbeb1dc255"
+    }
+  ],
+  "how": "seal(recipient_public_b64, data): pick a one-time X25519 key pair; shared = X25519(ephemeral_private, recipient_public); key = HKDF-SHA256(ikm=shared, length 32, salt=ephemeral_public(32 raw bytes) || recipient_public(32 raw bytes), info=b'forge-hostworker secrets v1'); sealed = ChaCha20-Poly1305(key).encrypt(nonce 12 random bytes, data, no associated data), ciphertext followed by the 16-byte tag. The result is the JSON object {ephemeral, nonce, sealed}, each standard base64 with padding. Opening recomputes shared with the recipient's private key and the sent ephemeral key. The plaintext the server seals is a JSON object of secret names and values (UTF-8).",
+  "info": "forge-hostworker secrets v1",
+  "recipient_private_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+  "recipient_public_b64": "NYBy1jZYgNGu6jKa35EhODhR7SGijjt16WXQ0s0WYlQ=",
+  "reject": [
+    {
+      "box": {
+        "ephemeral": "eaYx7t4b+cmPEgMs3q3Q56B5OY/HhriMyEbsia+FpRo=",
+        "nonce": "AAECAwQFBgcICQoL",
+        "sealed": "DSGr1N7WYqyyWz5pyMTHns/Qq4eJotsk6TKXJNi1ShehnWbkVwMfywhBjOSz/upROCNba5rdvxyDDNkvmL08"
+      },
+      "why": "one bit of the ciphertext changed"
+    }
+  ]
+}

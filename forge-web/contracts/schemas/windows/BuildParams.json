@@ -1,0 +1,35 @@
+{
+  "description": "Test and publish the app with this version, for this processor.",
+  "properties": {
+    "pack": {
+      "default": true,
+      "title": "Pack",
+      "type": "boolean"
+    },
+    "platform": {
+      "default": "x64",
+      "enum": [
+        "x64",
+        "arm64"
+      ],
+      "title": "Platform",
+      "type": "string"
+    },
+    "title": {
+      "pattern": "^[^\\x00-\\x1f\\\"]{1,100}$",
+      "title": "Title",
+      "type": "string"
+    },
+    "version": {
+      "pattern": "^\\d{1,5}\\.\\d{1,5}\\.\\d{1,5}$",
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "title"
+  ],
+  "title": "BuildParams",
+  "type": "object"
+}

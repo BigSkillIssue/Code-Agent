@@ -1,0 +1,26 @@
+{
+  "description": "A one-way message (no answer).",
+  "properties": {
+    "method": {
+      "title": "Method",
+      "type": "string"
+    },
+    "params": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Params",
+      "type": "object"
+    },
+    "type": {
+      "const": "notify",
+      "default": "notify",
+      "title": "Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "method"
+  ],
+  "title": "Notify",
+  "type": "object"
+}

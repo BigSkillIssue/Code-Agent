@@ -1,0 +1,22 @@
+{
+  "description": "The worker has room for more jobs.",
+  "properties": {
+    "free_slots": {
+      "maximum": 8,
+      "minimum": 1,
+      "title": "Free Slots",
+      "type": "integer"
+    },
+    "version": {
+      "default": "",
+      "maxLength": 40,
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "free_slots"
+  ],
+  "title": "PollRequest",
+  "type": "object"
+}

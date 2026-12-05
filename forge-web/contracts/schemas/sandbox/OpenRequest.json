@@ -1,0 +1,20 @@
+{
+  "description": "The payload of an OPEN frame: what kind of channel to open, with which arguments.",
+  "properties": {
+    "args": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Args",
+      "type": "object"
+    },
+    "kind": {
+      "title": "Kind",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind"
+  ],
+  "title": "OpenRequest",
+  "type": "object"
+}

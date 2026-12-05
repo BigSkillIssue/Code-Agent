@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "description": "git.commit: the message and who commits.",
+  "properties": {
+    "email": {
+      "maxLength": 320,
+      "minLength": 3,
+      "title": "Email",
+      "type": "string"
+    },
+    "message": {
+      "maxLength": 10000,
+      "minLength": 1,
+      "title": "Message",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "message",
+    "name",
+    "email"
+  ],
+  "title": "GitCommitParams",
+  "type": "object"
+}

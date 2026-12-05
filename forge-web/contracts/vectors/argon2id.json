@@ -1,0 +1,83 @@
+{
+  "generate": [
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AQEBAQEBAQEBAQEBAQEBAQ$eMkxYR/J/syYvglTWvnI4+YEl1XLafJbJawP77YOI5A",
+      "hash_len": 32,
+      "memory_cost_kib": 65536,
+      "parallelism": 4,
+      "password": "correct horse battery staple",
+      "salt_hex": "01010101010101010101010101010101",
+      "time_cost": 3
+    },
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AgICAgICAgICAgICAgICAg$f4HnpVK+kuSyPshad+vrdtbNMmCvN2ywgc3KcNowk6A",
+      "hash_len": 32,
+      "memory_cost_kib": 65536,
+      "parallelism": 4,
+      "password": "pässwörd-🔑-0123456789",
+      "salt_hex": "02020202020202020202020202020202",
+      "time_cost": 3
+    },
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AwMDAwMDAwMDAwMDAwMDAw$2JBYeBki3xb22pU3IBkXFFlx630leQSIKZthBKBOS2w",
+      "hash_len": 32,
+      "memory_cost_kib": 65536,
+      "parallelism": 4,
+      "password": " leading and trailing ",
+      "salt_hex": "03030303030303030303030303030303",
+      "time_cost": 3
+    }
+  ],
+  "how": "Passwords are hashed with argon2id (version 0x13) through argon2-cffi's PasswordHasher defaults (see time_cost, memory_cost_kib, parallelism, hash_len and a 16-byte salt), stored as the PHC string '$argon2id$v=19$m=..,t=..,p=..$<salt b64>$<hash b64>' (unpadded standard base64). The password is UTF-8, unnormalised. Verification reads the parameters from the string, so older hashes keep working; no hash, or a malformed one, means 'no match'.",
+  "policy": [
+    {
+      "password": "short",
+      "problem": "use at least 10 characters"
+    },
+    {
+      "password": "aaaaaaaaaaaa",
+      "problem": "use a less repetitive password"
+    },
+    {
+      "password": "a-fine-password-1",
+      "problem": null
+    },
+    {
+      "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "problem": "use at most 256 characters"
+    }
+  ],
+  "verify": [
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AQEBAQEBAQEBAQEBAQEBAQ$eMkxYR/J/syYvglTWvnI4+YEl1XLafJbJawP77YOI5A",
+      "matches": true,
+      "password": "correct horse battery staple"
+    },
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AgICAgICAgICAgICAgICAg$f4HnpVK+kuSyPshad+vrdtbNMmCvN2ywgc3KcNowk6A",
+      "matches": true,
+      "password": "pässwörd-🔑-0123456789"
+    },
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AwMDAwMDAwMDAwMDAwMDAw$2JBYeBki3xb22pU3IBkXFFlx630leQSIKZthBKBOS2w",
+      "matches": true,
+      "password": " leading and trailing "
+    },
+    {
+      "hash": "$argon2id$v=19$m=65536,t=3,p=4$AQEBAQEBAQEBAQEBAQEBAQ$eMkxYR/J/syYvglTWvnI4+YEl1XLafJbJawP77YOI5A",
+      "matches": false,
+      "password": "wrong"
+    },
+    {
+      "hash": "$argon2id$v=19$m=19456,t=2,p=1$CQkJCQkJCQkJCQkJCQkJCQ$OS5fGwvEbCjm11aJ/SC4jlM4aFZLsN3/YZKg1mnh+LA",
+      "matches": true,
+      "note": "t=2, m=19456, p=1",
+      "password": "an older password"
+    },
+    {
+      "hash": "not a hash",
+      "matches": false,
+      "password": "x"
+    }
+  ]
+}

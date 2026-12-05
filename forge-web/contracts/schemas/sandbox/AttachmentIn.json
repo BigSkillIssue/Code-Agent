@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "description": "A file the server uploaded into the workspace for a message (W45).",
+  "properties": {
+    "media_type": {
+      "default": "",
+      "maxLength": 127,
+      "title": "Media Type",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 255,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "path": {
+      "pattern": "^\\.forge/attachments/[A-Za-z0-9][A-Za-z0-9._-]{0,159}$",
+      "title": "Path",
+      "type": "string"
+    },
+    "size": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Size",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "path",
+    "name"
+  ],
+  "title": "AttachmentIn",
+  "type": "object"
+}

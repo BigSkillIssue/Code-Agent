@@ -1,0 +1,268 @@
+{
+  "channels": {
+    "chat": {
+      "args": "ChatAttachArgs",
+      "opened_by": "server"
+    },
+    "connect": {
+      "args": "ConnectArgs",
+      "opened_by": "server"
+    },
+    "forward": {
+      "args": "ForwardArgs",
+      "opened_by": "daemon"
+    },
+    "pty": {
+      "args": "PtyAttachArgs",
+      "opened_by": "server"
+    }
+  },
+  "count": 47,
+  "methods": {
+    "chat.answer": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "ChatAnswerParams"
+    },
+    "chat.cancel": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "ChatParams"
+    },
+    "chat.close": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "ChatParams"
+    },
+    "chat.list": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "EmptyParams"
+    },
+    "chat.open": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "ChatOpenParams"
+    },
+    "chat.send": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "ChatSendParams"
+    },
+    "chat.warm": {
+      "handler": null,
+      "module": "forge_sandbox.chats",
+      "params": "EmptyParams"
+    },
+    "daemon.info": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "EmptyParams"
+    },
+    "forward.listen": {
+      "handler": null,
+      "module": "forge_sandbox.forward",
+      "params": "ListenParams"
+    },
+    "fs.delete": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "DeleteParams"
+    },
+    "fs.list": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "PathParams"
+    },
+    "fs.mkdir": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "PathParams"
+    },
+    "fs.read": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "ReadParams"
+    },
+    "fs.rename": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "RenameParams"
+    },
+    "fs.stat": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "PathParams"
+    },
+    "fs.unzip": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "UnzipParams"
+    },
+    "fs.usage": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "EmptyParams"
+    },
+    "fs.write": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "WriteParams"
+    },
+    "fs.write_part": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "WritePartParams"
+    },
+    "git.archive": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitArchiveParams"
+    },
+    "git.branches": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "EmptyParams"
+    },
+    "git.bundle_clone": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitCloneParams"
+    },
+    "git.bundle_in": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitBranchParams"
+    },
+    "git.bundle_out": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitBranchParams"
+    },
+    "git.commit": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitCommitParams"
+    },
+    "git.diff": {
+      "handler": null,
+      "module": "forge_sandbox.gitinfo",
+      "params": "GitDiffParams"
+    },
+    "git.discard": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitPathsParams"
+    },
+    "git.files": {
+      "handler": null,
+      "module": "forge_sandbox.gitinfo",
+      "params": "GitFilesParams"
+    },
+    "git.init": {
+      "handler": null,
+      "module": "forge_sandbox.gitinfo",
+      "params": "EmptyParams"
+    },
+    "git.log": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitLogParams"
+    },
+    "git.remote": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "EmptyParams"
+    },
+    "git.set_remote": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitRemoteParams"
+    },
+    "git.snapshot": {
+      "handler": null,
+      "module": "forge_sandbox.snapshots",
+      "params": "GitSnapshotParams"
+    },
+    "git.snapshot_restore": {
+      "handler": null,
+      "module": "forge_sandbox.snapshots",
+      "params": "GitSnapshotRestoreParams"
+    },
+    "git.stage": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitPathsParams"
+    },
+    "git.status": {
+      "handler": null,
+      "module": "forge_sandbox.gitinfo",
+      "params": "EmptyParams"
+    },
+    "git.switch": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitSwitchParams"
+    },
+    "git.unstage": {
+      "handler": null,
+      "module": "forge_sandbox.gitops",
+      "params": "GitPathsParams"
+    },
+    "ports.list": {
+      "handler": null,
+      "module": "forge_sandbox.daemon",
+      "params": "PortsParams"
+    },
+    "procs.list": {
+      "handler": "list",
+      "module": "forge_sandbox.procs",
+      "params": null
+    },
+    "procs.output": {
+      "handler": null,
+      "module": "forge_sandbox.procs",
+      "params": "ProcOutputParams"
+    },
+    "procs.start": {
+      "handler": null,
+      "module": "forge_sandbox.procs",
+      "params": "ProcStartParams"
+    },
+    "procs.stop": {
+      "handler": null,
+      "module": "forge_sandbox.procs",
+      "params": "ProcParams"
+    },
+    "pty.close": {
+      "handler": null,
+      "module": "forge_sandbox.pty",
+      "params": "ProcParams"
+    },
+    "pty.create": {
+      "handler": null,
+      "module": "forge_sandbox.pty",
+      "params": "PtyCreateParams"
+    },
+    "pty.list": {
+      "handler": null,
+      "module": "forge_sandbox.pty",
+      "params": "EmptyParams"
+    },
+    "pty.resize": {
+      "handler": null,
+      "module": "forge_sandbox.pty",
+      "params": "PtyResizeParams"
+    }
+  },
+  "note": "params null: the method takes no parameter model (procs.list); a parameter model is in schemas/sandbox/<name>.json, and every one forbids unknown keys.",
+  "notifications": {
+    "procs.exited": {
+      "from": "daemon",
+      "params": {
+        "exit_code": "int",
+        "id": "str"
+      }
+    }
+  }
+}

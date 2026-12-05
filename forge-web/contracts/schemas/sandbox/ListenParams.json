@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "description": "forward.listen: a TCP port inside the sandbox that leads to a server target.",
+  "properties": {
+    "port": {
+      "maximum": 65535,
+      "minimum": 0,
+      "title": "Port",
+      "type": "integer"
+    },
+    "target": {
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "title": "Target",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target",
+    "port"
+  ],
+  "title": "ListenParams",
+  "type": "object"
+}

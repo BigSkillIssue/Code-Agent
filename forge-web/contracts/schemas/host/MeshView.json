@@ -1,0 +1,141 @@
+{
+  "$defs": {
+    "MeshPeer": {
+      "additionalProperties": false,
+      "description": "One other end of the tunnel: who, its key, the one address it may use, where it is.",
+      "properties": {
+        "allowed_ip": {
+          "maxLength": 20,
+          "title": "Allowed Ip",
+          "type": "string"
+        },
+        "endpoint": {
+          "anyOf": [
+            {
+              "maxLength": 300,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Endpoint"
+        },
+        "keepalive_s": {
+          "default": 25,
+          "maximum": 3600,
+          "minimum": 0,
+          "title": "Keepalive S",
+          "type": "integer"
+        },
+        "label": {
+          "pattern": "^[a-z0-9-]{1,40}$",
+          "title": "Label",
+          "type": "string"
+        },
+        "public_key": {
+          "maxLength": 64,
+          "title": "Public Key",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "public_key",
+        "allowed_ip"
+      ],
+      "title": "MeshPeer",
+      "type": "object"
+    },
+    "MeshRule": {
+      "additionalProperties": false,
+      "description": "Traffic that may come in on `forge0`: from this address, on these ports.",
+      "properties": {
+        "port_from": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port From",
+          "type": "integer"
+        },
+        "port_to": {
+          "maximum": 65535,
+          "minimum": 1,
+          "title": "Port To",
+          "type": "integer"
+        },
+        "protocol": {
+          "enum": [
+            "tcp",
+            "udp"
+          ],
+          "title": "Protocol",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 15,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "protocol",
+        "port_from",
+        "port_to"
+      ],
+      "title": "MeshRule",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "A node's part of the network (`GET /api/host/mesh`); no address: it is not in it (no\nWireGuard key, or no address free).",
+  "properties": {
+    "address": {
+      "anyOf": [
+        {
+          "maxLength": 15,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Address"
+    },
+    "peers": {
+      "items": {
+        "$ref": "#/$defs/MeshPeer"
+      },
+      "maxItems": 254,
+      "title": "Peers",
+      "type": "array"
+    },
+    "revision": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Revision",
+      "type": "integer"
+    },
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/MeshRule"
+      },
+      "maxItems": 2048,
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "title": "MeshView",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "An address of the network other than Forge Web's.",
+      "fields": [
+        "address"
+      ],
+      "name": "a_node_address"
+    }
+  ]
+}

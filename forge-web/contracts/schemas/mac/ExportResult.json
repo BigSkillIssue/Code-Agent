@@ -1,0 +1,46 @@
+{
+  "description": "How an export went; the file itself is sent like an archive.",
+  "properties": {
+    "artifact": {
+      "default": "",
+      "title": "Artifact",
+      "type": "string"
+    },
+    "file_name": {
+      "default": "",
+      "maxLength": 200,
+      "title": "File Name",
+      "type": "string"
+    },
+    "log_tail": {
+      "default": "",
+      "maxLength": 100000,
+      "title": "Log Tail",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "platform": {
+      "enum": [
+        "ios",
+        "macos"
+      ],
+      "title": "Platform",
+      "type": "string"
+    },
+    "size": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Size",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ok",
+    "platform"
+  ],
+  "title": "ExportResult",
+  "type": "object"
+}

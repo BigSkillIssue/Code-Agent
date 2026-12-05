@@ -1,0 +1,26 @@
+{
+  "description": "A running service after a job.",
+  "properties": {
+    "container": {
+      "maxLength": 200,
+      "title": "Container",
+      "type": "string"
+    },
+    "healthy": {
+      "title": "Healthy",
+      "type": "boolean"
+    },
+    "name": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "container",
+    "healthy"
+  ],
+  "title": "ServiceState",
+  "type": "object"
+}

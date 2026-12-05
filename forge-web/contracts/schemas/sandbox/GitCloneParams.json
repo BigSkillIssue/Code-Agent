@@ -1,0 +1,17 @@
+{
+  "additionalProperties": false,
+  "description": "git.bundle_clone: the URL `origin` gets.",
+  "properties": {
+    "url": {
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url"
+  ],
+  "title": "GitCloneParams",
+  "type": "object"
+}

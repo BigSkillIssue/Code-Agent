@@ -1,0 +1,29 @@
+{
+  "additionalProperties": false,
+  "description": "pty.resize: the new size.",
+  "properties": {
+    "cols": {
+      "maximum": 500,
+      "minimum": 10,
+      "title": "Cols",
+      "type": "integer"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "rows": {
+      "maximum": 200,
+      "minimum": 4,
+      "title": "Rows",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "cols",
+    "rows"
+  ],
+  "title": "PtyResizeParams",
+  "type": "object"
+}

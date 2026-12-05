@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "CheckState": {
+      "description": "One of the host's own checks of a release (a service's tests or its migrations).",
+      "properties": {
+        "detail": {
+          "default": "",
+          "maxLength": 2000,
+          "title": "Detail",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 80,
+          "title": "Name",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "ok"
+      ],
+      "title": "CheckState",
+      "type": "object"
+    },
+    "ServiceState": {
+      "description": "A running service after a job.",
+      "properties": {
+        "container": {
+          "maxLength": 200,
+          "title": "Container",
+          "type": "string"
+        },
+        "healthy": {
+          "title": "Healthy",
+          "type": "boolean"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "container",
+        "healthy"
+      ],
+      "title": "ServiceState",
+      "type": "object"
+    }
+  },
+  "description": "How a job ended. `ok` is False when the release is not live: it could not be built, did\nnot get healthy (then the previous release keeps running: `rolled_back`), or the job could\nnot run at all.",
+  "properties": {
+    "checks": {
+      "items": {
+        "$ref": "#/$defs/CheckState"
+      },
+      "maxItems": 32,
+      "title": "Checks",
+      "type": "array"
+    },
+    "error": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Error",
+      "type": "string"
+    },
+    "hint": {
+      "default": "",
+      "maxLength": 2000,
+      "title": "Hint",
+      "type": "string"
+    },
+    "log_tail": {
+      "default": "",
+      "maxLength": 20000,
+      "title": "Log Tail",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "release": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Release",
+      "type": "integer"
+    },
+    "rolled_back": {
+      "default": false,
+      "title": "Rolled Back",
+      "type": "boolean"
+    },
+    "seconds": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Seconds",
+      "type": "number"
+    },
+    "services": {
+      "items": {
+        "$ref": "#/$defs/ServiceState"
+      },
+      "maxItems": 8,
+      "title": "Services",
+      "type": "array"
+    }
+  },
+  "required": [
+    "ok"
+  ],
+  "title": "JobResult",
+  "type": "object"
+}

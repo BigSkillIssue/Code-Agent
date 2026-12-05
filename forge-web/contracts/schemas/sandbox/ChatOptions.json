@@ -1,0 +1,249 @@
+{
+  "$defs": {
+    "AgentSpec": {
+      "additionalProperties": false,
+      "description": "An agent Forge's lead may use (W53): written as a Forge agent file into the sandbox.",
+      "properties": {
+        "applies_to": {
+          "default": "always",
+          "enum": [
+            "always",
+            "product",
+            "ui"
+          ],
+          "title": "Applies To",
+          "type": "string"
+        },
+        "description": {
+          "default": "",
+          "maxLength": 300,
+          "title": "Description",
+          "type": "string"
+        },
+        "models": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 8,
+          "title": "Models",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z0-9-]{1,32}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "policy": {
+          "default": "recommended",
+          "enum": [
+            "required",
+            "recommended"
+          ],
+          "title": "Policy",
+          "type": "string"
+        },
+        "prompt": {
+          "maxLength": 20000,
+          "minLength": 1,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 60,
+          "title": "Tools",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "prompt"
+      ],
+      "title": "AgentSpec",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "How a chat's worker runs Forge: approvals, models, endpoints, limits.",
+  "properties": {
+    "agents": {
+      "items": {
+        "$ref": "#/$defs/AgentSpec"
+      },
+      "maxItems": 40,
+      "title": "Agents",
+      "type": "array"
+    },
+    "app_review": {
+      "default": false,
+      "title": "App Review",
+      "type": "boolean"
+    },
+    "apple_max_mb": {
+      "default": 300,
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Apple Max Mb",
+      "type": "integer"
+    },
+    "apple_review": {
+      "default": false,
+      "title": "Apple Review",
+      "type": "boolean"
+    },
+    "apple_token_env": {
+      "default": "FW_GATEWAY_TOKEN",
+      "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+      "title": "Apple Token Env",
+      "type": "string"
+    },
+    "apple_url": {
+      "anyOf": [
+        {
+          "pattern": "^http://127\\.0\\.0\\.1:\\d+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Apple Url"
+    },
+    "apps_domain": {
+      "default": "",
+      "maxLength": 200,
+      "pattern": "^$|^[a-z0-9.-]+$",
+      "title": "Apps Domain",
+      "type": "string"
+    },
+    "code_private": {
+      "default": false,
+      "title": "Code Private",
+      "type": "boolean"
+    },
+    "effort": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Effort",
+      "type": "string"
+    },
+    "fake_script": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Fake Script"
+    },
+    "max_cost_usd": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Cost Usd"
+    },
+    "max_parallel_agents": {
+      "anyOf": [
+        {
+          "maximum": 16,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Parallel Agents"
+    },
+    "mode": {
+      "default": "edits",
+      "enum": [
+        "ask",
+        "edits",
+        "auto"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "model": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model"
+    },
+    "product_flow": {
+      "default": false,
+      "title": "Product Flow",
+      "type": "boolean"
+    },
+    "product_url": {
+      "anyOf": [
+        {
+          "pattern": "^http://127\\.0\\.0\\.1:\\d+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Product Url"
+    },
+    "providers": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Providers",
+      "type": "object"
+    },
+    "roles": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Roles",
+      "type": "object"
+    },
+    "sandbox_mode": {
+      "default": "workspace-write",
+      "enum": [
+        "read-only",
+        "workspace-write",
+        "full-access"
+      ],
+      "title": "Sandbox Mode",
+      "type": "string"
+    }
+  },
+  "title": "ChatOptions",
+  "type": "object"
+}

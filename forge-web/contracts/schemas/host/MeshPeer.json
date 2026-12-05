@@ -1,0 +1,71 @@
+{
+  "additionalProperties": false,
+  "description": "One other end of the tunnel: who, its key, the one address it may use, where it is.",
+  "properties": {
+    "allowed_ip": {
+      "maxLength": 20,
+      "title": "Allowed Ip",
+      "type": "string"
+    },
+    "endpoint": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Endpoint"
+    },
+    "keepalive_s": {
+      "default": 25,
+      "maximum": 3600,
+      "minimum": 0,
+      "title": "Keepalive S",
+      "type": "integer"
+    },
+    "label": {
+      "pattern": "^[a-z0-9-]{1,40}$",
+      "title": "Label",
+      "type": "string"
+    },
+    "public_key": {
+      "maxLength": 64,
+      "title": "Public Key",
+      "type": "string"
+    }
+  },
+  "required": [
+    "label",
+    "public_key",
+    "allowed_ip"
+  ],
+  "title": "MeshPeer",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "32 bytes of base64.",
+      "fields": [
+        "public_key"
+      ],
+      "name": "a_key"
+    },
+    {
+      "check": "An address and a port.",
+      "fields": [
+        "endpoint"
+      ],
+      "name": "an_endpoint"
+    },
+    {
+      "check": "Exactly one address of the network.",
+      "fields": [
+        "allowed_ip"
+      ],
+      "name": "one_address"
+    }
+  ]
+}

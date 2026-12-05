@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "A process id.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id"
+  ],
+  "title": "ProcParams",
+  "type": "object"
+}

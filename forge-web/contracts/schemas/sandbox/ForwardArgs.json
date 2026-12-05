@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "description": "Arguments of a `forward` channel the daemon opens: which server target.",
+  "properties": {
+    "target": {
+      "pattern": "^[a-z][a-z0-9-]{0,30}$",
+      "title": "Target",
+      "type": "string"
+    }
+  },
+  "required": [
+    "target"
+  ],
+  "title": "ForwardArgs",
+  "type": "object"
+}

@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "DownloadFile": {
+      "description": "One file an app's website offers for download (W39), with its size and SHA-256.",
+      "properties": {
+        "name": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,120}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9A-F]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 0,
+          "title": "Size",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "size",
+        "sha256"
+      ],
+      "title": "DownloadFile",
+      "type": "object"
+    }
+  },
+  "description": "The files one app on this host offers (its Windows app's newest published release).",
+  "properties": {
+    "app": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "title": "App",
+      "type": "string"
+    },
+    "files": {
+      "items": {
+        "$ref": "#/$defs/DownloadFile"
+      },
+      "maxItems": 10,
+      "title": "Files",
+      "type": "array"
+    }
+  },
+  "required": [
+    "app",
+    "files"
+  ],
+  "title": "AppDownloads",
+  "type": "object"
+}

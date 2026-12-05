@@ -1,0 +1,13 @@
+{
+  "additionalProperties": false,
+  "description": "A workspace-relative path (\"\" is the root).",
+  "properties": {
+    "path": {
+      "default": "",
+      "title": "Path",
+      "type": "string"
+    }
+  },
+  "title": "PathParams",
+  "type": "object"
+}

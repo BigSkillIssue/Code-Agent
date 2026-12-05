@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "description": "git.snapshot: the previous snapshot's ref (None: the first one); `full` packs everything\ninstead of only what is new since the previous one.",
+  "properties": {
+    "full": {
+      "default": false,
+      "title": "Full",
+      "type": "boolean"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "pattern": "^refs/forge-web/snapshots/[0-9]{1,12}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Previous"
+    }
+  },
+  "title": "GitSnapshotParams",
+  "type": "object"
+}

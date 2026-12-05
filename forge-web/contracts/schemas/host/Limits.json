@@ -1,0 +1,28 @@
+{
+  "description": "What one app may use on the host, for each of its containers.",
+  "properties": {
+    "cpus": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 16,
+      "title": "Cpus",
+      "type": "number"
+    },
+    "memory_mb": {
+      "default": 512,
+      "maximum": 65536,
+      "minimum": 64,
+      "title": "Memory Mb",
+      "type": "integer"
+    },
+    "pids": {
+      "default": 256,
+      "maximum": 4096,
+      "minimum": 16,
+      "title": "Pids",
+      "type": "integer"
+    }
+  },
+  "title": "Limits",
+  "type": "object"
+}

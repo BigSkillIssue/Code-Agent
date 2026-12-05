@@ -1,0 +1,239 @@
+{
+  "$defs": {
+    "Limits": {
+      "description": "What one app may use on the host, for each of its containers.",
+      "properties": {
+        "cpus": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 16,
+          "title": "Cpus",
+          "type": "number"
+        },
+        "memory_mb": {
+          "default": 512,
+          "maximum": 65536,
+          "minimum": 64,
+          "title": "Memory Mb",
+          "type": "integer"
+        },
+        "pids": {
+          "default": 256,
+          "maximum": 4096,
+          "minimum": 16,
+          "title": "Pids",
+          "type": "integer"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "ServicePlan": {
+      "description": "One service of a release, resolved by the server from the product's forge.app.toml.",
+      "properties": {
+        "build": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Build",
+          "type": "array"
+        },
+        "check_build": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 50,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Check Build"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Command",
+          "type": "array"
+        },
+        "env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 64,
+          "title": "Env",
+          "type": "object"
+        },
+        "health": {
+          "default": "/healthz",
+          "pattern": "^/[\\x21-\\x7e]{0,199}$",
+          "title": "Health",
+          "type": "string"
+        },
+        "image": {
+          "pattern": "^[a-z0-9][a-z0-9._/-]{0,199}(:[A-Za-z0-9._-]{1,128})?(@sha256:[0-9a-f]{64})?$",
+          "title": "Image",
+          "type": "string"
+        },
+        "migrate": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Migrate",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "output": {
+          "default": "dist",
+          "maxLength": 200,
+          "title": "Output",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1024,
+          "title": "Port",
+          "type": "integer"
+        },
+        "root": {
+          "default": ".",
+          "maxLength": 200,
+          "title": "Root",
+          "type": "string"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "pattern": "^/[A-Za-z0-9/_-]{0,99}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "runtime": {
+          "enum": [
+            "python3.12",
+            "node22",
+            "static"
+          ],
+          "title": "Runtime",
+          "type": "string"
+        },
+        "secrets": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 64,
+          "title": "Secrets",
+          "type": "array"
+        },
+        "test": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 50,
+          "title": "Test",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "runtime",
+        "image",
+        "port"
+      ],
+      "title": "ServicePlan",
+      "type": "object"
+    }
+  },
+  "description": "One release of an app in one environment.",
+  "properties": {
+    "app": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "title": "App",
+      "type": "string"
+    },
+    "build_image_network": {
+      "default": "forge-build",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "title": "Build Image Network",
+      "type": "string"
+    },
+    "database": {
+      "default": false,
+      "title": "Database",
+      "type": "boolean"
+    },
+    "environment": {
+      "enum": [
+        "staging",
+        "production"
+      ],
+      "title": "Environment",
+      "type": "string"
+    },
+    "limits": {
+      "$ref": "#/$defs/Limits"
+    },
+    "release": {
+      "maximum": 1000000000,
+      "minimum": 1,
+      "title": "Release",
+      "type": "integer"
+    },
+    "services": {
+      "items": {
+        "$ref": "#/$defs/ServicePlan"
+      },
+      "maxItems": 8,
+      "minItems": 1,
+      "title": "Services",
+      "type": "array"
+    },
+    "storage_gb": {
+      "default": 0,
+      "maximum": 100,
+      "minimum": 0,
+      "title": "Storage Gb",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "app",
+    "environment",
+    "release",
+    "services"
+  ],
+  "title": "DeployPlan",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "An app's name, which is also its host name.",
+      "fields": [
+        "app"
+      ],
+      "name": "_app"
+    },
+    {
+      "check": "Service names and ports are used once.",
+      "fields": [],
+      "name": "distinct"
+    }
+  ]
+}

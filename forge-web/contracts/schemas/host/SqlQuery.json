@@ -1,0 +1,28 @@
+{
+  "description": "What a `sql` job runs on the app's own database (W54: Forge's agent working on its\nproduct): one statement or a few, with a time limit; read-only unless `write`.",
+  "properties": {
+    "query": {
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Query",
+      "type": "string"
+    },
+    "timeout_s": {
+      "default": 15,
+      "maximum": 120,
+      "minimum": 1,
+      "title": "Timeout S",
+      "type": "integer"
+    },
+    "write": {
+      "default": false,
+      "title": "Write",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "query"
+  ],
+  "title": "SqlQuery",
+  "type": "object"
+}

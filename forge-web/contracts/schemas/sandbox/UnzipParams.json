@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "description": "fs.unzip: the archive (`path`), where to unpack it, and whether to drop one top folder.",
+  "properties": {
+    "dest": {
+      "default": "",
+      "title": "Dest",
+      "type": "string"
+    },
+    "max_bytes": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Max Bytes"
+    },
+    "path": {
+      "default": "",
+      "title": "Path",
+      "type": "string"
+    },
+    "strip_root": {
+      "default": true,
+      "title": "Strip Root",
+      "type": "boolean"
+    }
+  },
+  "title": "UnzipParams",
+  "type": "object"
+}

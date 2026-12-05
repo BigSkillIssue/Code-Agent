@@ -1,0 +1,18 @@
+{
+  "additionalProperties": false,
+  "description": "fs.delete: also non-empty directories?",
+  "properties": {
+    "path": {
+      "default": "",
+      "title": "Path",
+      "type": "string"
+    },
+    "recursive": {
+      "default": false,
+      "title": "Recursive",
+      "type": "boolean"
+    }
+  },
+  "title": "DeleteParams",
+  "type": "object"
+}

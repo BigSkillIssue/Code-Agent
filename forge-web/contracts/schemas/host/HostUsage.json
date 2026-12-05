@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "AppUsage": {
+      "description": "What one app uses in one environment on a host, summed over its containers.",
+      "properties": {
+        "app": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "App",
+          "type": "string"
+        },
+        "containers": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Containers",
+          "type": "integer"
+        },
+        "cpu_percent": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Cpu Percent",
+          "type": "number"
+        },
+        "disk_mb": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Disk Mb",
+          "type": "number"
+        },
+        "environment": {
+          "enum": [
+            "staging",
+            "production"
+          ],
+          "title": "Environment",
+          "type": "string"
+        },
+        "memory_mb": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Memory Mb",
+          "type": "number"
+        },
+        "net_rx_mb": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Net Rx Mb",
+          "type": "number"
+        },
+        "net_tx_mb": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Net Tx Mb",
+          "type": "number"
+        },
+        "running": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Running",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "app",
+        "environment"
+      ],
+      "title": "AppUsage",
+      "type": "object"
+    }
+  },
+  "description": "A host's report of what its apps use (`POST /api/host/metrics`).",
+  "properties": {
+    "apps": {
+      "items": {
+        "$ref": "#/$defs/AppUsage"
+      },
+      "maxItems": 1000,
+      "title": "Apps",
+      "type": "array"
+    },
+    "disk_free_gb": {
+      "default": 0,
+      "minimum": 0,
+      "title": "Disk Free Gb",
+      "type": "number"
+    }
+  },
+  "title": "HostUsage",
+  "type": "object"
+}

@@ -1,0 +1,1096 @@
+{
+  "count": 91,
+  "per_group": {
+    "devices": 5,
+    "host": 23,
+    "mac": 11,
+    "sandbox": 46,
+    "windows": 6
+  },
+  "schemas": [
+    {
+      "fields": [
+        "code",
+        "message"
+      ],
+      "file": "schemas/sandbox/ErrorInfo.json",
+      "group": "sandbox",
+      "name": "ErrorInfo",
+      "source": "forge_sandbox.protocol:ErrorInfo"
+    },
+    {
+      "fields": [
+        "info",
+        "protocol",
+        "role",
+        "type",
+        "version"
+      ],
+      "file": "schemas/sandbox/Hello.json",
+      "group": "sandbox",
+      "name": "Hello",
+      "source": "forge_sandbox.protocol:Hello"
+    },
+    {
+      "fields": [
+        "method",
+        "params",
+        "type"
+      ],
+      "file": "schemas/sandbox/Notify.json",
+      "group": "sandbox",
+      "name": "Notify",
+      "source": "forge_sandbox.protocol:Notify"
+    },
+    {
+      "fields": [
+        "args",
+        "kind"
+      ],
+      "file": "schemas/sandbox/OpenRequest.json",
+      "group": "sandbox",
+      "name": "OpenRequest",
+      "source": "forge_sandbox.protocol:OpenRequest"
+    },
+    {
+      "fields": [
+        "id",
+        "method",
+        "params",
+        "type"
+      ],
+      "file": "schemas/sandbox/Request.json",
+      "group": "sandbox",
+      "name": "Request",
+      "source": "forge_sandbox.protocol:Request"
+    },
+    {
+      "fields": [
+        "error",
+        "id",
+        "ok",
+        "result",
+        "type"
+      ],
+      "file": "schemas/sandbox/Response.json",
+      "group": "sandbox",
+      "name": "Response",
+      "source": "forge_sandbox.protocol:Response"
+    },
+    {
+      "fields": [
+        "applies_to",
+        "description",
+        "models",
+        "name",
+        "policy",
+        "prompt",
+        "tools"
+      ],
+      "file": "schemas/sandbox/AgentSpec.json",
+      "group": "sandbox",
+      "name": "AgentSpec",
+      "source": "forge_sandbox.methods:AgentSpec"
+    },
+    {
+      "fields": [
+        "media_type",
+        "name",
+        "path",
+        "size"
+      ],
+      "file": "schemas/sandbox/AttachmentIn.json",
+      "group": "sandbox",
+      "name": "AttachmentIn",
+      "source": "forge_sandbox.methods:AttachmentIn"
+    },
+    {
+      "fields": [
+        "answer",
+        "chat_id",
+        "request_id"
+      ],
+      "file": "schemas/sandbox/ChatAnswerParams.json",
+      "group": "sandbox",
+      "name": "ChatAnswerParams",
+      "source": "forge_sandbox.methods:ChatAnswerParams"
+    },
+    {
+      "fields": [
+        "after_seq",
+        "chat_id"
+      ],
+      "file": "schemas/sandbox/ChatAttachArgs.json",
+      "group": "sandbox",
+      "name": "ChatAttachArgs",
+      "source": "forge_sandbox.methods:ChatAttachArgs"
+    },
+    {
+      "fields": [
+        "chat_id",
+        "env",
+        "options"
+      ],
+      "file": "schemas/sandbox/ChatOpenParams.json",
+      "group": "sandbox",
+      "name": "ChatOpenParams",
+      "source": "forge_sandbox.methods:ChatOpenParams"
+    },
+    {
+      "fields": [
+        "agents",
+        "app_review",
+        "apple_max_mb",
+        "apple_review",
+        "apple_token_env",
+        "apple_url",
+        "apps_domain",
+        "code_private",
+        "effort",
+        "fake_script",
+        "max_cost_usd",
+        "max_parallel_agents",
+        "mode",
+        "model",
+        "product_flow",
+        "product_url",
+        "providers",
+        "roles",
+        "sandbox_mode"
+      ],
+      "file": "schemas/sandbox/ChatOptions.json",
+      "group": "sandbox",
+      "name": "ChatOptions",
+      "source": "forge_sandbox.methods:ChatOptions"
+    },
+    {
+      "fields": [
+        "chat_id"
+      ],
+      "file": "schemas/sandbox/ChatParams.json",
+      "group": "sandbox",
+      "name": "ChatParams",
+      "source": "forge_sandbox.methods:ChatParams"
+    },
+    {
+      "fields": [
+        "attachments",
+        "chat_id",
+        "text"
+      ],
+      "file": "schemas/sandbox/ChatSendParams.json",
+      "group": "sandbox",
+      "name": "ChatSendParams",
+      "source": "forge_sandbox.methods:ChatSendParams"
+    },
+    {
+      "fields": [
+        "port"
+      ],
+      "file": "schemas/sandbox/ConnectArgs.json",
+      "group": "sandbox",
+      "name": "ConnectArgs",
+      "source": "forge_sandbox.methods:ConnectArgs"
+    },
+    {
+      "fields": [
+        "path",
+        "recursive"
+      ],
+      "file": "schemas/sandbox/DeleteParams.json",
+      "group": "sandbox",
+      "name": "DeleteParams",
+      "source": "forge_sandbox.methods:DeleteParams"
+    },
+    {
+      "fields": [],
+      "file": "schemas/sandbox/EmptyParams.json",
+      "group": "sandbox",
+      "name": "EmptyParams",
+      "source": "forge_sandbox.methods:EmptyParams"
+    },
+    {
+      "fields": [
+        "target"
+      ],
+      "file": "schemas/sandbox/ForwardArgs.json",
+      "group": "sandbox",
+      "name": "ForwardArgs",
+      "source": "forge_sandbox.methods:ForwardArgs"
+    },
+    {
+      "fields": [
+        "commit"
+      ],
+      "file": "schemas/sandbox/GitArchiveParams.json",
+      "group": "sandbox",
+      "name": "GitArchiveParams",
+      "source": "forge_sandbox.methods:GitArchiveParams"
+    },
+    {
+      "fields": [
+        "branch"
+      ],
+      "file": "schemas/sandbox/GitBranchParams.json",
+      "group": "sandbox",
+      "name": "GitBranchParams",
+      "source": "forge_sandbox.methods:GitBranchParams"
+    },
+    {
+      "fields": [
+        "url"
+      ],
+      "file": "schemas/sandbox/GitCloneParams.json",
+      "group": "sandbox",
+      "name": "GitCloneParams",
+      "source": "forge_sandbox.methods:GitCloneParams"
+    },
+    {
+      "fields": [
+        "email",
+        "message",
+        "name"
+      ],
+      "file": "schemas/sandbox/GitCommitParams.json",
+      "group": "sandbox",
+      "name": "GitCommitParams",
+      "source": "forge_sandbox.methods:GitCommitParams"
+    },
+    {
+      "fields": [
+        "limit",
+        "path",
+        "staged"
+      ],
+      "file": "schemas/sandbox/GitDiffParams.json",
+      "group": "sandbox",
+      "name": "GitDiffParams",
+      "source": "forge_sandbox.methods:GitDiffParams"
+    },
+    {
+      "fields": [
+        "limit",
+        "query"
+      ],
+      "file": "schemas/sandbox/GitFilesParams.json",
+      "group": "sandbox",
+      "name": "GitFilesParams",
+      "source": "forge_sandbox.methods:GitFilesParams"
+    },
+    {
+      "fields": [
+        "limit"
+      ],
+      "file": "schemas/sandbox/GitLogParams.json",
+      "group": "sandbox",
+      "name": "GitLogParams",
+      "source": "forge_sandbox.methods:GitLogParams"
+    },
+    {
+      "fields": [
+        "paths"
+      ],
+      "file": "schemas/sandbox/GitPathsParams.json",
+      "group": "sandbox",
+      "name": "GitPathsParams",
+      "source": "forge_sandbox.methods:GitPathsParams"
+    },
+    {
+      "fields": [
+        "url"
+      ],
+      "file": "schemas/sandbox/GitRemoteParams.json",
+      "group": "sandbox",
+      "name": "GitRemoteParams",
+      "source": "forge_sandbox.methods:GitRemoteParams"
+    },
+    {
+      "fields": [
+        "full",
+        "previous"
+      ],
+      "file": "schemas/sandbox/GitSnapshotParams.json",
+      "group": "sandbox",
+      "name": "GitSnapshotParams",
+      "source": "forge_sandbox.methods:GitSnapshotParams"
+    },
+    {
+      "fields": [
+        "branch",
+        "bundles",
+        "commit"
+      ],
+      "file": "schemas/sandbox/GitSnapshotRestoreParams.json",
+      "group": "sandbox",
+      "name": "GitSnapshotRestoreParams",
+      "source": "forge_sandbox.methods:GitSnapshotRestoreParams"
+    },
+    {
+      "fields": [
+        "branch",
+        "create"
+      ],
+      "file": "schemas/sandbox/GitSwitchParams.json",
+      "group": "sandbox",
+      "name": "GitSwitchParams",
+      "source": "forge_sandbox.methods:GitSwitchParams"
+    },
+    {
+      "fields": [
+        "port",
+        "target"
+      ],
+      "file": "schemas/sandbox/ListenParams.json",
+      "group": "sandbox",
+      "name": "ListenParams",
+      "source": "forge_sandbox.methods:ListenParams"
+    },
+    {
+      "fields": [
+        "path"
+      ],
+      "file": "schemas/sandbox/PathParams.json",
+      "group": "sandbox",
+      "name": "PathParams",
+      "source": "forge_sandbox.methods:PathParams"
+    },
+    {
+      "fields": [
+        "owned"
+      ],
+      "file": "schemas/sandbox/PortsParams.json",
+      "group": "sandbox",
+      "name": "PortsParams",
+      "source": "forge_sandbox.methods:PortsParams"
+    },
+    {
+      "fields": [
+        "id",
+        "limit",
+        "since"
+      ],
+      "file": "schemas/sandbox/ProcOutputParams.json",
+      "group": "sandbox",
+      "name": "ProcOutputParams",
+      "source": "forge_sandbox.methods:ProcOutputParams"
+    },
+    {
+      "fields": [
+        "id"
+      ],
+      "file": "schemas/sandbox/ProcParams.json",
+      "group": "sandbox",
+      "name": "ProcParams",
+      "source": "forge_sandbox.methods:ProcParams"
+    },
+    {
+      "fields": [
+        "argv",
+        "command",
+        "cwd",
+        "env",
+        "name"
+      ],
+      "file": "schemas/sandbox/ProcStartParams.json",
+      "group": "sandbox",
+      "name": "ProcStartParams",
+      "source": "forge_sandbox.methods:ProcStartParams"
+    },
+    {
+      "fields": [
+        "id"
+      ],
+      "file": "schemas/sandbox/PtyAttachArgs.json",
+      "group": "sandbox",
+      "name": "PtyAttachArgs",
+      "source": "forge_sandbox.methods:PtyAttachArgs"
+    },
+    {
+      "fields": [
+        "argv",
+        "cols",
+        "cwd",
+        "rows"
+      ],
+      "file": "schemas/sandbox/PtyCreateParams.json",
+      "group": "sandbox",
+      "name": "PtyCreateParams",
+      "source": "forge_sandbox.methods:PtyCreateParams"
+    },
+    {
+      "fields": [
+        "cols",
+        "rows",
+        "type"
+      ],
+      "file": "schemas/sandbox/PtyResize.json",
+      "group": "sandbox",
+      "name": "PtyResize",
+      "source": "forge_sandbox.methods:PtyResize"
+    },
+    {
+      "fields": [
+        "cols",
+        "id",
+        "rows"
+      ],
+      "file": "schemas/sandbox/PtyResizeParams.json",
+      "group": "sandbox",
+      "name": "PtyResizeParams",
+      "source": "forge_sandbox.methods:PtyResizeParams"
+    },
+    {
+      "fields": [
+        "limit",
+        "offset",
+        "path"
+      ],
+      "file": "schemas/sandbox/ReadParams.json",
+      "group": "sandbox",
+      "name": "ReadParams",
+      "source": "forge_sandbox.methods:ReadParams"
+    },
+    {
+      "fields": [
+        "dst",
+        "src"
+      ],
+      "file": "schemas/sandbox/RenameParams.json",
+      "group": "sandbox",
+      "name": "RenameParams",
+      "source": "forge_sandbox.methods:RenameParams"
+    },
+    {
+      "fields": [
+        "dest",
+        "max_bytes",
+        "path",
+        "strip_root"
+      ],
+      "file": "schemas/sandbox/UnzipParams.json",
+      "group": "sandbox",
+      "name": "UnzipParams",
+      "source": "forge_sandbox.methods:UnzipParams"
+    },
+    {
+      "fields": [
+        "base64",
+        "create_dirs",
+        "expected_mtime",
+        "path",
+        "text"
+      ],
+      "file": "schemas/sandbox/WriteParams.json",
+      "group": "sandbox",
+      "name": "WriteParams",
+      "source": "forge_sandbox.methods:WriteParams"
+    },
+    {
+      "fields": [
+        "abort",
+        "base64",
+        "create_dirs",
+        "last",
+        "path",
+        "upload"
+      ],
+      "file": "schemas/sandbox/WritePartParams.json",
+      "group": "sandbox",
+      "name": "WritePartParams",
+      "source": "forge_sandbox.methods:WritePartParams"
+    },
+    {
+      "fields": [
+        "action",
+        "build_number",
+        "platform",
+        "scheme"
+      ],
+      "file": "schemas/mac/BuildParams.json",
+      "group": "mac",
+      "name": "BuildParams",
+      "source": "forge_macworker.wire:BuildParams"
+    },
+    {
+      "fields": [
+        "platform",
+        "profiles",
+        "team_id"
+      ],
+      "file": "schemas/mac/ExportParams.json",
+      "group": "mac",
+      "name": "ExportParams",
+      "source": "forge_macworker.wire:ExportParams"
+    },
+    {
+      "fields": [
+        "artifact",
+        "file_name",
+        "log_tail",
+        "ok",
+        "platform",
+        "size"
+      ],
+      "file": "schemas/mac/ExportResult.json",
+      "group": "mac",
+      "name": "ExportResult",
+      "source": "forge_macworker.wire:ExportResult"
+    },
+    {
+      "fields": [
+        "build",
+        "export",
+        "id",
+        "kind",
+        "project",
+        "screenshot",
+        "timeout_s"
+      ],
+      "file": "schemas/mac/JobOffer.json",
+      "group": "mac",
+      "name": "JobOffer",
+      "source": "forge_macworker.wire:JobOffer"
+    },
+    {
+      "fields": [
+        "build",
+        "error",
+        "export",
+        "hint",
+        "ok",
+        "screen",
+        "seconds"
+      ],
+      "file": "schemas/mac/JobResult.json",
+      "group": "mac",
+      "name": "JobResult",
+      "source": "forge_macworker.wire:JobResult"
+    },
+    {
+      "fields": [
+        "job"
+      ],
+      "file": "schemas/mac/PollAnswer.json",
+      "group": "mac",
+      "name": "PollAnswer",
+      "source": "forge_macworker.wire:PollAnswer"
+    },
+    {
+      "fields": [
+        "free_slots",
+        "version"
+      ],
+      "file": "schemas/mac/PollRequest.json",
+      "group": "mac",
+      "name": "PollRequest",
+      "source": "forge_macworker.wire:PollRequest"
+    },
+    {
+      "fields": [
+        "data_b64",
+        "name",
+        "uuid"
+      ],
+      "file": "schemas/mac/Profile.json",
+      "group": "mac",
+      "name": "Profile",
+      "source": "forge_macworker.wire:Profile"
+    },
+    {
+      "fields": [
+        "dark",
+        "device",
+        "fit",
+        "platform"
+      ],
+      "file": "schemas/mac/ScreenshotParams.json",
+      "group": "mac",
+      "name": "ScreenshotParams",
+      "source": "forge_macworker.wire:ScreenshotParams"
+    },
+    {
+      "fields": [
+        "installer_p12_b64",
+        "p12_b64",
+        "password",
+        "profiles"
+      ],
+      "file": "schemas/mac/SigningMaterial.json",
+      "group": "mac",
+      "name": "SigningMaterial",
+      "source": "forge_macworker.wire:SigningMaterial"
+    },
+    {
+      "fields": [
+        "height",
+        "width"
+      ],
+      "file": "schemas/mac/StoreSize.json",
+      "group": "mac",
+      "name": "StoreSize",
+      "source": "forge_macworker.wire:StoreSize"
+    },
+    {
+      "fields": [
+        "image",
+        "version_code",
+        "version_name"
+      ],
+      "file": "schemas/host/AndroidBuild.json",
+      "group": "host",
+      "name": "AndroidBuild",
+      "source": "forge_hostworker.wire:AndroidBuild"
+    },
+    {
+      "fields": [
+        "app",
+        "files"
+      ],
+      "file": "schemas/host/AppDownloads.json",
+      "group": "host",
+      "name": "AppDownloads",
+      "source": "forge_hostworker.wire:AppDownloads"
+    },
+    {
+      "fields": [
+        "app",
+        "containers",
+        "cpu_percent",
+        "disk_mb",
+        "environment",
+        "memory_mb",
+        "net_rx_mb",
+        "net_tx_mb",
+        "running"
+      ],
+      "file": "schemas/host/AppUsage.json",
+      "group": "host",
+      "name": "AppUsage",
+      "source": "forge_hostworker.wire:AppUsage"
+    },
+    {
+      "fields": [
+        "detail",
+        "name",
+        "ok"
+      ],
+      "file": "schemas/host/CheckState.json",
+      "group": "host",
+      "name": "CheckState",
+      "source": "forge_hostworker.wire:CheckState"
+    },
+    {
+      "fields": [
+        "app",
+        "build_image_network",
+        "database",
+        "environment",
+        "limits",
+        "release",
+        "services",
+        "storage_gb"
+      ],
+      "file": "schemas/host/DeployPlan.json",
+      "group": "host",
+      "name": "DeployPlan",
+      "source": "forge_hostworker.wire:DeployPlan"
+    },
+    {
+      "fields": [
+        "name",
+        "sha256",
+        "size"
+      ],
+      "file": "schemas/host/DownloadFile.json",
+      "group": "host",
+      "name": "DownloadFile",
+      "source": "forge_hostworker.wire:DownloadFile"
+    },
+    {
+      "fields": [
+        "apps"
+      ],
+      "file": "schemas/host/DownloadsList.json",
+      "group": "host",
+      "name": "DownloadsList",
+      "source": "forge_hostworker.wire:DownloadsList"
+    },
+    {
+      "fields": [
+        "android",
+        "app",
+        "blob",
+        "domains",
+        "environment",
+        "id",
+        "kind",
+        "plan",
+        "sql",
+        "timeout_s"
+      ],
+      "file": "schemas/host/HostJob.json",
+      "group": "host",
+      "name": "HostJob",
+      "source": "forge_hostworker.wire:HostJob"
+    },
+    {
+      "fields": [
+        "apps",
+        "disk_free_gb"
+      ],
+      "file": "schemas/host/HostUsage.json",
+      "group": "host",
+      "name": "HostUsage",
+      "source": "forge_hostworker.wire:HostUsage"
+    },
+    {
+      "fields": [
+        "checks",
+        "error",
+        "hint",
+        "log_tail",
+        "ok",
+        "release",
+        "rolled_back",
+        "seconds",
+        "services"
+      ],
+      "file": "schemas/host/JobResult.json",
+      "group": "host",
+      "name": "JobResult",
+      "source": "forge_hostworker.wire:JobResult"
+    },
+    {
+      "fields": [
+        "host_id",
+        "name",
+        "roles",
+        "token"
+      ],
+      "file": "schemas/host/JoinAnswer.json",
+      "group": "host",
+      "name": "JoinAnswer",
+      "source": "forge_hostworker.wire:JoinAnswer"
+    },
+    {
+      "fields": [
+        "code",
+        "endpoint",
+        "public_key",
+        "wg_public_key"
+      ],
+      "file": "schemas/host/JoinRequest.json",
+      "group": "host",
+      "name": "JoinRequest",
+      "source": "forge_hostworker.wire:JoinRequest"
+    },
+    {
+      "fields": [
+        "cpus",
+        "memory_mb",
+        "pids"
+      ],
+      "file": "schemas/host/Limits.json",
+      "group": "host",
+      "name": "Limits",
+      "source": "forge_hostworker.wire:Limits"
+    },
+    {
+      "fields": [
+        "job",
+        "mesh_revision",
+        "roles"
+      ],
+      "file": "schemas/host/PollAnswer.json",
+      "group": "host",
+      "name": "PollAnswer",
+      "source": "forge_hostworker.wire:PollAnswer"
+    },
+    {
+      "fields": [
+        "free_slots",
+        "running",
+        "version"
+      ],
+      "file": "schemas/host/PollRequest.json",
+      "group": "host",
+      "name": "PollRequest",
+      "source": "forge_hostworker.wire:PollRequest"
+    },
+    {
+      "fields": [
+        "ephemeral",
+        "nonce",
+        "sealed"
+      ],
+      "file": "schemas/host/SealedSecrets.json",
+      "group": "host",
+      "name": "SealedSecrets",
+      "source": "forge_hostworker.wire:SealedSecrets"
+    },
+    {
+      "fields": [
+        "build",
+        "check_build",
+        "command",
+        "env",
+        "health",
+        "image",
+        "migrate",
+        "name",
+        "output",
+        "port",
+        "root",
+        "route",
+        "runtime",
+        "secrets",
+        "test"
+      ],
+      "file": "schemas/host/ServicePlan.json",
+      "group": "host",
+      "name": "ServicePlan",
+      "source": "forge_hostworker.wire:ServicePlan"
+    },
+    {
+      "fields": [
+        "container",
+        "healthy",
+        "name"
+      ],
+      "file": "schemas/host/ServiceState.json",
+      "group": "host",
+      "name": "ServiceState",
+      "source": "forge_hostworker.wire:ServiceState"
+    },
+    {
+      "fields": [
+        "query",
+        "timeout_s",
+        "write"
+      ],
+      "file": "schemas/host/SqlQuery.json",
+      "group": "host",
+      "name": "SqlQuery",
+      "source": "forge_hostworker.wire:SqlQuery"
+    },
+    {
+      "fields": [
+        "allowed_ip",
+        "endpoint",
+        "keepalive_s",
+        "label",
+        "public_key"
+      ],
+      "file": "schemas/host/MeshPeer.json",
+      "group": "host",
+      "name": "MeshPeer",
+      "source": "forge_hostworker.mesh_wire:MeshPeer"
+    },
+    {
+      "fields": [
+        "port_from",
+        "port_to",
+        "protocol",
+        "source"
+      ],
+      "file": "schemas/host/MeshRule.json",
+      "group": "host",
+      "name": "MeshRule",
+      "source": "forge_hostworker.mesh_wire:MeshRule"
+    },
+    {
+      "fields": [
+        "address",
+        "peers",
+        "revision",
+        "rules"
+      ],
+      "file": "schemas/host/MeshView.json",
+      "group": "host",
+      "name": "MeshView",
+      "source": "forge_hostworker.mesh_wire:MeshView"
+    },
+    {
+      "fields": [
+        "id",
+        "owner",
+        "sha256",
+        "size"
+      ],
+      "file": "schemas/host/BlobRef.json",
+      "group": "host",
+      "name": "BlobRef",
+      "source": "forge_hostworker.blob_wire:BlobRef"
+    },
+    {
+      "fields": [
+        "pack",
+        "platform",
+        "title",
+        "version"
+      ],
+      "file": "schemas/windows/BuildParams.json",
+      "group": "windows",
+      "name": "BuildParams",
+      "source": "forge_winworker.wire:BuildParams"
+    },
+    {
+      "fields": [
+        "build",
+        "id",
+        "kind",
+        "pack",
+        "project",
+        "timeout_s"
+      ],
+      "file": "schemas/windows/JobOffer.json",
+      "group": "windows",
+      "name": "JobOffer",
+      "source": "forge_winworker.wire:JobOffer"
+    },
+    {
+      "fields": [
+        "error",
+        "hint",
+        "log_tail",
+        "ok",
+        "pack_id",
+        "seconds",
+        "signed",
+        "size",
+        "tests_failed",
+        "tests_passed"
+      ],
+      "file": "schemas/windows/JobResult.json",
+      "group": "windows",
+      "name": "JobResult",
+      "source": "forge_winworker.wire:JobResult"
+    },
+    {
+      "fields": [
+        "pack_id",
+        "platform",
+        "title",
+        "version"
+      ],
+      "file": "schemas/windows/PackParams.json",
+      "group": "windows",
+      "name": "PackParams",
+      "source": "forge_winworker.wire:PackParams"
+    },
+    {
+      "fields": [
+        "job"
+      ],
+      "file": "schemas/windows/PollAnswer.json",
+      "group": "windows",
+      "name": "PollAnswer",
+      "source": "forge_winworker.wire:PollAnswer"
+    },
+    {
+      "fields": [
+        "free_slots",
+        "version"
+      ],
+      "file": "schemas/windows/PollRequest.json",
+      "group": "windows",
+      "name": "PollRequest",
+      "source": "forge_winworker.wire:PollRequest"
+    },
+    {
+      "also": [
+        "forge_winworker.device_wire:DeviceAction"
+      ],
+      "fields": [
+        "direction",
+        "key",
+        "kind",
+        "seq",
+        "submit",
+        "target",
+        "text",
+        "x",
+        "y"
+      ],
+      "file": "schemas/devices/DeviceAction.json",
+      "group": "devices",
+      "name": "DeviceAction",
+      "source": "forge_hostworker.device_wire:DeviceAction"
+    },
+    {
+      "also": [
+        "forge_winworker.device_wire:DeviceAnswer"
+      ],
+      "fields": [
+        "error",
+        "height",
+        "hint",
+        "image_b64",
+        "media_type",
+        "ok",
+        "seq",
+        "text",
+        "width"
+      ],
+      "file": "schemas/devices/DeviceAnswer.json",
+      "group": "devices",
+      "name": "DeviceAnswer",
+      "source": "forge_hostworker.device_wire:DeviceAnswer"
+    },
+    {
+      "also": [
+        "forge_winworker.device_wire:DeviceNext"
+      ],
+      "fields": [
+        "action",
+        "ended"
+      ],
+      "file": "schemas/devices/DeviceNext.json",
+      "group": "devices",
+      "name": "DeviceNext",
+      "source": "forge_hostworker.device_wire:DeviceNext"
+    },
+    {
+      "also": [
+        "forge_winworker.device_wire:DeviceOffer"
+      ],
+      "fields": [
+        "app",
+        "build_image",
+        "device_image",
+        "id",
+        "max_s",
+        "package",
+        "platform",
+        "project",
+        "start_timeout_s"
+      ],
+      "file": "schemas/devices/DeviceOffer.json",
+      "group": "devices",
+      "name": "DeviceOffer",
+      "source": "forge_hostworker.device_wire:DeviceOffer"
+    },
+    {
+      "also": [
+        "forge_winworker.device_wire:DevicePoll"
+      ],
+      "fields": [
+        "session"
+      ],
+      "file": "schemas/devices/DevicePoll.json",
+      "group": "devices",
+      "name": "DevicePoll",
+      "source": "forge_hostworker.device_wire:DevicePoll"
+    },
+    {
+      "fields": [
+        "type"
+      ],
+      "file": "schemas/sandbox/ControlMessage.json",
+      "group": "sandbox",
+      "name": "ControlMessage",
+      "note": "union of Hello, Request, Response, Notify by `type`",
+      "source": "forge_sandbox.protocol:ControlMessage"
+    }
+  ]
+}

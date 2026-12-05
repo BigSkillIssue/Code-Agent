@@ -1,0 +1,183 @@
+{
+  "$defs": {
+    "ErrorInfo": {
+      "description": "Why something failed: a short machine code and a sentence for people.",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "ErrorInfo",
+      "type": "object"
+    },
+    "Hello": {
+      "description": "The first message each side sends on the control channel.",
+      "properties": {
+        "info": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Info",
+          "type": "object"
+        },
+        "protocol": {
+          "default": 1,
+          "title": "Protocol",
+          "type": "integer"
+        },
+        "role": {
+          "enum": [
+            "server",
+            "daemon"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "type": {
+          "const": "hello",
+          "default": "hello",
+          "title": "Type",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "version"
+      ],
+      "title": "Hello",
+      "type": "object"
+    },
+    "Notify": {
+      "description": "A one-way message (no answer).",
+      "properties": {
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Params",
+          "type": "object"
+        },
+        "type": {
+          "const": "notify",
+          "default": "notify",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "title": "Notify",
+      "type": "object"
+    },
+    "Request": {
+      "description": "A call the other side answers with exactly one Response with the same id.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        },
+        "params": {
+          "additionalProperties": true,
+          "default": {},
+          "title": "Params",
+          "type": "object"
+        },
+        "type": {
+          "const": "request",
+          "default": "request",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "method"
+      ],
+      "title": "Request",
+      "type": "object"
+    },
+    "Response": {
+      "description": "The answer to one Request.",
+      "properties": {
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "title": "Id",
+          "type": "integer"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "result": {
+          "default": null,
+          "title": "Result"
+        },
+        "type": {
+          "const": "response",
+          "default": "response",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "ok"
+      ],
+      "title": "Response",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "hello": "#/$defs/Hello",
+      "notify": "#/$defs/Notify",
+      "request": "#/$defs/Request",
+      "response": "#/$defs/Response"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/Hello"
+    },
+    {
+      "$ref": "#/$defs/Request"
+    },
+    {
+      "$ref": "#/$defs/Response"
+    },
+    {
+      "$ref": "#/$defs/Notify"
+    }
+  ]
+}

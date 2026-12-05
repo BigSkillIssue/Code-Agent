@@ -1,0 +1,27 @@
+{
+  "description": "A provisioning profile, as App Store Connect makes it.",
+  "properties": {
+    "data_b64": {
+      "maxLength": 200000,
+      "title": "Data B64",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 200,
+      "title": "Name",
+      "type": "string"
+    },
+    "uuid": {
+      "pattern": "^[0-9A-Fa-f-]{36}$",
+      "title": "Uuid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "uuid",
+    "data_b64"
+  ],
+  "title": "Profile",
+  "type": "object"
+}

@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "description": "fs.write: the content as text or base64.",
+  "properties": {
+    "base64": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Base64"
+    },
+    "create_dirs": {
+      "default": false,
+      "title": "Create Dirs",
+      "type": "boolean"
+    },
+    "expected_mtime": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Expected Mtime"
+    },
+    "path": {
+      "default": "",
+      "title": "Path",
+      "type": "string"
+    },
+    "text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Text"
+    }
+  },
+  "title": "WriteParams",
+  "type": "object"
+}

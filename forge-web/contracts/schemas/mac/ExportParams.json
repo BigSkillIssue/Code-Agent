@@ -1,0 +1,33 @@
+{
+  "description": "Sign an archive for the App Store and export it (.ipa for iOS, .pkg for the Mac).",
+  "properties": {
+    "platform": {
+      "enum": [
+        "ios",
+        "macos"
+      ],
+      "title": "Platform",
+      "type": "string"
+    },
+    "profiles": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "maxProperties": 10,
+      "title": "Profiles",
+      "type": "object"
+    },
+    "team_id": {
+      "pattern": "^[A-Z0-9]{10}$",
+      "title": "Team Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "platform",
+    "team_id",
+    "profiles"
+  ],
+  "title": "ExportParams",
+  "type": "object"
+}

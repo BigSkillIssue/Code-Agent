@@ -1,0 +1,58 @@
+{
+  "additionalProperties": false,
+  "description": "A new server trades its one-time join code for its token (`POST /api/host/join`).",
+  "properties": {
+    "code": {
+      "maxLength": 200,
+      "title": "Code",
+      "type": "string"
+    },
+    "endpoint": {
+      "anyOf": [
+        {
+          "maxLength": 300,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Endpoint"
+    },
+    "public_key": {
+      "maxLength": 100,
+      "title": "Public Key",
+      "type": "string"
+    },
+    "wg_public_key": {
+      "maxLength": 100,
+      "title": "Wg Public Key",
+      "type": "string"
+    }
+  },
+  "required": [
+    "code",
+    "public_key",
+    "wg_public_key"
+  ],
+  "title": "JoinRequest",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "32 bytes of base64.",
+      "fields": [
+        "public_key",
+        "wg_public_key"
+      ],
+      "name": "a_key"
+    },
+    {
+      "check": "An address and a port.",
+      "fields": [
+        "endpoint"
+      ],
+      "name": "an_endpoint"
+    }
+  ]
+}

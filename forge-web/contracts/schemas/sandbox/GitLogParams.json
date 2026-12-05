@@ -1,0 +1,15 @@
+{
+  "additionalProperties": false,
+  "description": "git.log: how many commits.",
+  "properties": {
+    "limit": {
+      "default": 50,
+      "maximum": 500,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    }
+  },
+  "title": "GitLogParams",
+  "type": "object"
+}

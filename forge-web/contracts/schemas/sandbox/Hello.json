@@ -1,0 +1,40 @@
+{
+  "description": "The first message each side sends on the control channel.",
+  "properties": {
+    "info": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Info",
+      "type": "object"
+    },
+    "protocol": {
+      "default": 1,
+      "title": "Protocol",
+      "type": "integer"
+    },
+    "role": {
+      "enum": [
+        "server",
+        "daemon"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "type": {
+      "const": "hello",
+      "default": "hello",
+      "title": "Type",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "role",
+    "version"
+  ],
+  "title": "Hello",
+  "type": "object"
+}

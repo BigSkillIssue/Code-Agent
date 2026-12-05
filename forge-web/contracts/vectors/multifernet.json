@@ -1,0 +1,48 @@
+{
+  "decrypt": [
+    {
+      "iv_hex": "10101010101010101010101010101010",
+      "made_with_index": 0,
+      "plaintext": "by the newest key",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAEBAQEBAQEBAQEBAQEBAQEDb4XNRQYIKWoo6-jMZbqC7LB_dnxVqiIR6Uv-mOCQAMW1KY5vvdwXhh9TJhoJ0uxHISJdsNHlUyX4guSBMkbA0="
+    },
+    {
+      "iv_hex": "11111111111111111111111111111111",
+      "made_with_index": 1,
+      "plaintext": "by the old key",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAEREREREREREREREREREREQ6FNM1Bkw_Y9yuIhWEN4XzfoPLaeKrOZruRwym5eQV6xDfOmdNurKFkutdn2ab_-w=="
+    },
+    {
+      "iv_hex": "12121212121212121212121212121212",
+      "made_with_index": 2,
+      "plaintext": "by the oldest key",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAEhISEhISEhISEhISEhISElR8LZ2fDk_myyJldaaiK7s1XXikxgpM6VsMAkkAmXavFRIqxXecaqqLMXOvXLjF9KAir3TAbN2YC8A0dFHAudA="
+    }
+  ],
+  "encrypt_uses_first_key": {
+    "iv_hex": "30303030303030303030303030303030",
+    "plaintext": "rotated",
+    "time": 1700000000,
+    "token": "gAAAAABlU_EAMDAwMDAwMDAwMDAwMDAwMMT4PBqtxq_2Km__2RowzKqQgDUgvF_VwNdNaN6JOtRqI0DyNtlZWaQNSftoVhMXsA=="
+  },
+  "how": "Vault(master, previous) = MultiFernet([Fernet(k) for k in [master, *previous]]), each Fernet key derived as in fernet.json. encrypt always uses the first key (the master). decrypt tries the keys in order and takes the first whose HMAC verifies; if none does, the stored secret cannot be decrypted (VaultError). The server today passes no previous keys.",
+  "keys_hex": [
+    "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+  ],
+  "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "previous_hex": [
+    "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+    "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f"
+  ],
+  "reject": [
+    {
+      "token": "gAAAAABlU_EAICAgICAgICAgICAgICAgIP1T4og-45S6NH_hbSyDUbVMmDwQvKjxX3ym25EcFElu6qjLhWwy2e8xwNAqru9dHQ==",
+      "why": "made with a key the vault does not know"
+    }
+  ]
+}

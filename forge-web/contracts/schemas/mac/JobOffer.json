@@ -1,0 +1,241 @@
+{
+  "$defs": {
+    "BuildParams": {
+      "description": "Build, test or archive for one platform.",
+      "properties": {
+        "action": {
+          "default": "build",
+          "enum": [
+            "build",
+            "test",
+            "archive"
+          ],
+          "title": "Action",
+          "type": "string"
+        },
+        "build_number": {
+          "anyOf": [
+            {
+              "maximum": 1000000000000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Build Number"
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "ipados",
+            "macos",
+            "watchos"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "scheme": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scheme"
+        }
+      },
+      "required": [
+        "platform"
+      ],
+      "title": "BuildParams",
+      "type": "object"
+    },
+    "ExportParams": {
+      "description": "Sign an archive for the App Store and export it (.ipa for iOS, .pkg for the Mac).",
+      "properties": {
+        "platform": {
+          "enum": [
+            "ios",
+            "macos"
+          ],
+          "title": "Platform",
+          "type": "string"
+        },
+        "profiles": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "maxProperties": 10,
+          "title": "Profiles",
+          "type": "object"
+        },
+        "team_id": {
+          "pattern": "^[A-Z0-9]{10}$",
+          "title": "Team Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform",
+        "team_id",
+        "profiles"
+      ],
+      "title": "ExportParams",
+      "type": "object"
+    },
+    "ScreenshotParams": {
+      "description": "Start the app on a device (or the Mac) and take a picture; with `fit`, made exactly that\nsize for the App Store (scaled, padded, without transparency).",
+      "properties": {
+        "dark": {
+          "default": false,
+          "title": "Dark",
+          "type": "boolean"
+        },
+        "device": {
+          "anyOf": [
+            {
+              "maxLength": 200,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device"
+        },
+        "fit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StoreSize"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "platform": {
+          "enum": [
+            "ios",
+            "ipados",
+            "macos",
+            "watchos"
+          ],
+          "title": "Platform",
+          "type": "string"
+        }
+      },
+      "required": [
+        "platform"
+      ],
+      "title": "ScreenshotParams",
+      "type": "object"
+    },
+    "StoreSize": {
+      "description": "An exact size the App Store takes for a screenshot, in pixels.",
+      "properties": {
+        "height": {
+          "maximum": 8000,
+          "minimum": 100,
+          "title": "Height",
+          "type": "integer"
+        },
+        "width": {
+          "maximum": 8000,
+          "minimum": 100,
+          "title": "Width",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "title": "StoreSize",
+      "type": "object"
+    }
+  },
+  "description": "One job for the worker.",
+  "properties": {
+    "build": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "export": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExportParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "id": {
+      "pattern": "^[0-9a-f]{32}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "build",
+        "screenshot",
+        "export"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "project": {
+      "pattern": "^[0-9a-f]{16,64}$",
+      "title": "Project",
+      "type": "string"
+    },
+    "screenshot": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ScreenshotParams"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "timeout_s": {
+      "exclusiveMinimum": 0,
+      "title": "Timeout S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "project",
+    "timeout_s"
+  ],
+  "title": "JobOffer",
+  "type": "object",
+  "x-validators": [
+    {
+      "check": "Each kind of job has its own parameters, and only those.",
+      "fields": [],
+      "name": "params_fit"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "description": "What an `android` job builds with: the admin's build image and the upload's version.",
+  "properties": {
+    "image": {
+      "pattern": "^[a-z0-9][a-z0-9._/-]{0,199}(:[A-Za-z0-9._-]{1,128})?(@sha256:[0-9a-f]{64})?$",
+      "title": "Image",
+      "type": "string"
+    },
+    "version_code": {
+      "maximum": 2100000000,
+      "minimum": 1,
+      "title": "Version Code",
+      "type": "integer"
+    },
+    "version_name": {
+      "pattern": "^[0-9A-Za-z][0-9A-Za-z.-]{0,39}$",
+      "title": "Version Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "image",
+    "version_code",
+    "version_name"
+  ],
+  "title": "AndroidBuild",
+  "type": "object"
+}

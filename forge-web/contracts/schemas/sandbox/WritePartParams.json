@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "fs.write_part: one part of a large file (base64); `last` puts the file in place.",
+  "properties": {
+    "abort": {
+      "default": false,
+      "title": "Abort",
+      "type": "boolean"
+    },
+    "base64": {
+      "default": "",
+      "title": "Base64",
+      "type": "string"
+    },
+    "create_dirs": {
+      "default": false,
+      "title": "Create Dirs",
+      "type": "boolean"
+    },
+    "last": {
+      "default": false,
+      "title": "Last",
+      "type": "boolean"
+    },
+    "path": {
+      "default": "",
+      "title": "Path",
+      "type": "string"
+    },
+    "upload": {
+      "pattern": "^[0-9a-f]{16}$",
+      "title": "Upload",
+      "type": "string"
+    }
+  },
+  "required": [
+    "upload"
+  ],
+  "title": "WritePartParams",
+  "type": "object"
+}

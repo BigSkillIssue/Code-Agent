@@ -1,0 +1,44 @@
+{
+  "cases": [
+    {
+      "chat_id": "chat-0001",
+      "generation": 1,
+      "token": "fwg.chat-0001.1.m3gybTZ-j9UCT2mERrF6mr1qof6lA-4t0K_Q3ArsR-s"
+    },
+    {
+      "chat_id": "abc",
+      "generation": 0,
+      "token": "fwg.abc.0.kAoY7zayb_SdbkQt3H68se0ALE3gz8LyEI7XW45lniY"
+    },
+    {
+      "chat_id": "a1b2c3d4e5f6",
+      "generation": 4096,
+      "token": "fwg.a1b2c3d4e5f6.4096.aPAXyLUdKy40YvVEJ-XQpAaGbA4yNLXYc0nZcT-py0w"
+    }
+  ],
+  "how": "The key is derive('gateway-token'). Token = 'fwg.' + chat_id + '.' + generation + '.' + sign(key, chat_id + '.' + generation) (decimal generation, no padding; chat ids match ^[a-z0-9][a-z0-9-]{0,63}$ and so hold no '.'). It is valid while the chat's stored generation is the same and the chat is working on a turn; nothing else is stored.",
+  "key_hex": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
+  "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "reject": [
+    {
+      "token": "fwg.chat-0001.1.kPH-_fcqKye9JyIULYgDmulYHCqLewVLpbnbPPc0IKY",
+      "why": "signature of another key"
+    },
+    {
+      "token": "fwg.chat-0001.2.m3gybTZ-j9UCT2mERrF6mr1qof6lA-4t0K_Q3ArsR-s",
+      "why": "generation changed"
+    },
+    {
+      "token": "fwx.chat-0001.1.m3gybTZ-j9UCT2mERrF6mr1qof6lA-4t0K_Q3ArsR-s",
+      "why": "wrong prefix"
+    },
+    {
+      "token": "fwg.chat-0001.m3gybTZ-j9UCT2mERrF6mr1qof6lA-4t0K_Q3ArsR-s",
+      "why": "too few parts"
+    },
+    {
+      "token": "fwg.chat-0001.x.m3gybTZ-j9UCT2mERrF6mr1qof6lA-4t0K_Q3ArsR-s",
+      "why": "generation not a number"
+    }
+  ]
+}

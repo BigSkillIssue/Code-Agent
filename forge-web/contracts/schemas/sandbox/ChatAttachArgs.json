@@ -1,0 +1,22 @@
+{
+  "additionalProperties": false,
+  "description": "Arguments of a `chat` channel: which chat, and the last item the server already has.",
+  "properties": {
+    "after_seq": {
+      "default": 0,
+      "minimum": 0,
+      "title": "After Seq",
+      "type": "integer"
+    },
+    "chat_id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "title": "Chat Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "chat_id"
+  ],
+  "title": "ChatAttachArgs",
+  "type": "object"
+}

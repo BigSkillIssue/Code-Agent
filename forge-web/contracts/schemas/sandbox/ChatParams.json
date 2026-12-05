@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "description": "A chat id.",
+  "properties": {
+    "chat_id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "title": "Chat Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "chat_id"
+  ],
+  "title": "ChatParams",
+  "type": "object"
+}

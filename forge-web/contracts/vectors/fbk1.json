@@ -1,0 +1,73 @@
+{
+  "how": "File = b'FBK1' | nonce_prefix (8 random bytes) | chunk_1 | ... | chunk_n. The plaintext is cut into chunk_size pieces (1 MiB = 1048576 in production); each piece i (counting from 0) is sealed with ChaCha20-Poly1305(key 32 bytes), nonce = prefix | u32 big endian i, and associated data b'more' (b'last' for the final piece), giving piece+16 bytes. The final piece is the one that reaches the end of the input: an input that is an exact multiple of the chunk size ends with its last full chunk (no empty piece), and an empty input is one empty chunk (16 bytes). A reader tries 'more' then 'last' per chunk; data after a 'last' chunk, no 'last' chunk at all, a wrong magic or a failed tag is an error.",
+  "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+  "large": {
+    "chunk_size": 1048576,
+    "file_sha256": "b5d42b6dc429572d2d5a87ea3889a7ee3f85ccbd77bd2a08a694db731782bd4b",
+    "file_size": 1049620,
+    "nonce_prefix_hex": "7f7f7f7f7f7f7f7f",
+    "plaintext_pattern": "byte i = i mod 251",
+    "plaintext_sha256": "5c552b3cb24ce48cdddbc3ffc5bc53ddfc557b33d4a9ec5422861e0ef9b14311",
+    "plaintext_size": 1049576
+  },
+  "magic": "FBK1",
+  "production_chunk_size": 1048576,
+  "reject": [
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b320404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac7",
+      "why": "wrong magic"
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea",
+      "why": "cut off after the first chunk"
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44a",
+      "why": "last chunk missing its tag byte"
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b31040404040404040422aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b73ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea4ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac7",
+      "why": "chunks swapped"
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac70000000000000000000000000000000000000000",
+      "why": "data after the last chunk"
+    }
+  ],
+  "small": [
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310101010101010101de21b3ce3a664c5eda99e3a8dc0ae0c1",
+      "name": "empty",
+      "nonce_prefix_hex": "0101010101010101",
+      "plaintext_hex": ""
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310202020202020202509f82fba063d6727daa880a3ded8d34526365578812c7ccf840056c",
+      "name": "shorter than a chunk",
+      "nonce_prefix_hex": "0202020202020202",
+      "plaintext_hex": "68656c6c6f206261636b7570"
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310303030303030303dec85834d705958311ea08b8ab599fccf125cfabd23e3f939ea8d5c7e5a6c139",
+      "name": "exactly one chunk",
+      "nonce_prefix_hex": "0303030303030303",
+      "plaintext_hex": "000102030405060708090a0b0c0d0e0f"
+    },
+    {
+      "chunk_size": 16,
+      "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac7",
+      "name": "three chunks and a bit",
+      "nonce_prefix_hex": "0404040404040404",
+      "plaintext_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031323334"
+    }
+  ],
+  "tag_size": 16
+}

@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "description": "chat.answer: the answer to an approval or a question the worker asked.",
+  "properties": {
+    "answer": {
+      "additionalProperties": true,
+      "title": "Answer",
+      "type": "object"
+    },
+    "chat_id": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,63}$",
+      "title": "Chat Id",
+      "type": "string"
+    },
+    "request_id": {
+      "maxLength": 64,
+      "title": "Request Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "chat_id",
+    "request_id",
+    "answer"
+  ],
+  "title": "ChatAnswerParams",
+  "type": "object"
+}
