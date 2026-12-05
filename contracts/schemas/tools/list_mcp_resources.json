@@ -1,0 +1,22 @@
+{
+  "description": "List resources offered by connected MCP servers.",
+  "name": "list_mcp_resources",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "server": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only this server; default all."
+      }
+    },
+    "type": "object"
+  }
+}

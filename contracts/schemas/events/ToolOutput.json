@@ -1,0 +1,40 @@
+{
+  "description": "Output of a running tool so far: whole lines, throttled (S51).",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "call_id": {
+      "title": "Call Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "tool_output",
+      "default": "tool_output",
+      "title": "Kind",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "session_id",
+    "ts",
+    "call_id",
+    "text"
+  ],
+  "title": "ToolOutput",
+  "type": "object"
+}

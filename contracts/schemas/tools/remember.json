@@ -1,0 +1,26 @@
+{
+  "description": "Save a lasting note, e.g. a build command or a coding convention.",
+  "name": "remember",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "note": {
+        "description": "One fact or rule to keep for future sessions, max 500 chars.",
+        "type": "string"
+      },
+      "scope": {
+        "default": "project",
+        "description": "project = ./FORGE.md, user = ~/.forge/FORGE.md.",
+        "enum": [
+          "project",
+          "user"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "note"
+    ],
+    "type": "object"
+  }
+}

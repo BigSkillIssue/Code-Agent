@@ -1,0 +1,22 @@
+{
+  "description": "Cancel a running agent and its background jobs.",
+  "name": "stop_agent",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "agent_id": {
+        "description": "Agent id or name.",
+        "type": "string"
+      },
+      "keep_worktree": {
+        "default": true,
+        "description": "Keep its worktree for inspection.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "agent_id"
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "$defs": {
+    "ImagePart": {
+      "description": "An image inside a message, base64 encoded.",
+      "properties": {
+        "data_b64": {
+          "title": "Data B64",
+          "type": "string"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "media_type",
+        "data_b64"
+      ],
+      "title": "ImagePart",
+      "type": "object"
+    }
+  },
+  "description": "A screenshot of the app on a simulated device (or on the Mac).",
+  "properties": {
+    "dark": {
+      "title": "Dark",
+      "type": "boolean"
+    },
+    "device": {
+      "title": "Device",
+      "type": "string"
+    },
+    "image": {
+      "$ref": "#/$defs/ImagePart"
+    },
+    "platform": {
+      "enum": [
+        "ios",
+        "ipados",
+        "macos",
+        "watchos"
+      ],
+      "title": "Platform",
+      "type": "string"
+    }
+  },
+  "required": [
+    "platform",
+    "device",
+    "dark",
+    "image"
+  ],
+  "title": "AppleScreen",
+  "type": "object"
+}

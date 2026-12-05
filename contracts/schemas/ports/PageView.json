@@ -1,0 +1,57 @@
+{
+  "$defs": {
+    "ImagePart": {
+      "description": "An image inside a message, base64 encoded.",
+      "properties": {
+        "data_b64": {
+          "title": "Data B64",
+          "type": "string"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "media_type",
+        "data_b64"
+      ],
+      "title": "ImagePart",
+      "type": "object"
+    }
+  },
+  "description": "What the page shows after an action.",
+  "properties": {
+    "image": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImagePart"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "url": {
+      "title": "Url",
+      "type": "string"
+    }
+  },
+  "required": [
+    "url",
+    "title"
+  ],
+  "title": "PageView",
+  "type": "object"
+}

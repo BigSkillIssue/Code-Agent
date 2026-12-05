@@ -1,0 +1,32 @@
+{
+  "description": "Run a command in the session's persistent bash shell and return exit code, stdout and stderr.",
+  "name": "bash",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "background": {
+        "default": false,
+        "description": "Start as a background job and return immediately.",
+        "type": "boolean"
+      },
+      "command": {
+        "description": "The bash command to run. Multi-line scripts allowed.",
+        "type": "string"
+      },
+      "description": {
+        "default": "",
+        "description": "Up to 80 chars shown to the user, e.g. 'Run unit tests'.",
+        "type": "string"
+      },
+      "timeout_s": {
+        "default": 120,
+        "description": "Seconds before the command moves to the background (max 600).",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command"
+    ],
+    "type": "object"
+  }
+}

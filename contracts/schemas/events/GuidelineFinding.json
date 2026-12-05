@@ -1,0 +1,47 @@
+{
+  "description": "The Apple reviewer's judgement of one guideline area (S59).",
+  "properties": {
+    "area": {
+      "enum": [
+        "safety",
+        "performance",
+        "business",
+        "design",
+        "legal",
+        "hig"
+      ],
+      "title": "Area",
+      "type": "string"
+    },
+    "fix": {
+      "default": "",
+      "title": "Fix",
+      "type": "string"
+    },
+    "guideline": {
+      "default": "",
+      "title": "Guideline",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "concern",
+        "violation"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "area",
+    "status",
+    "reason"
+  ],
+  "title": "GuidelineFinding",
+  "type": "object"
+}

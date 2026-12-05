@@ -1,0 +1,40 @@
+{
+  "description": "A step finished, with or without a passing check.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "step_done",
+      "default": "step_done",
+      "title": "Kind",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "step_id": {
+      "title": "Step Id",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "session_id",
+    "ts",
+    "step_id",
+    "ok"
+  ],
+  "title": "StepDone",
+  "type": "object"
+}

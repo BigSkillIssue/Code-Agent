@@ -1,0 +1,9 @@
+{
+  "description": "Run the product's fixed checks: lockfiles, secrets, migrations, API snapshot, tests on a throwaway PostgreSQL, web build. Every failure names its fix.",
+  "name": "app_check",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

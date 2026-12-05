@@ -1,0 +1,254 @@
+{
+  "$defs": {
+    "Plan": {
+      "description": "An ordered checklist of steps for a task spec.",
+      "properties": {
+        "spec": {
+          "$ref": "#/$defs/TaskSpec"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "version": {
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "spec",
+        "steps"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "Question": {
+      "description": "A clarifying question for the user.",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "kind": {
+          "enum": [
+            "choice",
+            "multi",
+            "text",
+            "confirm"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "kind",
+        "why"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "Step": {
+      "description": "One small, verifiable unit of work in a plan.",
+      "properties": {
+        "attempts": {
+          "default": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "check": {
+          "title": "Check",
+          "type": "string"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "files": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "role": {
+          "default": "coder",
+          "title": "Role",
+          "type": "string"
+        },
+        "status": {
+          "default": "todo",
+          "enum": [
+            "todo",
+            "doing",
+            "done",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "detail",
+        "check"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "TaskSpec": {
+      "description": "The refined, testable description of what the user wants.",
+      "properties": {
+        "acceptance_criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Acceptance Criteria",
+          "type": "array"
+        },
+        "assumptions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "constraints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "goal": {
+          "title": "Goal",
+          "type": "string"
+        },
+        "open_questions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "title": "Open Questions",
+          "type": "array"
+        },
+        "requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requirements",
+          "type": "array"
+        },
+        "size": {
+          "enum": [
+            "trivial",
+            "small",
+            "medium",
+            "large"
+          ],
+          "title": "Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "goal",
+        "context",
+        "requirements",
+        "acceptance_criteria",
+        "size"
+      ],
+      "title": "TaskSpec",
+      "type": "object"
+    }
+  },
+  "description": "The plan or a step status changed.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "plan_updated",
+      "default": "plan_updated",
+      "title": "Kind",
+      "type": "string"
+    },
+    "plan": {
+      "$ref": "#/$defs/Plan"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "session_id",
+    "ts",
+    "plan"
+  ],
+  "title": "PlanUpdated",
+  "type": "object"
+}

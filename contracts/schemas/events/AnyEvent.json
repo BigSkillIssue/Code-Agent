@@ -1,0 +1,1319 @@
+{
+  "$defs": {
+    "AgentFinished": {
+      "description": "A background sub-agent ended; its report went to the parent's inbox.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "agent_finished",
+          "default": "agent_finished",
+          "title": "Kind",
+          "type": "string"
+        },
+        "report": {
+          "title": "Report",
+          "type": "string"
+        },
+        "role": {
+          "title": "Role",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "status": {
+          "title": "Status",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "role",
+        "status",
+        "report"
+      ],
+      "title": "AgentFinished",
+      "type": "object"
+    },
+    "AgentMessage": {
+      "description": "A message between agents (send_message); agent_id is the sender.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "agent_message",
+          "default": "agent_message",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "to",
+        "summary",
+        "text"
+      ],
+      "title": "AgentMessage",
+      "type": "object"
+    },
+    "Compacted": {
+      "description": "The context was compressed.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "compacted",
+          "default": "compacted",
+          "title": "Kind",
+          "type": "string"
+        },
+        "level": {
+          "title": "Level",
+          "type": "integer"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "tokens_after": {
+          "title": "Tokens After",
+          "type": "integer"
+        },
+        "tokens_before": {
+          "title": "Tokens Before",
+          "type": "integer"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "level",
+        "tokens_before",
+        "tokens_after"
+      ],
+      "title": "Compacted",
+      "type": "object"
+    },
+    "ErrorEvent": {
+      "description": "Something went wrong that the user should see.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "error",
+          "default": "error",
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "message"
+      ],
+      "title": "ErrorEvent",
+      "type": "object"
+    },
+    "GuidelineFinding": {
+      "description": "The Apple reviewer's judgement of one guideline area (S59).",
+      "properties": {
+        "area": {
+          "enum": [
+            "safety",
+            "performance",
+            "business",
+            "design",
+            "legal",
+            "hig"
+          ],
+          "title": "Area",
+          "type": "string"
+        },
+        "fix": {
+          "default": "",
+          "title": "Fix",
+          "type": "string"
+        },
+        "guideline": {
+          "default": "",
+          "title": "Guideline",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "concern",
+            "violation"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "area",
+        "status",
+        "reason"
+      ],
+      "title": "GuidelineFinding",
+      "type": "object"
+    },
+    "GuidelineReview": {
+      "description": "The Apple reviewer's verdict on the request, the plan or the finished app (S59), or on\nits App Store listing (S61).",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "error": {
+          "default": "",
+          "title": "Error",
+          "type": "string"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/GuidelineFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "kind": {
+          "const": "guideline_review",
+          "default": "guideline_review",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "sources": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "stage": {
+          "enum": [
+            "prompt",
+            "plan",
+            "product",
+            "listing"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "verdict": {
+          "enum": [
+            "ok",
+            "concern",
+            "violation"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "stage",
+        "verdict",
+        "summary"
+      ],
+      "title": "GuidelineReview",
+      "type": "object"
+    },
+    "ImagePart": {
+      "description": "An image inside a message, base64 encoded.",
+      "properties": {
+        "data_b64": {
+          "title": "Data B64",
+          "type": "string"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "media_type",
+        "data_b64"
+      ],
+      "title": "ImagePart",
+      "type": "object"
+    },
+    "Message": {
+      "description": "One turn of a conversation in the provider-neutral format.",
+      "properties": {
+        "parts": {
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TextPart"
+              },
+              {
+                "$ref": "#/$defs/ImagePart"
+              }
+            ]
+          },
+          "title": "Parts",
+          "type": "array"
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoning"
+        },
+        "role": {
+          "enum": [
+            "system",
+            "user",
+            "assistant",
+            "tool"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "tool_calls": {
+          "items": {
+            "$ref": "#/$defs/ToolCall"
+          },
+          "title": "Tool Calls",
+          "type": "array"
+        },
+        "tool_result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ToolResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "role"
+      ],
+      "title": "Message",
+      "type": "object"
+    },
+    "ModelDelta": {
+      "description": "A chunk of streamed model text.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "model_delta",
+          "default": "model_delta",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "text"
+      ],
+      "title": "ModelDelta",
+      "type": "object"
+    },
+    "ModelDone": {
+      "description": "The model finished one turn.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "model_done",
+          "default": "model_done",
+          "title": "Kind",
+          "type": "string"
+        },
+        "message": {
+          "$ref": "#/$defs/Message"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "usage": {
+          "$ref": "#/$defs/Usage"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "message",
+        "usage"
+      ],
+      "title": "ModelDone",
+      "type": "object"
+    },
+    "Plan": {
+      "description": "An ordered checklist of steps for a task spec.",
+      "properties": {
+        "spec": {
+          "$ref": "#/$defs/TaskSpec"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/Step"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "version": {
+          "default": 1,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "spec",
+        "steps"
+      ],
+      "title": "Plan",
+      "type": "object"
+    },
+    "PlanUpdated": {
+      "description": "The plan or a step status changed.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "plan_updated",
+          "default": "plan_updated",
+          "title": "Kind",
+          "type": "string"
+        },
+        "plan": {
+          "$ref": "#/$defs/Plan"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "plan"
+      ],
+      "title": "PlanUpdated",
+      "type": "object"
+    },
+    "Question": {
+      "description": "A clarifying question for the user.",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "kind": {
+          "enum": [
+            "choice",
+            "multi",
+            "text",
+            "confirm"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "kind",
+        "why"
+      ],
+      "title": "Question",
+      "type": "object"
+    },
+    "QuestionAsked": {
+      "description": "Questions for the user; the answer arrives through the Renderer.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "question",
+          "default": "question",
+          "title": "Kind",
+          "type": "string"
+        },
+        "questions": {
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "title": "Questions",
+          "type": "array"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "questions"
+      ],
+      "title": "QuestionAsked",
+      "type": "object"
+    },
+    "ReleaseFinding": {
+      "description": "The release reviewer's judgement of one rulebook area (S66).",
+      "properties": {
+        "area": {
+          "title": "Area",
+          "type": "string"
+        },
+        "fix": {
+          "default": "",
+          "title": "Fix",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "rule": {
+          "default": "",
+          "title": "Rule",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "concern",
+            "violation"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "area",
+        "status",
+        "reason"
+      ],
+      "title": "ReleaseFinding",
+      "type": "object"
+    },
+    "ReleaseReview": {
+      "description": "The release reviewer's verdict on the request, the plan or the finished product before it\nis hosted (S66).",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "areas": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Areas",
+          "type": "array"
+        },
+        "error": {
+          "default": "",
+          "title": "Error",
+          "type": "string"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ReleaseFinding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "kind": {
+          "const": "release_review",
+          "default": "release_review",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "stage": {
+          "enum": [
+            "prompt",
+            "plan",
+            "product"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        },
+        "verdict": {
+          "enum": [
+            "ok",
+            "concern",
+            "violation"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "stage",
+        "verdict",
+        "summary"
+      ],
+      "title": "ReleaseReview",
+      "type": "object"
+    },
+    "SessionDone": {
+      "description": "The session ended.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "session_done",
+          "default": "session_done",
+          "title": "Kind",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "report": {
+          "title": "Report",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "ok",
+        "report"
+      ],
+      "title": "SessionDone",
+      "type": "object"
+    },
+    "Step": {
+      "description": "One small, verifiable unit of work in a plan.",
+      "properties": {
+        "attempts": {
+          "default": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "check": {
+          "title": "Check",
+          "type": "string"
+        },
+        "depends_on": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Depends On",
+          "type": "array"
+        },
+        "detail": {
+          "title": "Detail",
+          "type": "string"
+        },
+        "files": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "notes": {
+          "default": "",
+          "title": "Notes",
+          "type": "string"
+        },
+        "role": {
+          "default": "coder",
+          "title": "Role",
+          "type": "string"
+        },
+        "status": {
+          "default": "todo",
+          "enum": [
+            "todo",
+            "doing",
+            "done",
+            "failed",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "detail",
+        "check"
+      ],
+      "title": "Step",
+      "type": "object"
+    },
+    "StepDone": {
+      "description": "A step finished, with or without a passing check.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "step_done",
+          "default": "step_done",
+          "title": "Kind",
+          "type": "string"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "step_id": {
+          "title": "Step Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "step_id",
+        "ok"
+      ],
+      "title": "StepDone",
+      "type": "object"
+    },
+    "TaskSpec": {
+      "description": "The refined, testable description of what the user wants.",
+      "properties": {
+        "acceptance_criteria": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Acceptance Criteria",
+          "type": "array"
+        },
+        "assumptions": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Assumptions",
+          "type": "array"
+        },
+        "constraints": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "context": {
+          "title": "Context",
+          "type": "string"
+        },
+        "goal": {
+          "title": "Goal",
+          "type": "string"
+        },
+        "open_questions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Question"
+          },
+          "title": "Open Questions",
+          "type": "array"
+        },
+        "requirements": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Requirements",
+          "type": "array"
+        },
+        "size": {
+          "enum": [
+            "trivial",
+            "small",
+            "medium",
+            "large"
+          ],
+          "title": "Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "goal",
+        "context",
+        "requirements",
+        "acceptance_criteria",
+        "size"
+      ],
+      "title": "TaskSpec",
+      "type": "object"
+    },
+    "TextPart": {
+      "description": "Plain text inside a message.",
+      "properties": {
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "type": {
+          "const": "text",
+          "default": "text",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "TextPart",
+      "type": "object"
+    },
+    "Todo": {
+      "description": "One item of an agent's todo list.",
+      "properties": {
+        "active_form": {
+          "default": "",
+          "title": "Active Form",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "pending",
+            "in_progress",
+            "completed"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "content",
+        "status"
+      ],
+      "title": "Todo",
+      "type": "object"
+    },
+    "TodosUpdated": {
+      "description": "An agent replaced its todo list (S54).",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "todos_updated",
+          "default": "todos_updated",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "todos": {
+          "items": {
+            "$ref": "#/$defs/Todo"
+          },
+          "title": "Todos",
+          "type": "array"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "todos"
+      ],
+      "title": "TodosUpdated",
+      "type": "object"
+    },
+    "ToolCall": {
+      "description": "A model's request to run one tool.",
+      "properties": {
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "arguments"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    },
+    "ToolFinished": {
+      "description": "A tool call finished.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "tool_finished",
+          "default": "tool_finished",
+          "title": "Kind",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/ToolResult"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "result"
+      ],
+      "title": "ToolFinished",
+      "type": "object"
+    },
+    "ToolOutput": {
+      "description": "Output of a running tool so far: whole lines, throttled (S51).",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "tool_output",
+          "default": "tool_output",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "call_id",
+        "text"
+      ],
+      "title": "ToolOutput",
+      "type": "object"
+    },
+    "ToolResult": {
+      "description": "What a tool returned, as the model will see it.",
+      "properties": {
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "images": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ImagePart"
+          },
+          "title": "Images",
+          "type": "array"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "spill_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spill Path"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "ok",
+        "text"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    },
+    "ToolStarted": {
+      "description": "A tool call is about to run.",
+      "properties": {
+        "agent_id": {
+          "default": "main",
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "call": {
+          "$ref": "#/$defs/ToolCall"
+        },
+        "kind": {
+          "const": "tool_started",
+          "default": "tool_started",
+          "title": "Kind",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "ts": {
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "session_id",
+        "ts",
+        "call"
+      ],
+      "title": "ToolStarted",
+      "type": "object"
+    },
+    "Usage": {
+      "description": "Token counts and cost of one or more model calls.",
+      "properties": {
+        "cached_tokens": {
+          "default": 0,
+          "title": "Cached Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "agent_finished": "#/$defs/AgentFinished",
+      "agent_message": "#/$defs/AgentMessage",
+      "compacted": "#/$defs/Compacted",
+      "error": "#/$defs/ErrorEvent",
+      "guideline_review": "#/$defs/GuidelineReview",
+      "model_delta": "#/$defs/ModelDelta",
+      "model_done": "#/$defs/ModelDone",
+      "plan_updated": "#/$defs/PlanUpdated",
+      "question": "#/$defs/QuestionAsked",
+      "release_review": "#/$defs/ReleaseReview",
+      "session_done": "#/$defs/SessionDone",
+      "step_done": "#/$defs/StepDone",
+      "todos_updated": "#/$defs/TodosUpdated",
+      "tool_finished": "#/$defs/ToolFinished",
+      "tool_output": "#/$defs/ToolOutput",
+      "tool_started": "#/$defs/ToolStarted"
+    },
+    "propertyName": "kind"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ModelDelta"
+    },
+    {
+      "$ref": "#/$defs/ModelDone"
+    },
+    {
+      "$ref": "#/$defs/ToolStarted"
+    },
+    {
+      "$ref": "#/$defs/ToolOutput"
+    },
+    {
+      "$ref": "#/$defs/ToolFinished"
+    },
+    {
+      "$ref": "#/$defs/TodosUpdated"
+    },
+    {
+      "$ref": "#/$defs/QuestionAsked"
+    },
+    {
+      "$ref": "#/$defs/PlanUpdated"
+    },
+    {
+      "$ref": "#/$defs/StepDone"
+    },
+    {
+      "$ref": "#/$defs/Compacted"
+    },
+    {
+      "$ref": "#/$defs/SessionDone"
+    },
+    {
+      "$ref": "#/$defs/ErrorEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentMessage"
+    },
+    {
+      "$ref": "#/$defs/AgentFinished"
+    },
+    {
+      "$ref": "#/$defs/GuidelineReview"
+    },
+    {
+      "$ref": "#/$defs/ReleaseReview"
+    }
+  ]
+}

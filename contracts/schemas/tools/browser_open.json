@@ -1,0 +1,17 @@
+{
+  "description": "Open a page in the browser and show it.",
+  "name": "browser_open",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "url": {
+        "description": "Full http(s) URL.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "type": "object"
+  }
+}

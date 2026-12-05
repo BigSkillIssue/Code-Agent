@@ -1,0 +1,22 @@
+{
+  "description": "Find and load MCP tools that are not yet in your tool list.",
+  "name": "tool_search",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "default": 5,
+        "description": "Maximum tools to load (1-10).",
+        "type": "integer"
+      },
+      "query": {
+        "description": "Words describing the tool you need, e.g. 'create github issue'.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  }
+}

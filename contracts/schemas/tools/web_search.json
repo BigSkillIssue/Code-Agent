@@ -1,0 +1,52 @@
+{
+  "description": "Search the web and return titles, URLs and snippets. Use web_fetch to read a result.",
+  "name": "web_search",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "allowed_domains": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only return results from these domains."
+      },
+      "blocked_domains": {
+        "anyOf": [
+          {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Never return results from these domains."
+      },
+      "max_results": {
+        "default": 8,
+        "description": "Number of results (1-20).",
+        "type": "integer"
+      },
+      "query": {
+        "description": "Search query.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  }
+}

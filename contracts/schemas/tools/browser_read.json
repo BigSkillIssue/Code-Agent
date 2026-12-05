@@ -1,0 +1,9 @@
+{
+  "description": "The visible text of the current page (cheaper than a screenshot for long text).",
+  "name": "browser_read",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

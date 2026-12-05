@@ -1,0 +1,9 @@
+{
+  "description": "Go back to the previous page and show it.",
+  "name": "browser_back",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

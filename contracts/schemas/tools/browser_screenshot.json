@@ -1,0 +1,9 @@
+{
+  "description": "Show the current page again.",
+  "name": "browser_screenshot",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

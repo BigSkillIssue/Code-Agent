@@ -1,0 +1,380 @@
+{
+  "files": [
+    {
+      "file": "app/AppManifest.json",
+      "source": "forge.app_manifest:AppManifest"
+    },
+    {
+      "file": "app/ManifestProblem.json",
+      "source": "forge.app_manifest:ManifestProblem"
+    },
+    {
+      "file": "config/ForgeConfig.json",
+      "source": "forge.config:ForgeConfig"
+    },
+    {
+      "file": "events/AgentFinished.json",
+      "source": "forge.events:AgentFinished"
+    },
+    {
+      "file": "events/AgentMessage.json",
+      "source": "forge.events:AgentMessage"
+    },
+    {
+      "file": "events/AnyEvent.json",
+      "source": "forge.events:AnyEvent"
+    },
+    {
+      "file": "events/Compacted.json",
+      "source": "forge.events:Compacted"
+    },
+    {
+      "file": "events/ErrorEvent.json",
+      "source": "forge.events:ErrorEvent"
+    },
+    {
+      "file": "events/GuidelineFinding.json",
+      "source": "forge.events:GuidelineFinding"
+    },
+    {
+      "file": "events/GuidelineReview.json",
+      "source": "forge.events:GuidelineReview"
+    },
+    {
+      "file": "events/ModelDelta.json",
+      "source": "forge.events:ModelDelta"
+    },
+    {
+      "file": "events/ModelDone.json",
+      "source": "forge.events:ModelDone"
+    },
+    {
+      "file": "events/PlanUpdated.json",
+      "source": "forge.events:PlanUpdated"
+    },
+    {
+      "file": "events/QuestionAsked.json",
+      "source": "forge.events:QuestionAsked"
+    },
+    {
+      "file": "events/ReleaseFinding.json",
+      "source": "forge.events:ReleaseFinding"
+    },
+    {
+      "file": "events/ReleaseReview.json",
+      "source": "forge.events:ReleaseReview"
+    },
+    {
+      "file": "events/SessionDone.json",
+      "source": "forge.events:SessionDone"
+    },
+    {
+      "file": "events/StepDone.json",
+      "source": "forge.events:StepDone"
+    },
+    {
+      "file": "events/TodosUpdated.json",
+      "source": "forge.events:TodosUpdated"
+    },
+    {
+      "file": "events/ToolFinished.json",
+      "source": "forge.events:ToolFinished"
+    },
+    {
+      "file": "events/ToolOutput.json",
+      "source": "forge.events:ToolOutput"
+    },
+    {
+      "file": "events/ToolStarted.json",
+      "source": "forge.events:ToolStarted"
+    },
+    {
+      "file": "messages/Capabilities.json",
+      "source": "forge.providers.base:Capabilities"
+    },
+    {
+      "file": "messages/ChatRequest.json",
+      "source": "forge.providers.base:ChatRequest"
+    },
+    {
+      "file": "messages/ImagePart.json",
+      "source": "forge.providers.base:ImagePart"
+    },
+    {
+      "file": "messages/Message.json",
+      "source": "forge.providers.base:Message"
+    },
+    {
+      "file": "messages/StreamItem.json",
+      "source": "forge.providers.base:StreamItem"
+    },
+    {
+      "file": "messages/TextPart.json",
+      "source": "forge.providers.base:TextPart"
+    },
+    {
+      "file": "messages/ToolCall.json",
+      "source": "forge.providers.base:ToolCall"
+    },
+    {
+      "file": "messages/ToolResult.json",
+      "source": "forge.providers.base:ToolResult"
+    },
+    {
+      "file": "messages/ToolSpec.json",
+      "source": "forge.providers.base:ToolSpec"
+    },
+    {
+      "file": "messages/Usage.json",
+      "source": "forge.providers.base:Usage"
+    },
+    {
+      "file": "plan/Plan.json",
+      "source": "forge.plan:Plan"
+    },
+    {
+      "file": "plan/Question.json",
+      "source": "forge.plan:Question"
+    },
+    {
+      "file": "plan/Step.json",
+      "source": "forge.plan:Step"
+    },
+    {
+      "file": "plan/TaskSpec.json",
+      "source": "forge.plan:TaskSpec"
+    },
+    {
+      "file": "plan/Todo.json",
+      "source": "forge.todos:Todo"
+    },
+    {
+      "file": "ports/Answer.json",
+      "source": "forge.ports:Answer"
+    },
+    {
+      "file": "ports/AppleBuildResult.json",
+      "source": "forge.ports:AppleBuildResult"
+    },
+    {
+      "file": "ports/AppleIssue.json",
+      "source": "forge.ports:AppleIssue"
+    },
+    {
+      "file": "ports/AppleScreen.json",
+      "source": "forge.ports:AppleScreen"
+    },
+    {
+      "file": "ports/Approval.json",
+      "source": "forge.ports:Approval"
+    },
+    {
+      "file": "ports/Command.json",
+      "source": "forge.ports:Command"
+    },
+    {
+      "file": "ports/CommandResult.json",
+      "source": "forge.ports:CommandResult"
+    },
+    {
+      "file": "ports/Conversation.json",
+      "source": "forge.ports:Conversation"
+    },
+    {
+      "file": "ports/PageView.json",
+      "source": "forge.ports:PageView"
+    },
+    {
+      "file": "ports/SandboxPolicy.json",
+      "source": "forge.ports:SandboxPolicy"
+    },
+    {
+      "file": "ports/Session.json",
+      "source": "forge.ports:Session"
+    },
+    {
+      "file": "ports/Turn.json",
+      "source": "forge.ports:Turn"
+    },
+    {
+      "file": "tools/app_check.json",
+      "source": "forge.tools:app_check"
+    },
+    {
+      "file": "tools/apple_build.json",
+      "source": "forge.tools:apple_build"
+    },
+    {
+      "file": "tools/apple_screenshot.json",
+      "source": "forge.tools:apple_screenshot"
+    },
+    {
+      "file": "tools/apply_patch.json",
+      "source": "forge.tools:apply_patch"
+    },
+    {
+      "file": "tools/ask_user.json",
+      "source": "forge.tools:ask_user"
+    },
+    {
+      "file": "tools/bash.json",
+      "source": "forge.tools:bash"
+    },
+    {
+      "file": "tools/browser_back.json",
+      "source": "forge.tools:browser_back"
+    },
+    {
+      "file": "tools/browser_click.json",
+      "source": "forge.tools:browser_click"
+    },
+    {
+      "file": "tools/browser_open.json",
+      "source": "forge.tools:browser_open"
+    },
+    {
+      "file": "tools/browser_read.json",
+      "source": "forge.tools:browser_read"
+    },
+    {
+      "file": "tools/browser_screenshot.json",
+      "source": "forge.tools:browser_screenshot"
+    },
+    {
+      "file": "tools/browser_scroll.json",
+      "source": "forge.tools:browser_scroll"
+    },
+    {
+      "file": "tools/browser_type.json",
+      "source": "forge.tools:browser_type"
+    },
+    {
+      "file": "tools/claim_task.json",
+      "source": "forge.tools:claim_task"
+    },
+    {
+      "file": "tools/compact_context.json",
+      "source": "forge.tools:compact_context"
+    },
+    {
+      "file": "tools/edit_file.json",
+      "source": "forge.tools:edit_file"
+    },
+    {
+      "file": "tools/finish_step.json",
+      "source": "forge.tools:finish_step"
+    },
+    {
+      "file": "tools/glob.json",
+      "source": "forge.tools:glob"
+    },
+    {
+      "file": "tools/grep.json",
+      "source": "forge.tools:grep"
+    },
+    {
+      "file": "tools/job_output.json",
+      "source": "forge.tools:job_output"
+    },
+    {
+      "file": "tools/job_stop.json",
+      "source": "forge.tools:job_stop"
+    },
+    {
+      "file": "tools/list_agents.json",
+      "source": "forge.tools:list_agents"
+    },
+    {
+      "file": "tools/list_dir.json",
+      "source": "forge.tools:list_dir"
+    },
+    {
+      "file": "tools/list_mcp_resources.json",
+      "source": "forge.tools:list_mcp_resources"
+    },
+    {
+      "file": "tools/monitor.json",
+      "source": "forge.tools:monitor"
+    },
+    {
+      "file": "tools/monitor_stop.json",
+      "source": "forge.tools:monitor_stop"
+    },
+    {
+      "file": "tools/powershell.json",
+      "source": "forge.tools:powershell"
+    },
+    {
+      "file": "tools/read_board.json",
+      "source": "forge.tools:read_board"
+    },
+    {
+      "file": "tools/read_file.json",
+      "source": "forge.tools:read_file"
+    },
+    {
+      "file": "tools/read_mcp_resource.json",
+      "source": "forge.tools:read_mcp_resource"
+    },
+    {
+      "file": "tools/recall.json",
+      "source": "forge.tools:recall"
+    },
+    {
+      "file": "tools/remember.json",
+      "source": "forge.tools:remember"
+    },
+    {
+      "file": "tools/repo_map.json",
+      "source": "forge.tools:repo_map"
+    },
+    {
+      "file": "tools/research.json",
+      "source": "forge.tools:research"
+    },
+    {
+      "file": "tools/send_message.json",
+      "source": "forge.tools:send_message"
+    },
+    {
+      "file": "tools/spawn_agent.json",
+      "source": "forge.tools:spawn_agent"
+    },
+    {
+      "file": "tools/stop_agent.json",
+      "source": "forge.tools:stop_agent"
+    },
+    {
+      "file": "tools/submit_plan.json",
+      "source": "forge.tools:submit_plan"
+    },
+    {
+      "file": "tools/todo_write.json",
+      "source": "forge.tools:todo_write"
+    },
+    {
+      "file": "tools/tool_search.json",
+      "source": "forge.tools:tool_search"
+    },
+    {
+      "file": "tools/update_plan.json",
+      "source": "forge.tools:update_plan"
+    },
+    {
+      "file": "tools/update_task.json",
+      "source": "forge.tools:update_task"
+    },
+    {
+      "file": "tools/web_fetch.json",
+      "source": "forge.tools:web_fetch"
+    },
+    {
+      "file": "tools/web_search.json",
+      "source": "forge.tools:web_search"
+    },
+    {
+      "file": "tools/write_file.json",
+      "source": "forge.tools:write_file"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "description": "A message between agents (send_message); agent_id is the sender.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "agent_message",
+      "default": "agent_message",
+      "title": "Kind",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "to": {
+      "title": "To",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "session_id",
+    "ts",
+    "to",
+    "summary",
+    "text"
+  ],
+  "title": "AgentMessage",
+  "type": "object"
+}

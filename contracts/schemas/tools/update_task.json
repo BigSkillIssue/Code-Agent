@@ -1,0 +1,32 @@
+{
+  "description": "Report progress or the result of your task to the lead.",
+  "name": "update_task",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "result": {
+        "description": "What you did, or why it failed (max 4000 chars).",
+        "type": "string"
+      },
+      "status": {
+        "description": "New status.",
+        "enum": [
+          "doing",
+          "done",
+          "failed"
+        ],
+        "type": "string"
+      },
+      "task_id": {
+        "description": "Step id you own.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "task_id",
+      "status",
+      "result"
+    ],
+    "type": "object"
+  }
+}

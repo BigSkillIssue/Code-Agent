@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "AppleIssue": {
+      "description": "A compiler, linker or build-system message.",
+      "properties": {
+        "file": {
+          "default": "",
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "default": 0,
+          "title": "Line",
+          "type": "integer"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "error",
+            "warning"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "message"
+      ],
+      "title": "AppleIssue",
+      "type": "object"
+    }
+  },
+  "description": "What a build, a test run or an archive of an Apple project ended with.",
+  "properties": {
+    "action": {
+      "enum": [
+        "build",
+        "test",
+        "archive"
+      ],
+      "title": "Action",
+      "type": "string"
+    },
+    "artifact": {
+      "default": "",
+      "title": "Artifact",
+      "type": "string"
+    },
+    "issues": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/AppleIssue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "log_tail": {
+      "default": "",
+      "title": "Log Tail",
+      "type": "string"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "platform": {
+      "enum": [
+        "ios",
+        "ipados",
+        "macos",
+        "watchos"
+      ],
+      "title": "Platform",
+      "type": "string"
+    },
+    "scheme": {
+      "title": "Scheme",
+      "type": "string"
+    },
+    "tests_failed": {
+      "default": 0,
+      "title": "Tests Failed",
+      "type": "integer"
+    },
+    "tests_run": {
+      "default": 0,
+      "title": "Tests Run",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "ok",
+    "platform",
+    "action",
+    "scheme"
+  ],
+  "title": "AppleBuildResult",
+  "type": "object"
+}

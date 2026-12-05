@@ -1,0 +1,248 @@
+{
+  "$defs": {
+    "Database": {
+      "additionalProperties": false,
+      "description": "The product's own PostgreSQL database.",
+      "properties": {
+        "engine": {
+          "const": "postgres16",
+          "default": "postgres16",
+          "title": "Engine",
+          "type": "string"
+        }
+      },
+      "title": "Database",
+      "type": "object"
+    },
+    "Mail": {
+      "additionalProperties": false,
+      "description": "Mail the product sends, always through Forge Web's relay.",
+      "properties": {
+        "daily_limit": {
+          "default": 200,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Daily Limit",
+          "type": "integer"
+        }
+      },
+      "title": "Mail",
+      "type": "object"
+    },
+    "Payments": {
+      "additionalProperties": false,
+      "description": "How the product takes money from its users.",
+      "properties": {
+        "digital_goods": {
+          "default": false,
+          "title": "Digital Goods",
+          "type": "boolean"
+        },
+        "kind": {
+          "default": "none",
+          "enum": [
+            "none",
+            "relay"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "title": "Payments",
+      "type": "object"
+    },
+    "Service": {
+      "additionalProperties": false,
+      "description": "One process of the product: an API, a worker or the built web client.",
+      "properties": {
+        "build": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Build",
+          "type": "array"
+        },
+        "command": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Command",
+          "type": "array"
+        },
+        "health": {
+          "default": "/healthz",
+          "pattern": "^/",
+          "title": "Health",
+          "type": "string"
+        },
+        "name": {
+          "pattern": "^[a-z][a-z0-9-]{0,39}$",
+          "title": "Name",
+          "type": "string"
+        },
+        "output": {
+          "default": "dist",
+          "title": "Output",
+          "type": "string"
+        },
+        "port": {
+          "maximum": 65535,
+          "minimum": 1024,
+          "title": "Port",
+          "type": "integer"
+        },
+        "root": {
+          "default": ".",
+          "title": "Root",
+          "type": "string"
+        },
+        "route": {
+          "anyOf": [
+            {
+              "pattern": "^/",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Route"
+        },
+        "runtime": {
+          "enum": [
+            "python3.12",
+            "node22",
+            "static"
+          ],
+          "title": "Runtime",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "runtime",
+        "port"
+      ],
+      "title": "Service",
+      "type": "object"
+    },
+    "Storage": {
+      "additionalProperties": false,
+      "description": "Files the product keeps for its users.",
+      "properties": {
+        "max_gb": {
+          "default": 1,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Max Gb",
+          "type": "integer"
+        }
+      },
+      "title": "Storage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Everything hosting needs to know about a product.",
+  "properties": {
+    "clients": {
+      "items": {
+        "enum": [
+          "web",
+          "apple",
+          "android",
+          "windows"
+        ],
+        "type": "string"
+      },
+      "title": "Clients",
+      "type": "array"
+    },
+    "database": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Database"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "env": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Env",
+      "type": "object"
+    },
+    "mail": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Mail"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "name": {
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "title": "Name",
+      "type": "string"
+    },
+    "payments": {
+      "$ref": "#/$defs/Payments"
+    },
+    "resource_class": {
+      "default": "small",
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "title": "Resource Class",
+      "type": "string"
+    },
+    "secrets": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Secrets",
+      "type": "array"
+    },
+    "services": {
+      "items": {
+        "$ref": "#/$defs/Service"
+      },
+      "minItems": 1,
+      "title": "Services",
+      "type": "array"
+    },
+    "storage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Storage"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name",
+    "services"
+  ],
+  "title": "AppManifest",
+  "type": "object"
+}

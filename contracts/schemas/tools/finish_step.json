@@ -1,0 +1,27 @@
+{
+  "description": "Report a step as complete; Forge runs its check and only then marks it done.",
+  "name": "finish_step",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "evidence": {
+        "default": "",
+        "description": "Commands you ran and their results, max 4000 chars.",
+        "type": "string"
+      },
+      "step_id": {
+        "description": "The step you completed, e.g. 's3'.",
+        "type": "string"
+      },
+      "summary": {
+        "description": "What you changed, max 2000 chars.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "step_id",
+      "summary"
+    ],
+    "type": "object"
+  }
+}

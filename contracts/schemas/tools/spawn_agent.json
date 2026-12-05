@@ -1,0 +1,61 @@
+{
+  "description": "Start a sub-agent with its own context and the tools you give it. It returns only its",
+  "name": "spawn_agent",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "background": {
+        "default": false,
+        "description": "Run in parallel and get a message when done.",
+        "type": "boolean"
+      },
+      "isolation": {
+        "default": "none",
+        "description": "Run in its own git worktree.",
+        "enum": [
+          "none",
+          "worktree"
+        ],
+        "type": "string"
+      },
+      "max_turns": {
+        "default": 30,
+        "description": "Turn limit for the sub-agent (1-200).",
+        "type": "integer"
+      },
+      "name": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Optional name for messaging, e.g. 'api-tests'."
+      },
+      "role": {
+        "description": "Role name: explore, coder, tester, reviewer, researcher, browser, or a custom agent.",
+        "type": "string"
+      },
+      "task": {
+        "description": "Self-contained instructions: goal, relevant files, what to return.",
+        "type": "string"
+      },
+      "tools": {
+        "description": "The tools it may use, from your own: groups (files, search, shell, web, browser to test the running product, plan, memory, mcp, app, apple) or tool names (read_file). Give what its task needs; it can always message the other agents.",
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "role",
+      "task",
+      "tools"
+    ],
+    "type": "object"
+  }
+}

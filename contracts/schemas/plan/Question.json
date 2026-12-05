@@ -1,0 +1,50 @@
+{
+  "description": "A clarifying question for the user.",
+  "properties": {
+    "default": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Default"
+    },
+    "kind": {
+      "enum": [
+        "choice",
+        "multi",
+        "text",
+        "confirm"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "options": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Options",
+      "type": "array"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "why": {
+      "title": "Why",
+      "type": "string"
+    }
+  },
+  "required": [
+    "text",
+    "kind",
+    "why"
+  ],
+  "title": "Question",
+  "type": "object"
+}
