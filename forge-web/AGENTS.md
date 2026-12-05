@@ -43,6 +43,18 @@ Work through `docs/STEPS.md` in order, record each step in `PROGRESS.md`, one co
 8. **Never call real LLM APIs in tests.** Use Forge's `FakeProvider`; live tests are marked `live`.
 9. **Never weaken a test to make it pass.**
 
+## The migration (docs/UMBAU.md on `main`, approved 2026-12-05)
+
+The user approved the migration of Forge Web to TypeScript (server, sandbox, Mac worker) and Go (host and Windows
+workers): cards UW.. in `../docs/UMBAU.md`, run by an orchestrator session with the subagent roles in
+`../.claude/agents/`. The section *The migration* in `../AGENTS.md` holds the rules and the package table for
+TypeScript, Go and Rust; they apply here too. In short: one card per subagent, the orchestrator may work through a
+wave in a session; `forge-web/contracts/` holds schemas and crypto test vectors generated from the Python code
+(generated data: rule 6 does not apply, never edit by hand); once `forge-web/go/` exists,
+`cd forge-web/go && go vet ./... && go test ./...` is part of the gate, and once `forge-web/ts/` or
+`forge-web/blackbox/` exists, its `npm run gate` too. No change to the database schema until the TypeScript server
+has taken over and runs stably.
+
 ## Stack and allowed dependencies
 
 Python **3.12+**, **uv** workspace (`packages/sandbox`, `packages/server`, `packages/macworker`,
