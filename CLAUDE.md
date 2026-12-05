@@ -26,6 +26,10 @@ Do not read the whole of `docs/` every session; read what the step card points t
   W…), and it never changes `src/forge`; the `forge-web-sync` workflow merges `main` into it.
 - `docs/PRODUKTFABRIK.md`: the user's plan (in German) for the product factory: the core cards S63 ff., the
   Forge Web cards W24 ff., and the rules for working on both branches.
+- `docs/UMBAU.md`: the migration of Forge and Forge Web to TypeScript, Go and Rust (cards U.. on `main`, UW.. on
+  the Forge Web branch), approved by the user on 2026-12-05; see *The migration* below. `ts/` is the TypeScript
+  workspace, `contracts/` the language-neutral contracts exported from Python, `rust/` the Rust helpers, and
+  `.claude/agents/` the subagent roles that build them.
 - When `PROGRESS.md` says "Next step: none", every card is done: read its *Open issues* (and Forge Web's) and ask
   the user what comes next instead of inventing steps.
 
@@ -35,15 +39,15 @@ User instruction in the session > `AGENTS.md` > `docs/CONTRACTS.md` > step card 
 
 ## Hard rules (never break these)
 
-1. **All tools live in `src/forge/tools.py`.** Never define a tool anywhere else. Helpers a tool needs go in `runtime/`.
-2. **All model instructions live in `src/forge/prompts.py`.** No prompt text in any other file, not even one sentence.
+1. **All tools live in `src/forge/tools.py`** (TypeScript: `ts/packages/core/src/tools.ts`). Never define a tool anywhere else. Helpers a tool needs go in `runtime/`.
+2. **All model instructions live in `src/forge/prompts.py`** (TypeScript: `ts/packages/core/src/prompts.ts`). No prompt text in any other file, not even one sentence.
 3. **No server code.** Do not create `server/`, FastAPI apps, HTTP endpoints, Redis or Postgres code. Server support exists only as the interfaces in `ports.py`.
-4. **The core talks only to ports.** `pipeline.py`, `agent.py`, `team.py`, `compress.py` and `tools.py` must not import `textual`, `rich`, `sqlite3`, `sqlalchemy`, `subprocess` or anything in `forge.local`. They receive implementations via `Ctx`.
-5. **Dependencies point inward:** `cli`/`tui`/`api` → `pipeline` → `agent` → `providers` + `tools` → `runtime` + `ports`. Never import upward.
+4. **The core talks only to ports.** `pipeline.py`, `agent.py`, `team.py`, `compress.py` and `tools.py` must not import `textual`, `rich`, `sqlite3`, `sqlalchemy`, `subprocess` or anything in `forge.local`. They receive implementations via `Ctx`. TypeScript: `ts/packages/core` must not import `node:child_process`, `node:sqlite`, `ink`, `react` or `@forge/local`; those live in `ts/packages/local`, as `subprocess` lives in `forge.local` today.
+5. **Dependencies point inward:** `cli`/`tui`/`api` → `pipeline` → `agent` → `providers` + `tools` → `runtime` + `ports`. Never import upward. TypeScript: `@forge/cli` → `@forge/local` → `@forge/core`, and inside `core` the same order as above.
 6. **Contracts are fixed.** Implement the signatures in `docs/CONTRACTS.md` exactly. If a contract seems wrong, do not change it silently: implement it as written and add an *Open issue* in `PROGRESS.md`.
-7. **One step per session.** Do not start the next step, and do not build features from later steps "while you are there".
+7. **One step per session.** Do not start the next step, and do not build features from later steps "while you are there". During the migration: one card per subagent; the orchestrator session may work through one wave in a session (see *The migration*).
 8. **No file over 500 lines,** except `tools.py` and `prompts.py`. Split by responsibility, not by size.
-9. **Only the dependencies listed below.** Adding any other package requires asking first.
+9. **Only the dependencies listed below** (Python table, and the migration's table for TypeScript, Go and Rust). Adding any other package requires asking first.
 10. **Never call real LLM APIs in unit tests.** Use `FakeProvider` and recorded fixtures; live tests are marked `@pytest.mark.live` and skipped by default.
 11. **Never weaken a test to make it pass.** If a test from an earlier step fails, fix the code or report it.
 
@@ -69,6 +73,46 @@ Python **3.12+**, managed with **uv**. Use only these packages; add each one in 
 | dev: `pytest`, `pytest-asyncio`, `respx`, `ruff`, `mypy` | tests, HTTP mocks, lint, types | S01 |
 
 Standard library first: `tomllib` for config, `asyncio` for processes and concurrency, `logging` for logs, `pathlib` for paths. External binaries: `git` (required), `rg` (optional; `grep` falls back to Python).
+
+## The migration (docs/UMBAU.md, approved 2026-12-05)
+
+The user approved phase 0, these rule changes and the package list on 2026-12-05. While cards U../UW.. run:
+
+- **Orchestrator and subagents.** One orchestrator session picks a wave, gives each card to a subagent with a
+  self-contained brief (card, cartographer's port note, contract sections, hard rules, report format), checks every
+  result itself with the gate and the card's verify command, merges in card order and makes one commit per card.
+  The roles are the files in `.claude/agents/` plus the built-in `Explore` (cartographer) and `general-purpose`
+  (reviewer with `code-review`, security reviewer with `security-review`, mandatory for 🔒 cards). At most 4 porters
+  at once, each in its own git worktree. Whoever ports a card's tests does not write its code, and porters never
+  change tests.
+- **Python core freeze** from phase 2 until the switch in phase 3: only security fixes, and each gets a TypeScript
+  card at once. Phase 1 (Go workers, Forge Web branch) may run in parallel with phase 2.
+- **Gate.** The Python gate above stays, and once `ts/` exists `cd ts && npm run gate` (Biome, `tsc --noEmit`,
+  vitest) must pass too; on the Forge Web branch also `cd forge-web/go && go vet ./... && go test ./...`, and for
+  `rust/` `cargo fmt --check && cargo clippy -- -D warnings && cargo test`.
+- **Packages** (rule 9), each added by the card that first needs it:
+
+| Language | Packages |
+| --- | --- |
+| TypeScript, core | `zod`, `smol-toml`, `@anthropic-ai/sdk`, `@anthropic-ai/bedrock-sdk`, `@anthropic-ai/vertex-sdk`, `@google/genai`, `ai` + `@ai-sdk/*` (replaces LiteLLM), `@modelcontextprotocol/client` (v2), `playwright`, `web-tree-sitter`, `turndown`, `ink` + `react`; OpenAI stays SDK-free over `fetch` |
+| TypeScript, dev | `typescript`, `vitest`, `@biomejs/biome`, `msw` |
+| TypeScript, Forge Web | `fastify`, `@fastify/websocket`, `@fastify/multipart`, `kysely`, `better-sqlite3`, `pg`, `@node-rs/argon2`, `node-pty`, `nodemailer` (Fernet is written by hand against the Python vectors) |
+| Go | standard library, `golang.org/x/crypto`, `golang.org/x/sys` |
+| Rust | `landlock` |
+| Runtimes | Node 24 LTS minimum, builds with Node 26 LTS; Go 1.27 |
+
+- **Card format for TypeScript, Go and Rust cards** (the tables in `docs/UMBAU.md` are the summary; the orchestrator
+  writes the full card into the brief and into `PROGRESS.md` when it starts the card):
+
+```markdown
+- [ ] **U19 — File tools** 🔒
+    - Python: `src/forge/runtime/files.py`, `runtime/ledger.py`, … (what is ported) and `tests/test_tools_files.py` … (its tests)
+    - Files: `ts/packages/core/src/runtime/files.ts`, … (what the porter may write)
+    - Tests: `ts/packages/core/test/tools/files.test.ts`, … (what the test porter writes; every Python test ported or its omission justified)
+    - Contracts: `contracts/schemas/tools/read_file.json`, … and the `docs/CONTRACTS.md` sections
+    - Build: one paragraph, as in `docs/STEPS.md`
+    - Verify: `cd ts && npm run gate && npx vitest run tools/files` (Go: `go test ./…`; Rust: `cargo test -p …`)
+```
 
 ## Commands
 

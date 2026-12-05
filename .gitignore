@@ -22,3 +22,6 @@ examples/plugin_demo/.forge/changes.log
 .idea/
 .vscode/
 .DS_Store
+
+# Subagent worktrees (migration, docs/UMBAU.md)
+.claude/worktrees/
