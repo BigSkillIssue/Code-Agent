@@ -72,7 +72,7 @@ gezielt.**
 
 | Teil | Sprache | Warum |
 | --- | --- | --- |
-| Kern (`src/forge`) | **TypeScript** auf Node.js LTS (strict) | einzige Sprache mit allen Bibliotheken erstklassig: offizielle SDKs von OpenAI, Anthropic, Google; MCP-Referenz-SDK; Playwright im Original; Vercel AI SDK statt LiteLLM; Ink statt Textual; eine Datei per Node SEA oder `bun build --compile` |
+| Kern (`src/forge`) | **TypeScript** auf Node.js 24/26 LTS (strict) | einzige Sprache mit allen Bibliotheken erstklassig: offizielle SDKs von OpenAI, Anthropic, Google; MCP-Referenz-SDK; Playwright im Original; Vercel AI SDK statt LiteLLM; Ink statt Textual; eine Datei per Node SEA oder `bun build --compile` |
 | Forge Web Server (`packages/server`) | **TypeScript** (Node.js) | nutzt den Kern direkt; teilt die API-Typen mit der Web-UI |
 | Web-UI (`frontend`) | **TypeScript** + React (bleibt) | ist es schon |
 | Sandbox (`packages/sandbox`) | **TypeScript** | führt den Agenten aus, also den Kern |
@@ -81,7 +81,9 @@ gezielt.**
 | Engstellen, Isolation | **Rust** (als Node-Addon über napi-rs oder eigene Binärdatei) | nur wo Messung oder Sicherheit es verlangt: z. B. `repo_map`, Suche, Patch, eine eigene Sandbox-Isolation (seccomp, Namespaces) |
 
 Ersatz der heutigen Python-Bausteine: Pydantic → zod, httpx → `fetch`/undici, pytest → vitest, respx → msw,
-ruff → Biome, mypy → `tsc --strict`, markdownify → turndown, SQLAlchemy → Drizzle, FastAPI → Fastify.
+ruff → Biome, mypy → `tsc --strict`, markdownify → turndown, SQLAlchemy → Kysely, FastAPI → Fastify.
+
+**Der vollständige Umbauplan mit Karten (U.., UW..) und den Subagent-Rollen steht in `docs/UMBAU.md`.**
 
 Reihenfolge beim Umstieg: erst Host- und Windows-Worker (Go, unabhängig vom Kern), dann Kern, Sandbox, Mac-Worker
 und Server gemeinsam, weil sie den Kern importieren. Vorher den Speicher pro Sandbox messen: Er ist der stärkste
