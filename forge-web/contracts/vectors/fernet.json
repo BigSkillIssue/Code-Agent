@@ -33,45 +33,99 @@
       "token": "gAAAAABlU_EABQUFBQUFBQUFBQUFBQUFBbrukRp11vRbvYaWQlLDRX70eIOnQUpD4hkcphIcuEXs5DeVaoodkazPq4h3DtENoulIPU9jekTdfgJQlf30yCm28aFOrqavaq-VgTIsKMes"
     }
   ],
-  "how": "Vault.encrypt: Fernet (cryptography's spec). The Fernet key is urlsafe_base64(HMAC-SHA256(key=master, msg=b'fernet')); its first 16 bytes sign, its last 16 encrypt. Token = urlsafe_base64(0x80 | time u64 big endian | iv 16 | AES-128-CBC with PKCS7 padding of the UTF-8 plaintext | HMAC-SHA256 of everything before, 32 bytes), with '=' padding. The stored value is that ASCII token; there is no TTL check.",
+  "how": "Vault.encrypt is Fernet (cryptography's spec). Fernet key = urlsafe_base64(HMAC-SHA256(key=master, msg=b'fernet')); its first 16 bytes sign, its last 16 encrypt. Token = urlsafe_base64 with '=' padding of: 0x80 | time u64 big endian | iv 16 | AES-128-CBC (PKCS7) of the UTF-8 plaintext | HMAC-SHA256 over everything before, 32 bytes. Reading, in this order: base64-decode (padding required); the token must be at least 73 bytes and start with 0x80; compare the HMAC in constant time BEFORE decrypting anything; the ciphertext must be a multiple of 16 bytes; decrypt, check the PKCS7 padding, decode UTF-8. Check every length before a library call, or Go and Rust panic on short input. There is no TTL check: the time field is ignored on reading.",
   "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "open_only": [
     {
+      "iv_hex": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
       "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
       "plaintext": "only decrypt me",
+      "time": 1700000000,
       "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_8e-g=="
     },
     {
+      "iv_hex": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
       "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
       "plaintext": "ключ 🗝",
+      "time": 1700000007,
       "token": "gAAAAABlU_EHoaGhoaGhoaGhoaGhoaGhoVpJJnhWjCjXp-MSgO7UNGcapOb0ZkE8egxHu7zAW_tCnf8UUyIFZiIPBXYZ36ggHw=="
     },
     {
+      "iv_hex": "a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2a2",
       "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "note": "a time in the far future is fine: there is no TTL check",
       "plaintext": "",
-      "token": "gAAAAABlU_EOoqKioqKioqKioqKioqKioqL9Fin6HY5ueRxXgl4CyIq8g6xHoJOlt-_3GG4TyzqiOmVG0zOhzVs9_nUpQ2YKrA=="
+      "time": 1099511627776,
+      "token": "gAAAAQAAAAAAoqKioqKioqKioqKioqKioqL9Fin6HY5ueRxXgl4CyIrvRRtCsWy9FP4kfPx_uU2ez6MTj2AENEoPUXpWtOBqYg=="
     }
   ],
   "reject": [
     {
+      "error": "VaultError",
       "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
-      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_Ae-g==",
-      "why": "one character changed"
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRDsC4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_8e-g==",
+      "why": "one bit of the ciphertext changed"
     },
     {
+      "error": "VaultError",
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "token": "gQAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc20P6ilzWmNDtIn4ugusSDvSm-qSLHWRZxZsdsOPn7szQ==",
+      "why": "version byte 0x81, everything else (MAC included) right"
+    },
+    {
+      "error": "VaultError",
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoAAAAAAAAAAAAAAAAAAAAIZvv24aSukKl6r_Zxv-b-ULacsrK4resHcP7J-CseKI",
+      "why": "ciphertext of 15 bytes (not a multiple of 16), MAC right"
+    },
+    {
+      "error": "VaultError",
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoCdNxXYcMgFqcOVCLwgSL_RFgK47-JBwJU3ir4PgcLrA",
+      "why": "no ciphertext at all (57 bytes in all; the least is 73), MAC right"
+    },
+    {
+      "error": "VaultError",
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoKurq6urq6urq6urq6urq6uuTTeWVHB1gxN0yvVf8278TW67kOEbwRMQkPkfBB7b1A==",
+      "why": "block that decrypts to invalid PKCS7 padding, MAC right"
+    },
+    {
+      "error": "VaultError",
+      "iv_hex": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_8e-g",
+      "why": "valid token with its '=' padding removed"
+    },
+    {
+      "error": "VaultError",
+      "iv_hex": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
       "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "time": 1700000000,
       "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoOFEwmNRD8C4HXr9E824bc3UD5zlqYYjKAC5ax5WEXQ8fWQeuAZkYxLHUNO6t_8e-g==",
       "why": "another master key"
     },
     {
+      "error": "VaultError",
       "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "token": "!!!",
       "why": "not base64"
     },
     {
+      "error": "VaultError",
       "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "token": "",
       "why": "empty"
+    },
+    {
+      "error": "UnicodeDecodeError",
+      "iv_hex": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
+      "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "product_bug": "Vault.decrypt lets UnicodeDecodeError out instead of VaultError; a port should refuse it as a failed decryption",
+      "time": 1700000000,
+      "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoIe25NwiX-iUSXdQtB01bnMuSmzcPspQBsM8aJUxKdN2hRmR23F6nKLxONw34cryVQ==",
+      "why": "authentic token whose plaintext is not UTF-8"
     }
   ],
   "signing_key_hex": "55de7a40853897bd7e878f80d6d1ed72"

@@ -1,5 +1,5 @@
 {
-  "how": "File = b'FBK1' | nonce_prefix (8 random bytes) | chunk_1 | ... | chunk_n. The plaintext is cut into chunk_size pieces (1 MiB = 1048576 in production); each piece i (counting from 0) is sealed with ChaCha20-Poly1305(key 32 bytes), nonce = prefix | u32 big endian i, and associated data b'more' (b'last' for the final piece), giving piece+16 bytes. The final piece is the one that reaches the end of the input: an input that is an exact multiple of the chunk size ends with its last full chunk (no empty piece), and an empty input is one empty chunk (16 bytes). A reader tries 'more' then 'last' per chunk; data after a 'last' chunk, no 'last' chunk at all, a wrong magic or a failed tag is an error.",
+  "how": "File = b'FBK1' | nonce_prefix (8 random bytes) | chunk_1 | ... | chunk_n. The plaintext is cut into chunk_size pieces (1 MiB = 1048576 in production); piece i (counting from 0) is sealed with ChaCha20-Poly1305(key 32 bytes), nonce = prefix | u32 big endian i, associated data b'more' (b'last' for the final piece), giving piece+16 bytes. The final piece is the one that reaches the end of the input: an input that is an exact multiple of the chunk size ends with its last full chunk (no empty piece), and an empty input is one empty chunk (16 bytes). Reading: the file needs at least the 12-byte header and one chunk of at least 16 bytes; check these lengths BEFORE decrypting (a nonce of the wrong length makes Go panic). Try 'more' then 'last' for each chunk; data after a 'last' chunk, no 'last' chunk at all, a wrong magic, a wrong key or a failed tag is an error (the product raises BackupError for every one of them).",
   "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "large": {
     "chunk_size": 1048576,
@@ -15,28 +15,80 @@
   "reject": [
     {
       "chunk_size": 16,
+      "error": "BackupError",
+      "file_hex": "",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "empty file"
+    },
+    {
+      "chunk_size": 16,
+      "error": "BackupError",
+      "file_hex": "46424b3104040404040404",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "header of 11 bytes"
+    },
+    {
+      "chunk_size": 16,
+      "error": "BackupError",
+      "file_hex": "46424b3104040404",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "magic and half a nonce prefix"
+    },
+    {
+      "chunk_size": 16,
+      "error": "BackupError",
+      "file_hex": "46424b310404040404040404",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "header only, no chunk at all"
+    },
+    {
+      "chunk_size": 16,
+      "error": "BackupError",
+      "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc45",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "a chunk shorter than the 16-byte tag"
+    },
+    {
+      "chunk_size": 16,
+      "error": "BackupError",
       "file_hex": "46424b320404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac7",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "why": "wrong magic"
     },
     {
       "chunk_size": 16,
+      "error": "BackupError",
       "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "why": "cut off after the first chunk"
     },
     {
       "chunk_size": 16,
+      "error": "BackupError",
       "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44a",
-      "why": "last chunk missing its tag byte"
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "last chunk missing a byte"
     },
     {
       "chunk_size": 16,
+      "error": "BackupError",
       "file_hex": "46424b31040404040404040422aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b73ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea4ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac7",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "why": "chunks swapped"
     },
     {
       "chunk_size": 16,
+      "error": "BackupError",
       "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac70000000000000000000000000000000000000000",
+      "key_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
       "why": "data after the last chunk"
+    },
+    {
+      "chunk_size": 16,
+      "error": "BackupError",
+      "file_hex": "46424b310404040404040404ce7ff6f3d23b2264bc4524c4b4cebb3b28c048dbf7789ccfcc39c016916611ea22aaaf09f70122025cf3272b6337031867dab2c5680189406381504bae519b734ea254b3b954e2da6097816765b9bd595e2bfc8b7db79c08d9b58afd8309c353d572672c5ab0682afad37d1217ead0911b9ff44ac7",
+      "key_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "why": "another key"
     }
   ],
   "small": [

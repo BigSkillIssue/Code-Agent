@@ -185,16 +185,19 @@ port to another language is checked against; running the exporter twice changes 
 | --- | --- |
 | `schemas/<group>/<Model>.json`, `schemas/index.json` | one JSON Schema per wire model (pydantic's), groups `sandbox`, `mac`, `host`, `windows`, `devices`; the index gives each model's source `module:Class`. What a schema cannot say (custom validators) is under `x-validators` |
 | `methods.json` | the 47 control-channel methods with their parameter models, the notification, the four channel kinds and their argument models |
-| `vectors/frames.json` | the frame header, the type codes, example frames as hex, a split message, streams a reader must refuse, control messages as written and as parsed |
+| `vectors/frames.json` | the frame header, the type codes, example frames as hex, a split message, streams a reader must refuse, connection-level cases (credit overrun, wrong channel parity, bad CREDIT) with the outcome of the product's `Mux`, control messages as written and as parsed |
 | `vectors/fernet.json`, `multifernet.json` | stored secrets (`Vault.encrypt`) with fixed IVs and times; keys that rotate |
 | `vectors/purpose_keys.json`, `sign.json`, `run_token.json` | `Vault.derive(purpose)`, the WireGuard key pair derived from the master key, `sign()`, signed cookies, the chats' gateway tokens |
-| `vectors/argon2id.json`, `token_hash.json`, `totp.json` | password hashes (fixed salt) and verification, how access tokens are stored, the second factor |
+| `vectors/argon2id.json`, `token_hash.json`, `totp.json` | password hashes (fixed salt), verification (also `$argon2i$`/`$argon2d$`, no stored hash) and the length rules in code points; how access tokens, join codes and recovery codes are stored; the second factor |
 | `vectors/sealed.json`, `fbk1.json` | secrets sealed to a host (X25519, HKDF-SHA256, ChaCha20-Poly1305) and the `FBK1` backup file format |
 
 Every vector file has a `how` field that describes the procedure in a few sentences. All keys are fake (bytes
 0x00…0x1f and the like); the random values (IVs, nonces, salts, one-time keys) and the clock are fixed by the
-exporter, so a port can reproduce every output byte for byte, and each file also has "open only" and `reject`
-cases. The Mac, host and Windows protocols are HTTP with JSON bodies (`wire` modules, each documented at its
+exporter, so a port can reproduce every output byte for byte. Where a procedure can fail, the file also has
+`reject` cases (broken tokens, cookies, boxes, backup files, byte streams, a connection that breaks the rules),
+and where the product does something a port must not copy (for example `compare_digest` raising `TypeError`
+on a non-ASCII signature or digit string), the case carries a `product_bug` note and the product's behaviour as
+it is today. The Mac, host and Windows protocols are HTTP with JSON bodies (`wire` modules, each documented at its
 top); their endpoints are:
 
 | Worker | Endpoints (all but `join` with `Authorization: Bearer <worker token>`) |

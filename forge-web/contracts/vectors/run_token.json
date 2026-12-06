@@ -16,7 +16,7 @@
       "token": "fwg.a1b2c3d4e5f6.4096.aPAXyLUdKy40YvVEJ-XQpAaGbA4yNLXYc0nZcT-py0w"
     }
   ],
-  "how": "The key is derive('gateway-token'). Token = 'fwg.' + chat_id + '.' + generation + '.' + sign(key, chat_id + '.' + generation) (decimal generation, no padding; chat ids match ^[a-z0-9][a-z0-9-]{0,63}$ and so hold no '.'). It is valid while the chat's stored generation is the same and the chat is working on a turn; nothing else is stored.",
+  "how": "The key is derive('gateway-token'). Token = 'fwg.' + chat_id + '.' + generation + '.' + sign(key, chat_id + '.' + generation) (decimal generation; chat ids match ^[a-z0-9][a-z0-9-]{0,63}$ and so hold no '.'). Reading: exactly 4 parts split at '.', prefix 'fwg', generation all digits, signature equal in constant time. It is valid while the chat's stored generation is the same and the chat is working on a turn; nothing else is stored.",
   "key_hex": "73a81c7738ee2aea0434e0566bbc6d2328f7fc5060cfb741523eb179f0ae51b4",
   "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "reject": [
@@ -39,6 +39,12 @@
     {
       "token": "fwg.chat-0001.x.m3gybTZ-j9UCT2mERrF6mr1qof6lA-4t0K_Q3ArsR-s",
       "why": "generation not a number"
+    },
+    {
+      "product_bug": "compare_digest raises TypeError for a non-ASCII signature instead of answering no",
+      "raises": "TypeError",
+      "token": "fwg.chat-0001.1.ééééééééééééééééééééééééééééééééééééééééééé",
+      "why": "signature is not ASCII"
     }
   ]
 }

@@ -28,7 +28,7 @@
     "time": 1700000000,
     "token": "gAAAAABlU_EAMDAwMDAwMDAwMDAwMDAwMMT4PBqtxq_2Km__2RowzKqQgDUgvF_VwNdNaN6JOtRqI0DyNtlZWaQNSftoVhMXsA=="
   },
-  "how": "Vault(master, previous) = MultiFernet([Fernet(k) for k in [master, *previous]]), each Fernet key derived as in fernet.json. encrypt always uses the first key (the master). decrypt tries the keys in order and takes the first whose HMAC verifies; if none does, the stored secret cannot be decrypted (VaultError). The server today passes no previous keys.",
+  "how": "Vault(master, previous) = MultiFernet([Fernet(k) for k in [master, *previous]]), each Fernet key derived as in fernet.json. encrypt always uses the first key (the master). decrypt tries the keys in order and takes the first whose HMAC verifies; if none does, the stored secret cannot be decrypted (VaultError). The server today builds its Vault without previous keys, so rotation is not wired up.",
   "keys_hex": [
     "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
     "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
@@ -41,6 +41,9 @@
   ],
   "reject": [
     {
+      "error": "VaultError",
+      "iv_hex": "20202020202020202020202020202020",
+      "time": 1700000000,
       "token": "gAAAAABlU_EAICAgICAgICAgICAgICAgIP1T4og-45S6NH_hbSyDUbVMmDwQvKjxX3ym25EcFElu6qjLhWwy2e8xwNAqru9dHQ==",
       "why": "made with a key the vault does not know"
     }

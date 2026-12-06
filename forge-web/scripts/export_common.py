@@ -15,7 +15,14 @@ CONTRACTS = ROOT / "contracts"
 MASTER = bytes(range(32))  # 0x00..0x1f
 OLD_MASTER = bytes(range(32, 64))  # 0x20..0x3f
 OLDER_MASTER = bytes(range(64, 96))  # 0x40..0x5f
+STRANGER = bytes(range(96, 128))  # a key the vault under test does not know
 FIXED_TIME = 1_700_000_000  # 2023-11-14T22:13:20Z
+FAR_FUTURE = 4_000_000_000  # an expiry no test run reaches (2096)
+
+
+def prose(*sentences: str) -> str:
+    """A `how` text: the sentences joined by one space (so the source can stay in short lines)."""
+    return " ".join(sentences)
 
 
 def dump(value: Any) -> str:
@@ -29,7 +36,8 @@ def files_of(documents: dict[str, Any]) -> dict[str, str]:
 
 
 def write_all(files: dict[str, str], root: Path = CONTRACTS) -> list[str]:
-    """Write the files (LF line endings, UTF-8) and return the paths that changed."""
+    """Write the files (LF line endings, UTF-8), delete generated JSON files that are no longer
+    produced, and return the paths that changed."""
     changed: list[str] = []
     for relative, text in sorted(files.items()):
         target = root / relative
@@ -38,6 +46,11 @@ def write_all(files: dict[str, str], root: Path = CONTRACTS) -> list[str]:
         if not target.exists() or target.read_bytes() != data:
             target.write_bytes(data)
             changed.append(relative)
+    for path in sorted(root.rglob("*.json")):
+        relative = path.relative_to(root).as_posix()
+        if relative not in files:
+            path.unlink()
+            changed.append(f"{relative} (deleted)")
     return changed
 
 

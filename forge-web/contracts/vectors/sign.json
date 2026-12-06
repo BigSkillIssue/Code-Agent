@@ -54,7 +54,7 @@
         "user_id": "user-0001",
         "verifier": "verifier-0123"
       },
-      "format": "payload = urlsafe_base64(json.dumps(flow fields in this order, Python default separators ', ' and ': ')) without '=' padding",
+      "format": "payload = urlsafe_base64(json.dumps(flow fields in this order, Python default separators ', ' and ': ')) without '=' padding; `expires` may be a float",
       "purpose": "oauth-flow",
       "value": "eyJwcm92aWRlciI6ICJnaXRodWIiLCAic3RhdGUiOiAic3RhdGUtMDEyMyIsICJ2ZXJpZmllciI6ICJ2ZXJpZmllci0wMTIzIiwgIm5vbmNlIjogIm5vbmNlLTAxMjMiLCAiaW50ZW50IjogImxvZ2luIiwgIm5leHQiOiAiL3Byb2plY3RzIiwgInVzZXJfaWQiOiAidXNlci0wMDAxIiwgImludml0ZSI6ICIiLCAiZXhwaXJlcyI6IDQwMDAwMDAwMDB9.y1KUK7HJMyRpXg-MGCvihoc1vSf8cUvMAYaA09ZDmBQ"
     },
@@ -66,7 +66,7 @@
       "value": "user-0001.4000000000.zCH3sUMeTkM8Gbl3uCM_oFFXtFox91zgypVvOGMg3sU"
     },
     "preview": {
-      "format": "payload = user_id.session_id.project_id.port.expires (expires as an integer); the ids contain no '.'",
+      "format": "payload = user_id.session_id.project_id.port.expires (expires as an integer); the ids contain no '.'; valid for the project and port of the request",
       "grant": {
         "expires": 1700003600.0,
         "port": 5173,
@@ -85,5 +85,99 @@
     "purpose": "domain-verify",
     "token": "966b4c369df4f466a18a8f65b37c664e"
   },
-  "how": "sign(key, message) = urlsafe_base64(HMAC-SHA256(key, UTF-8 message)) without '=' padding, cut to 43 characters (which is the whole 32-byte digest). Verification recomputes it and compares in constant time. Cookies are '<payload>.<sign(key, payload)>'; the payload formats are in `cookies`. Keys are the purpose keys of purpose_keys.json."
+  "how": "sign(key, message) = urlsafe_base64(HMAC-SHA256(key, UTF-8 message)) without '=' padding, cut to 43 characters (the whole 32-byte digest). Reading a cookie: split at the LAST '.', recompute the signature of the payload and compare in constant time, then check the payload and its expiry. Expiry is strict: a cookie is valid only while expires > now, so expires == now is refused. The product raises TypeError when the signature part is not ASCII (see `product_bug`): a port must answer 'no', never crash. Cookies are '<payload>.<signature>'; the payload formats are in `cookies`. The keys are the purpose keys of purpose_keys.json.",
+  "reject": [
+    {
+      "cookie": "preview",
+      "now": 1700003600.0,
+      "target": {
+        "port": 5173,
+        "project_id": "project-0001"
+      },
+      "value": "user-0001.session-0001.project-0001.5173.1700003600.GiqJmnxm0LzYVBjO0qnaKme-sNX7cq7edrQUTOEgNPg",
+      "why": "expires == now (the check is strict)"
+    },
+    {
+      "cookie": "preview",
+      "now": 1700003540.0,
+      "target": {
+        "port": 5173,
+        "project_id": "project-0001"
+      },
+      "value": "Aser-0001.session-0001.project-0001.5173.1700003600.GiqJmnxm0LzYVBjO0qnaKme-sNX7cq7edrQUTOEgNPg",
+      "why": "payload changed, signature kept"
+    },
+    {
+      "cookie": "preview",
+      "now": 1700003540.0,
+      "target": {
+        "port": 5173,
+        "project_id": "project-0001"
+      },
+      "value": "user-0001.session-0001.project-0001.5173.1700003600.OXYrCcgfFolbRZKnBlduVeJYH68doRse2rLK1pN8GsU",
+      "why": "signed with another purpose's key"
+    },
+    {
+      "cookie": "preview",
+      "now": 1700003540.0,
+      "target": {
+        "port": 5174,
+        "project_id": "project-0001"
+      },
+      "value": "user-0001.session-0001.project-0001.5173.1700003600.GiqJmnxm0LzYVBjO0qnaKme-sNX7cq7edrQUTOEgNPg",
+      "why": "grant for another port"
+    },
+    {
+      "cookie": "preview",
+      "now": 1700003540.0,
+      "target": {
+        "port": 5173,
+        "project_id": "project-0002"
+      },
+      "value": "user-0001.session-0001.project-0001.5173.1700003600.GiqJmnxm0LzYVBjO0qnaKme-sNX7cq7edrQUTOEgNPg",
+      "why": "grant for another project"
+    },
+    {
+      "cookie": "preview",
+      "now": 1700003540.0,
+      "product_bug": "compare_digest raises TypeError for a non-ASCII signature instead of answering no",
+      "raises": "TypeError",
+      "target": {
+        "port": 5173,
+        "project_id": "project-0001"
+      },
+      "value": "user-0001.session-0001.project-0001.5173.1700003600.ééééééééééééééééééééééééééééééééééééééééééé",
+      "why": "signature is not ASCII"
+    },
+    {
+      "cookie": "oauth_flow",
+      "value": "eyJwcm92aWRlciI6ICJnaXRodWIiLCAic3RhdGUiOiAic3RhdGUtMDEyMyIsICJ2ZXJpZmllciI6ICJ2ZXJpZmllci0wMTIzIiwgIm5vbmNlIjogIm5vbmNlLTAxMjMiLCAiaW50ZW50IjogImxvZ2luIiwgIm5leHQiOiAiL3Byb2plY3RzIiwgInVzZXJfaWQiOiAidXNlci0wMDAxIiwgImludml0ZSI6ICIiLCAiZXhwaXJlcyI6IDEwMDB9.09Uwxme1LGznqcS4TQCbEcnmn0DU03ZEKTVU85uFYrI",
+      "why": "expired"
+    },
+    {
+      "cookie": "oauth_flow",
+      "value": "AyJwcm92aWRlciI6ICJnaXRodWIiLCAic3RhdGUiOiAic3RhdGUtMDEyMyIsICJ2ZXJpZmllciI6ICJ2ZXJpZmllci0wMTIzIiwgIm5vbmNlIjogIm5vbmNlLTAxMjMiLCAiaW50ZW50IjogImxvZ2luIiwgIm5leHQiOiAiL3Byb2plY3RzIiwgInVzZXJfaWQiOiAidXNlci0wMDAxIiwgImludml0ZSI6ICIiLCAiZXhwaXJlcyI6IDQwMDAwMDAwMDB9.y1KUK7HJMyRpXg-MGCvihoc1vSf8cUvMAYaA09ZDmBQ",
+      "why": "payload changed, signature kept"
+    },
+    {
+      "cookie": "oauth_flow",
+      "value": "eyJwcm92aWRlciI6ICJnaXRodWIiLCAic3RhdGUiOiAic3RhdGUtMDEyMyIsICJ2ZXJpZmllciI6ICJ2ZXJpZmllci0wMTIzIiwgIm5vbmNlIjogIm5vbmNlLTAxMjMiLCAiaW50ZW50IjogImxvZ2luIiwgIm5leHQiOiAiL3Byb2plY3RzIiwgInVzZXJfaWQiOiAidXNlci0wMDAxIiwgImludml0ZSI6ICIiLCAiZXhwaXJlcyI6IDQwMDAwMDAwMDB9._ye_8_M_7tTXbDeQLO_VjDLQ64tD3OjOpC16iD5tbBQ",
+      "why": "signed with another purpose's key"
+    },
+    {
+      "cookie": "pending_second_factor",
+      "value": "user-0001.1000.aEeOjMcwXM-EboIW3NAudtULDnJKpnituIEpZyDK9HQ",
+      "why": "expired"
+    },
+    {
+      "cookie": "pending_second_factor",
+      "value": "Aser-0001.4000000000.zCH3sUMeTkM8Gbl3uCM_oFFXtFox91zgypVvOGMg3sU",
+      "why": "payload changed, signature kept"
+    },
+    {
+      "cookie": "pending_second_factor",
+      "value": "user-0001.4000000000.Dmmh7kbvB0BBm02r6GlMmPXCwFA_C-alYdBiiiSVrrg",
+      "why": "signed with another purpose's key"
+    }
+  ]
 }

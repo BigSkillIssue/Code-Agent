@@ -28,23 +28,82 @@
       "time_cost": 3
     }
   ],
-  "how": "Passwords are hashed with argon2id (version 0x13) through argon2-cffi's PasswordHasher defaults (see time_cost, memory_cost_kib, parallelism, hash_len and a 16-byte salt), stored as the PHC string '$argon2id$v=19$m=..,t=..,p=..$<salt b64>$<hash b64>' (unpadded standard base64). The password is UTF-8, unnormalised. Verification reads the parameters from the string, so older hashes keep working; no hash, or a malformed one, means 'no match'.",
+  "how": "Passwords are hashed with argon2id (version 0x13) through argon2-cffi's PasswordHasher defaults (see time_cost, memory_cost_kib, parallelism, hash_len and a 16-byte salt), stored as the PHC string '$argon2id$v=19$m=..,t=..,p=..$<salt b64>$<hash b64>' (unpadded standard base64). The password is UTF-8, unnormalised. Verification reads variant and parameters from the string, so older hashes and $argon2i$/$argon2d$ strings keep working; no hash, an empty one or a malformed one means 'no match'. Unknown account: the product verifies against a fixed dummy hash instead, so the answer takes as long as for a real account, and then answers no whatever the password was. A port must do the same work for a missing account (timing), and at most four hashes run at the same time. Length rules (password_problem) count code points, not bytes or UTF-16 units: 10 to 256, and at least 4 different characters. In JavaScript use [...s].length, not s.length.",
+  "limits": {
+    "concurrent_hashes": 4,
+    "max_length": 256,
+    "min_length": 10
+  },
   "policy": [
     {
+      "code_points": 5,
       "password": "short",
-      "problem": "use at least 10 characters"
+      "problem": "use at least 10 characters",
+      "utf16_units": 5,
+      "utf8_bytes": 5
     },
     {
+      "code_points": 12,
       "password": "aaaaaaaaaaaa",
-      "problem": "use a less repetitive password"
+      "problem": "use a less repetitive password",
+      "utf16_units": 12,
+      "utf8_bytes": 12
     },
     {
+      "code_points": 17,
       "password": "a-fine-password-1",
-      "problem": null
+      "problem": null,
+      "utf16_units": 17,
+      "utf8_bytes": 17
     },
     {
+      "code_points": 257,
       "password": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
-      "problem": "use at most 256 characters"
+      "problem": "use at most 256 characters",
+      "utf16_units": 257,
+      "utf8_bytes": 257
+    },
+    {
+      "code_points": 10,
+      "password": "日本語字日本語字日本",
+      "problem": null,
+      "utf16_units": 10,
+      "utf8_bytes": 30
+    },
+    {
+      "code_points": 9,
+      "password": "日本語字日本語字日",
+      "problem": "use at least 10 characters",
+      "utf16_units": 9,
+      "utf8_bytes": 27
+    },
+    {
+      "code_points": 256,
+      "password": "éèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêë",
+      "problem": null,
+      "utf16_units": 256,
+      "utf8_bytes": 512
+    },
+    {
+      "code_points": 257,
+      "password": "éèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëéèêëé",
+      "problem": "use at most 256 characters",
+      "utf16_units": 257,
+      "utf8_bytes": 514
+    },
+    {
+      "code_points": 256,
+      "password": "🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓",
+      "problem": null,
+      "utf16_units": 512,
+      "utf8_bytes": 1024
+    },
+    {
+      "code_points": 257,
+      "password": "🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑🗝🔒🔓🔑",
+      "problem": "use at most 256 characters",
+      "utf16_units": 514,
+      "utf8_bytes": 1028
     }
   ],
   "verify": [
@@ -75,9 +134,33 @@
       "password": "an older password"
     },
     {
+      "hash": "$argon2i$v=19$m=19456,t=2,p=1$CgoKCgoKCgoKCgoKCgoKCg$+C4k68xgJUUK2aINYm9Ci56ul5qs11mo1QfVkuTmwEA",
+      "matches": true,
+      "note": "$argon2i$ is accepted: the variant comes from the stored string",
+      "password": "an argon2i password"
+    },
+    {
+      "hash": "$argon2d$v=19$m=19456,t=2,p=1$CwsLCwsLCwsLCwsLCwsLCw$j3oRTIeceCupxuXlYaSoAhdePILcJkz1Segh3652udI",
+      "matches": true,
+      "note": "$argon2d$ is accepted too",
+      "password": "an argon2d password"
+    },
+    {
       "hash": "not a hash",
       "matches": false,
       "password": "x"
+    },
+    {
+      "hash": "",
+      "matches": false,
+      "note": "an empty stored hash means no account",
+      "password": ""
+    },
+    {
+      "hash": null,
+      "matches": false,
+      "note": "no stored hash (unknown account): no even for the dummy's own password",
+      "password": "forge-web-dummy-password"
     }
   ]
 }

@@ -5,6 +5,7 @@ such as "a build job has build parameters, and only those") is listed under `x-v
 the validator's docstring, so a port knows what else to check.
 """
 
+import ast
 import importlib
 import inspect
 import re
@@ -25,7 +26,7 @@ MODULES: dict[str, list[str]] = {
 # Models that only serve as a base class and never travel.
 ABSTRACT = {"Params"}
 SANDBOX_SRC = ROOT / "packages" / "sandbox" / "src" / "forge_sandbox"
-HANDLER = re.compile(r'^\s*(?:return \{)?"([a-z]+\.[a-z_]+)": (?:method\((\w+)|self\.(\w+))', re.M)
+METHOD_NAME = re.compile(r"[a-z]+\.[a-z_]+")
 
 # Arguments of the channel kinds (docs/PROTOCOL.md, "Channel kinds").
 CHANNELS: dict[str, dict[str, str | None]] = {
@@ -133,25 +134,77 @@ def control_schema() -> dict[str, Any]:
     return TypeAdapter(ControlMessage).json_schema()
 
 
+def registrations(path: Path) -> list[tuple[str, str | None, str, str]]:
+    """The handler-table entries of one source file: (method name, parameter model, handler name,
+    kind). Read from the syntax tree; any `method(...)` call that is not a table entry in one of the
+    known shapes stops the export, so a new shape is never skipped silently."""
+    tree = ast.parse(path.read_text(encoding="utf-8"))
+    found: list[tuple[str, str | None, str, str]] = []
+    calls_seen = tabled = 0
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id == "method"
+        ):
+            calls_seen += 1
+        if not isinstance(node, ast.Dict):
+            continue
+        for key, value in zip(node.keys, node.values, strict=True):
+            if not (isinstance(key, ast.Constant) and isinstance(key.value, str)):
+                continue
+            if not METHOD_NAME.fullmatch(key.value):
+                continue
+            if not is_handler(value):  # e.g. Forge config overrides in worker.py
+                continue
+            found.append((key.value, *entry_of(value, path)))
+            tabled += isinstance(value, ast.Call)
+    if calls_seen != tabled:
+        raise SystemExit(
+            f"{path.name}: {calls_seen - tabled} method(...) call(s) outside a handler table"
+        )
+    return found
+
+
+def is_handler(value: ast.expr) -> bool:
+    """A table value of one of the two known shapes: `method(...)` or `self.<handler>`."""
+    if isinstance(value, ast.Call):
+        return isinstance(value.func, ast.Name) and value.func.id == "method"
+    return isinstance(value, ast.Attribute) and ast.unparse(value).startswith("self.")
+
+
+def entry_of(value: ast.expr, path: Path) -> tuple[str | None, str, str]:
+    """(parameter model, handler name, kind) of one table value: `method(Model, handler)` or a
+    bare `self.handler` (a handler that takes the raw parameters)."""
+    if isinstance(value, ast.Call):
+        model, handler = value.args
+        if not isinstance(model, ast.Name):
+            raise SystemExit(f"{path.name}: unexpected parameter model {ast.unparse(model)}")
+        return model.id, ast.unparse(handler).removeprefix("self."), "validated"
+    if isinstance(value, ast.Attribute):
+        return None, ast.unparse(value).removeprefix("self."), "raw"
+    raise SystemExit(f"{path.name}: unexpected handler {ast.unparse(value)}")
+
+
 def method_table() -> dict[str, Any]:
-    """Every control-channel method with its parameter model, read from the handler tables."""
+    """Every control-channel method with its parameter model and handler, read from the tables."""
     methods: dict[str, Any] = {}
     for path in sorted(SANDBOX_SRC.rglob("*.py")):
         if path.name == "methods.py":
             continue
-        for name, model, bound in HANDLER.findall(path.read_text(encoding="utf-8")):
-            methods[name] = {
-                "params": model or None,
-                "handler": bound or None,
-                "module": f"forge_sandbox.{path.relative_to(SANDBOX_SRC).with_suffix('')}",
-            }
+        module = ".".join(["forge_sandbox", *path.relative_to(SANDBOX_SRC).with_suffix("").parts])
+        for name, model, handler, kind in registrations(path):
+            if name in methods:
+                raise SystemExit(f"{name} is registered twice")
+            methods[name] = {"params": model, "handler": handler, "kind": kind, "module": module}
     return {
         "methods": dict(sorted(methods.items())),
         "notifications": NOTIFICATIONS,
         "channels": CHANNELS,
         "count": len(methods),
-        "note": "params null: the method takes no parameter model (procs.list); a parameter "
-        "model is in schemas/sandbox/<name>.json, and every one forbids unknown keys.",
+        "note": "params null: the handler takes the raw parameter object without a model "
+        "(kind `raw`, procs.list); every parameter model forbids unknown keys and is in "
+        "schemas/sandbox/<model>.json.",
     }
 
 
@@ -160,8 +213,3 @@ def all_documents() -> dict[str, Any]:
     documents = schema_documents()
     documents["methods.json"] = method_table()
     return documents
-
-
-def source_root() -> Path:
-    """The folder of the sandbox package (for tests)."""
-    return SANDBOX_SRC

@@ -13,6 +13,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import export_auth
 import export_crypto
 import export_frames
 import export_schemas
@@ -25,6 +26,7 @@ def build() -> dict[str, str]:
     documents: dict[str, Any] = {}
     for part in (
         export_schemas.all_documents(),
+        export_auth.documents(),
         export_crypto.documents(),
         export_sealed.documents(),
         export_frames.documents(),

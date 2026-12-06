@@ -1,5 +1,3 @@
-# ruff: noqa: E501
-# (the `how` texts are prose that ships inside the vectors, one sentence per line reads best)
 """Test vectors for the binary frames and the JSON control messages on top of them.
 
 Frames are encoded by the product's `Frame.encode` and the control messages by `to_json`; the
@@ -11,10 +9,11 @@ import contextlib
 import hashlib
 from typing import Any
 
-from export_common import hexed
+import export_mux
+from export_common import hexed, prose
 
 from forge_sandbox import frames, mux, protocol
-from forge_sandbox.frames import Frame, FrameType, ProtocolError, credit_amount, credit_frame
+from forge_sandbox.frames import Frame, FrameType, credit_frame
 
 CHAT_OPEN = protocol.OpenRequest(kind="chat", args={"chat_id": "chat-0001", "after_seq": 12})
 HELLO = protocol.Hello(role="daemon", version="0.1.0", info={"workspace": "/workspace"})
@@ -69,7 +68,7 @@ def example_frames() -> list[Frame]:
 
 
 def split_vector() -> dict[str, Any]:
-    """A JSON message larger than one frame: it travels as MESSAGE_MORE frames and a last MESSAGE."""
+    """A JSON message larger than one frame: MESSAGE_MORE frames and a last MESSAGE."""
     filler = "a" * (frames.MAX_PAYLOAD * 2 + 100)
     raw = protocol.to_json({"type": "notify", "method": "x.big", "params": {"data": filler}})
     pieces = frames.split_payload(raw)
@@ -81,7 +80,7 @@ def split_vector() -> dict[str, Any]:
         "channel": 9,
         "message_bytes": len(raw),
         "message_sha256": hashlib.sha256(raw).hexdigest(),
-        "message": 'compact JSON of {"type":"notify","method":"x.big","params":{"data":"a" * 131172}}',
+        "message": "compact JSON of a notify with params.data = 131172 times 'a'",
         "frames": [
             {"type": "MESSAGE" if i == len(pieces) - 1 else "MESSAGE_MORE", "length": len(p)}
             for i, p in enumerate(pieces)
@@ -164,18 +163,30 @@ def documents() -> dict[str, Any]:
     examples = example_frames()
     return {
         "vectors/frames.json": {
-            "how": "Frame = length u32 | channel u32 | type u8 | payload (length bytes), big endian, "
-            "9-byte header, length <= 65536. Types: 1 DATA, 2 MESSAGE (last or only part of a JSON "
-            "object), 3 MESSAGE_MORE, 4 OPEN {kind,args}, 5 OPEN_OK, 6 OPEN_FAIL {code,message}, 7 CLOSE, "
-            "8 CREDIT (u32 big endian: bytes the peer may send). A JSON message longer than 65536 bytes "
-            "is cut into pieces of 65536: MESSAGE_MORE for each but the last, MESSAGE for the last. "
-            "Control messages are compact UTF-8 JSON (separators ',' and ':', no ASCII escaping of "
-            "non-ASCII). Reading rejects: length > 65536, unknown type, a stream ending inside a frame; "
-            "a clean end between frames is the normal end.",
+            "how": prose(
+                "Frame = length u32 | channel u32 | type u8 | payload (length bytes), big",
+                "endian, 9-byte header, length <= 65536. Types: 1 DATA, 2 MESSAGE (last or only",
+                "part of a JSON object), 3 MESSAGE_MORE, 4 OPEN {kind,args}, 5 OPEN_OK, 6",
+                "OPEN_FAIL {code,message}, 7 CLOSE, 8 CREDIT (exactly 4 bytes, u32 big endian:",
+                "how many more payload bytes the peer may send). A JSON message longer than",
+                "65536 bytes is cut into pieces of 65536: MESSAGE_MORE for each but the last,",
+                "MESSAGE for the last. A message may be at most max_message_bytes (1 MiB, the",
+                "window) in all; more is a protocol error. Control messages are compact UTF-8",
+                "JSON (separators ',' and ':', no ASCII escaping). Reading rejects: length >",
+                "65536, unknown type, a stream ending inside a frame. A clean end between frames",
+                "is the normal end. Connection rules (`sessions`): each side may send only as",
+                "many payload bytes per channel as it was granted (the window, then CREDIT",
+                "frames); sending more, an OPEN with the wrong parity (the server opens odd ids,",
+                "the daemon even ones, never 0), a second OPEN of an open id, a CREDIT payload",
+                "that is not 4 bytes, a first message that is not a hello, or a bad JSON payload",
+                "ends the connection; frames for unknown channels, and data after the peer's",
+                "CLOSE, are ignored.",
+            ),
             "constants": {
                 "header_size": frames.HEADER.size,
                 "max_payload": frames.MAX_PAYLOAD,
                 "window_bytes": mux.WINDOW,
+                "max_message_bytes": mux.WINDOW,
                 "max_channels": mux.MAX_CHANNELS,
                 "control_channel": frames.CONTROL_CHANNEL,
                 "protocol_version": protocol.PROTOCOL_VERSION,
@@ -193,14 +204,7 @@ def documents() -> dict[str, Any]:
             },
             "split_message": split_vector(),
             "bad_streams": bad_streams(),
+            "sessions": export_mux.sessions(),
             "control": control_cases(),
         }
     }
-
-
-def credit_of(frame: Frame) -> int:
-    """The amount a CREDIT frame grants (re-exported for the test)."""
-    return credit_amount(frame)
-
-
-__all__ = ["ProtocolError", "credit_of", "documents", "parse_stream"]

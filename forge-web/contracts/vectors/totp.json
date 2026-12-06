@@ -18,7 +18,7 @@
     }
   ],
   "digits": 6,
-  "how": "HOTP over the 30-second step counter (u64 big endian), HMAC-SHA1 of the raw key, dynamic truncation, 6 digits. The secret is stored base32 (spaces and case ignored). verify() accepts a code of the current step or one before or after it, but only a step greater than the last one used, and returns that step (null: no).",
+  "how": "HOTP over the 30-second step counter (u64 big endian), HMAC-SHA1 of the raw key, dynamic truncation, 6 digits. The secret is stored base32 (spaces and case ignored). verify(secret, code, now, last_step): remove all whitespace from the code, it must be 6 ASCII digits; accept the steps now//30 - 1 .. now//30 + 1 that are greater than last_step; compare in constant time; return the matching step, or null.",
   "secret_base32": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
   "step_seconds": 30,
   "verify": [
@@ -26,25 +26,83 @@
       "code": "287082",
       "last_step": 0,
       "now": 59,
-      "step": 1
-    },
-    {
-      "code": "287082",
-      "last_step": 1,
-      "now": 59,
-      "step": null
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": 1,
+      "why": "right code, current step"
     },
     {
       "code": "287082",
       "last_step": 0,
       "now": 89,
-      "step": 1
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": 1,
+      "why": "one step late is accepted"
+    },
+    {
+      "code": "287082",
+      "last_step": 1,
+      "now": 59,
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "same step again (replay)"
     },
     {
       "code": "287082",
       "last_step": 0,
       "now": 200,
-      "step": null
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "too late"
+    },
+    {
+      "code": "287 082",
+      "last_step": 0,
+      "now": 59,
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": 1,
+      "why": "spaces inside the code are ignored"
+    },
+    {
+      "code": "287082",
+      "last_step": 0,
+      "now": 59,
+      "secret": "gezd gnbv gy3t qojq gezd gnbv gy3t qojq",
+      "step": 1,
+      "why": "secret in lower case with spaces"
+    },
+    {
+      "code": "28708",
+      "last_step": 0,
+      "now": 59,
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "five digits"
+    },
+    {
+      "code": "2870820",
+      "last_step": 0,
+      "now": 59,
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "seven digits"
+    },
+    {
+      "code": "abcdef",
+      "last_step": 0,
+      "now": 59,
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "letters"
+    },
+    {
+      "code": "٢٨٧٠٨٢",
+      "last_step": 0,
+      "now": 59,
+      "product_bug": "str.isdigit() accepts them and compare_digest then raises TypeError; a port must answer 'no' (null) without crashing",
+      "raises": "TypeError",
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "Arabic-Indic digits"
     }
   ],
   "window_steps": 1

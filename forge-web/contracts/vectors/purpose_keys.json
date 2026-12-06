@@ -1,5 +1,5 @@
 {
-  "how": "Vault.derive(purpose) = HMAC-SHA256(key=master, msg=UTF-8 purpose), 32 raw bytes. The master key is 32 random bytes kept as lower-case hex plus a line feed in <data dir>/secret.key (mode 0600); the file is created with O_EXCL on first use. 'fernet' is the one purpose that equals the Fernet key's raw bytes (see fernet.json): never use that name for anything else. WireGuard: the private key is derive('wireguard mesh') with RFC 7748 clamping (byte0 &= 248; byte31 = (byte31 & 127) | 64), base64; the public key is X25519(private, basepoint), base64.",
+  "how": "Vault.derive(purpose) = HMAC-SHA256(key=master, msg=UTF-8 purpose), 32 raw bytes. The master key is 32 random bytes kept as lower-case hex plus a line feed in <data dir>/secret.key (mode 0600), created with O_EXCL on first use; reading takes the first whitespace-separated word and decodes it as hex. 'fernet' is the one purpose that equals the Fernet key's raw bytes (see fernet.json): never use that name for anything else. WireGuard: the private key is derive('wireguard mesh') with RFC 7748 clamping (byte0 &= 248; byte31 = (byte31 & 127) | 64), base64; the public key is X25519(private, basepoint), base64.",
   "master_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
   "master_key_file": {
     "content": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\n",
@@ -14,6 +14,29 @@
     "second-factor": "cc339ad62466403dde6c507001d593f32f9da4095e23cda669f1c385413dab73",
     "wireguard mesh": "c52cfdd69998593f8087ead16f55f61ac112505559c80322d2e2c61287605260"
   },
+  "reject": [
+    {
+      "content": "zz\n",
+      "raises": "ValueError",
+      "why": "not hex"
+    },
+    {
+      "content": "",
+      "raises": "IndexError",
+      "why": "empty file"
+    },
+    {
+      "content": "00ff\n",
+      "loads": "00ff",
+      "product_bug": "any length of hex is accepted; a port should insist on 32 bytes",
+      "why": "a short key"
+    },
+    {
+      "content": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\nextra\n",
+      "loads": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "why": "two lines"
+    }
+  ],
   "wireguard": {
     "private_b64": "wCz91pmYWT+Ah+rRb1X2GsESUFVZyAMi0uLGEodgUmA=",
     "public_b64": "OVHb8M7kYMp0DYuGox7dKvvCHSVy9o8M5DISWEMdY0o="

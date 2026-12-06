@@ -20,242 +20,289 @@
   "count": 47,
   "methods": {
     "chat.answer": {
-      "handler": null,
+      "handler": "answer",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "ChatAnswerParams"
     },
     "chat.cancel": {
-      "handler": null,
+      "handler": "cancel",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "ChatParams"
     },
     "chat.close": {
-      "handler": null,
+      "handler": "close_one",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "ChatParams"
     },
     "chat.list": {
-      "handler": null,
+      "handler": "list",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "EmptyParams"
     },
     "chat.open": {
-      "handler": null,
+      "handler": "open",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "ChatOpenParams"
     },
     "chat.send": {
-      "handler": null,
+      "handler": "send",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "ChatSendParams"
     },
     "chat.warm": {
-      "handler": null,
+      "handler": "warm",
+      "kind": "validated",
       "module": "forge_sandbox.chats",
       "params": "EmptyParams"
     },
     "daemon.info": {
-      "handler": null,
+      "handler": "describe",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "EmptyParams"
     },
     "forward.listen": {
-      "handler": null,
+      "handler": "listen",
+      "kind": "validated",
       "module": "forge_sandbox.forward",
       "params": "ListenParams"
     },
     "fs.delete": {
-      "handler": null,
+      "handler": "fs_delete",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "DeleteParams"
     },
     "fs.list": {
-      "handler": null,
+      "handler": "fs_list",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "PathParams"
     },
     "fs.mkdir": {
-      "handler": null,
+      "handler": "fs_mkdir",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "PathParams"
     },
     "fs.read": {
-      "handler": null,
+      "handler": "fs_read",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "ReadParams"
     },
     "fs.rename": {
-      "handler": null,
+      "handler": "fs_rename",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "RenameParams"
     },
     "fs.stat": {
-      "handler": null,
+      "handler": "fs_stat",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "PathParams"
     },
     "fs.unzip": {
-      "handler": null,
+      "handler": "fs_unzip",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "UnzipParams"
     },
     "fs.usage": {
-      "handler": null,
+      "handler": "fs_usage",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "EmptyParams"
     },
     "fs.write": {
-      "handler": null,
+      "handler": "fs_write",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "WriteParams"
     },
     "fs.write_part": {
-      "handler": null,
+      "handler": "fs_write_part",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "WritePartParams"
     },
     "git.archive": {
-      "handler": null,
+      "handler": "archive",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitArchiveParams"
     },
     "git.branches": {
-      "handler": null,
+      "handler": "branches",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "EmptyParams"
     },
     "git.bundle_clone": {
-      "handler": null,
+      "handler": "bundle_clone",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitCloneParams"
     },
     "git.bundle_in": {
-      "handler": null,
+      "handler": "bundle_in",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitBranchParams"
     },
     "git.bundle_out": {
-      "handler": null,
+      "handler": "bundle_out",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitBranchParams"
     },
     "git.commit": {
-      "handler": null,
+      "handler": "commit",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitCommitParams"
     },
     "git.diff": {
-      "handler": null,
+      "handler": "diff",
+      "kind": "validated",
       "module": "forge_sandbox.gitinfo",
       "params": "GitDiffParams"
     },
     "git.discard": {
-      "handler": null,
+      "handler": "discard",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitPathsParams"
     },
     "git.files": {
-      "handler": null,
+      "handler": "files",
+      "kind": "validated",
       "module": "forge_sandbox.gitinfo",
       "params": "GitFilesParams"
     },
     "git.init": {
-      "handler": null,
+      "handler": "init",
+      "kind": "validated",
       "module": "forge_sandbox.gitinfo",
       "params": "EmptyParams"
     },
     "git.log": {
-      "handler": null,
+      "handler": "log",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitLogParams"
     },
     "git.remote": {
-      "handler": null,
+      "handler": "remote",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "EmptyParams"
     },
     "git.set_remote": {
-      "handler": null,
+      "handler": "set_remote",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitRemoteParams"
     },
     "git.snapshot": {
-      "handler": null,
+      "handler": "snapshot",
+      "kind": "validated",
       "module": "forge_sandbox.snapshots",
       "params": "GitSnapshotParams"
     },
     "git.snapshot_restore": {
-      "handler": null,
+      "handler": "restore",
+      "kind": "validated",
       "module": "forge_sandbox.snapshots",
       "params": "GitSnapshotRestoreParams"
     },
     "git.stage": {
-      "handler": null,
+      "handler": "stage",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitPathsParams"
     },
     "git.status": {
-      "handler": null,
+      "handler": "status",
+      "kind": "validated",
       "module": "forge_sandbox.gitinfo",
       "params": "EmptyParams"
     },
     "git.switch": {
-      "handler": null,
+      "handler": "switch",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitSwitchParams"
     },
     "git.unstage": {
-      "handler": null,
+      "handler": "unstage",
+      "kind": "validated",
       "module": "forge_sandbox.gitops",
       "params": "GitPathsParams"
     },
     "ports.list": {
-      "handler": null,
+      "handler": "ports",
+      "kind": "validated",
       "module": "forge_sandbox.daemon",
       "params": "PortsParams"
     },
     "procs.list": {
       "handler": "list",
+      "kind": "raw",
       "module": "forge_sandbox.procs",
       "params": null
     },
     "procs.output": {
-      "handler": null,
+      "handler": "output",
+      "kind": "validated",
       "module": "forge_sandbox.procs",
       "params": "ProcOutputParams"
     },
     "procs.start": {
-      "handler": null,
+      "handler": "start",
+      "kind": "validated",
       "module": "forge_sandbox.procs",
       "params": "ProcStartParams"
     },
     "procs.stop": {
-      "handler": null,
+      "handler": "stop",
+      "kind": "validated",
       "module": "forge_sandbox.procs",
       "params": "ProcParams"
     },
     "pty.close": {
-      "handler": null,
+      "handler": "close_one",
+      "kind": "validated",
       "module": "forge_sandbox.pty",
       "params": "ProcParams"
     },
     "pty.create": {
-      "handler": null,
+      "handler": "create",
+      "kind": "validated",
       "module": "forge_sandbox.pty",
       "params": "PtyCreateParams"
     },
     "pty.list": {
-      "handler": null,
+      "handler": "list",
+      "kind": "validated",
       "module": "forge_sandbox.pty",
       "params": "EmptyParams"
     },
     "pty.resize": {
-      "handler": null,
+      "handler": "resize",
+      "kind": "validated",
       "module": "forge_sandbox.pty",
       "params": "PtyResizeParams"
     }
   },
-  "note": "params null: the method takes no parameter model (procs.list); a parameter model is in schemas/sandbox/<name>.json, and every one forbids unknown keys.",
+  "note": "params null: the handler takes the raw parameter object without a model (kind `raw`, procs.list); every parameter model forbids unknown keys and is in schemas/sandbox/<model>.json.",
   "notifications": {
     "procs.exited": {
       "from": "daemon",
