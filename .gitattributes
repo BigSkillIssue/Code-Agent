@@ -5,3 +5,6 @@ src/forge/templates/**/*.jar binary
 
 # Generated contracts are compared byte for byte by their tests (migration, docs/UMBAU.md).
 contracts/** text eol=lf
+
+# Biome checks formatting byte for byte, so the TypeScript workspace keeps LF on Windows checkouts too.
+ts/** text=auto eol=lf
