@@ -4,6 +4,7 @@ import importlib
 import json
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from types import ModuleType
 
@@ -12,9 +13,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 GOLDEN = ROOT / "contracts" / "golden"
 HINT = "contracts/golden is out of date: run `uv run python scripts/export_golden.py`"
-# A cheap but telling selection: a plain run, a run with a bash tool, one with concurrent reads.
-RUN_SAMPLE = ["hello", "fix_buggy", "live_output"]
-EVAL_SAMPLE = ["add-divide", "windows-crlf", "large-stock"]
+# A cheap selection; `export_golden.py --check` verifies everything.
+RUN_SAMPLE = ["hello"]
+EVAL_SAMPLE = ["add-divide", "large-stock"]
 
 
 def load(name: str) -> ModuleType:
@@ -54,18 +55,17 @@ def test_prompts_are_current() -> None:
     assert expected == load("export_golden_prompts").build_prompts()
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="tool output of the runs is POSIX shell text")
-def test_sample_runs_are_current() -> None:
-    expected = load("export_golden_runs").build_runs(RUN_SAMPLE)
-    assert sorted(expected) == sorted(f"runs/{n}.json" for n in RUN_SAMPLE)
-    assert_current(expected, on_disk("runs"))
-
-
-@pytest.mark.skipif(sys.platform == "win32", reason="eval checks run in bash, not PowerShell")
-def test_sample_evals_are_current() -> None:
-    expected = load("export_golden_evals").build_evals(EVAL_SAMPLE)
-    assert sorted(expected) == sorted(f"evals/{n}.json" for n in EVAL_SAMPLE)
-    assert_current(expected, on_disk("evals"))
+@pytest.mark.skipif(sys.platform == "win32", reason="runs and eval checks need a POSIX shell")
+def test_sample_runs_and_evals_are_current() -> None:
+    runs, evals = load("export_golden_runs"), load("export_golden_evals")
+    with ThreadPoolExecutor(max_workers=2) as pool:  # two CLI processes at once keep this short
+        run_job = pool.submit(runs.build_runs, RUN_SAMPLE)
+        eval_job = pool.submit(evals.build_evals, EVAL_SAMPLE)
+        run_files, eval_files = run_job.result(), eval_job.result()
+    assert sorted(run_files) == sorted(f"runs/{n}.json" for n in RUN_SAMPLE)
+    assert sorted(eval_files) == sorted(f"evals/{n}.json" for n in EVAL_SAMPLE)
+    assert_current(run_files, on_disk("runs"))
+    assert_current(eval_files, on_disk("evals"))
 
 
 def test_files_match_the_sources() -> None:
@@ -108,9 +108,16 @@ def test_canonical_order_sorts_only_concurrent_reads() -> None:
     def finished(call_id: str) -> dict[str, object]:
         return {"kind": "tool_finished", "result": {"call_id": call_id}}
 
-    reads = [started("a", "read_file"), started("b", "read_file"), finished("b"), finished("a")]
-    assert [runs.call_id_of(e) for e in runs.canonical_order(reads)] == ["a", "b", "a", "b"]
-    edits = [started("a", "edit_file"), started("b", "edit_file"), finished("b"), finished("a")]
+    def asked(*ids: str) -> dict[str, object]:
+        return {"kind": "model_done", "message": {"tool_calls": [{"id": i} for i in ids]}}
+
+    ids = ("call_2", "call_10")  # position in the request decides, not the text of the id
+    reads = [asked(*ids), started("call_10", "read_file"), started("call_2", "read_file")]
+    reads += [finished("call_10"), finished("call_2")]
+    got = [runs.call_id_of(e) for e in runs.canonical_order(reads) if e["kind"] != "model_done"]
+    assert got == ["call_2", "call_10", "call_2", "call_10"]
+    edits = [asked(*ids), started("call_10", "edit_file"), started("call_2", "edit_file")]
+    edits += [finished("call_10"), finished("call_2")]
     assert runs.canonical_order(edits) == edits
 
 
@@ -123,3 +130,17 @@ def test_normalizer_replaces_folders_ids_and_times() -> None:
         "ts": 0,
         "text": "in <repo>/a.py 3 passed in 0.00s",
     }
+
+
+def test_sent_prompts_follow_the_product() -> None:
+    files = on_disk("prompts")
+    overrides = load("export_golden_prompts").prompts.OVERRIDES
+    sent = {p: t for p, t in files.items() if p.startswith("prompts/sent/")}
+    assert len(sent) == 26
+    for path, text in sent.items():
+        for family in overrides.values():
+            for line in family.values():
+                assert line not in text, f"{path}: the product never applies OVERRIDES"
+    for role in ("apple_reviewer", "apple_writer", "release_reviewer", "architect"):
+        assert "Apple apps (Swift" not in sent[f"prompts/sent/full/{role}.txt"], role
+    assert "Apple apps (Swift" in sent["prompts/sent/full/coder.txt"]

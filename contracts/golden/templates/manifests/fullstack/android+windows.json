@@ -634,11 +634,12 @@
     },
     {
       "binary": true,
+      "bytes_sha256": "06dbbec3d2f6175660d7a7ffa4d6d5ebb369d3edac369dd63bf4b1936b1b69a6",
+      "bytes_size": 1036,
+      "content_sha256": "b184aebe09f20b23f25df7fa0676cf12fdfb793a563f12e83dadc0ca465bc76b",
       "crlf": true,
       "executable": false,
-      "path": "windows/App/App.ico",
-      "sha256": "06dbbec3d2f6175660d7a7ffa4d6d5ebb369d3edac369dd63bf4b1936b1b69a6",
-      "size": 1036
+      "path": "windows/App/App.ico"
     },
     {
       "binary": false,
@@ -780,7 +781,7 @@
   },
   "reachable_from_cli_flags": true,
   "totals": {
-    "bytes": 505908,
+    "bytes_without_images": 504872,
     "files": 96
   }
 }

@@ -1053,727 +1053,204 @@
       ]
     },
     {
-      "file": "prompts/system/gemini/apple_reviewer.txt",
-      "kind": "system",
+      "file": "prompts/render_models/gemini/coder.txt",
+      "kind": "render_model",
       "model": "gemini-2.5-pro",
+      "name": "coder"
+    },
+    {
+      "file": "prompts/render_models/local/coder.txt",
+      "kind": "render_model",
+      "model": "llama3.1:8b",
+      "name": "coder"
+    },
+    {
+      "file": "prompts/render_models/local/planner.txt",
+      "kind": "render_model",
+      "model": "llama3.1:8b",
+      "name": "planner"
+    },
+    {
+      "file": "prompts/sent/full/apple_reviewer.txt",
+      "kind": "sent",
       "name": "apple_reviewer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "apple_reviewer",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/apple_writer.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/apple_writer.txt",
+      "kind": "sent",
       "name": "apple_writer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "apple_writer",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/architect.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/architect.txt",
+      "kind": "sent",
       "name": "architect",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "architect",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/browser.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/browser.txt",
+      "kind": "sent",
       "name": "browser",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "browser",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/coder.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/coder.txt",
+      "kind": "sent",
       "name": "coder",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "coder",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/custom_agent.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/custom_agent.txt",
+      "kind": "sent",
       "name": "custom_agent",
-      "slots": [
-        "agent_prompt",
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "role",
-        "shell",
-        "skills"
-      ]
+      "role": "custom_agent",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/explore.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/explore.txt",
+      "kind": "sent",
       "name": "explore",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "explore",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/planner.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/planner.txt",
+      "kind": "sent",
       "name": "planner",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills",
-        "spec"
-      ]
+      "role": "planner",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/release_reviewer.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/release_reviewer.txt",
+      "kind": "sent",
       "name": "release_reviewer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "release_reviewer",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/replanner.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/replanner.txt",
+      "kind": "sent",
       "name": "replanner",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "failure",
-        "memory",
-        "os",
-        "plan",
-        "shell",
-        "skills",
-        "spec"
-      ]
+      "role": "replanner",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/researcher.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/researcher.txt",
+      "kind": "sent",
       "name": "researcher",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "researcher",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/team_lead.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/team_lead.txt",
+      "kind": "sent",
       "name": "team_lead",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "team_lead",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/gemini/team_member.txt",
-      "kind": "system",
-      "model": "gemini-2.5-pro",
+      "file": "prompts/sent/full/team_member.txt",
+      "kind": "sent",
       "name": "team_member",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "role",
-        "shell",
-        "skills"
-      ]
+      "role": "team_member",
+      "scenario": "full"
     },
     {
-      "file": "prompts/system/generic/apple_reviewer.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/apple_reviewer.txt",
+      "kind": "sent",
       "name": "apple_reviewer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "apple_reviewer",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/apple_writer.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/apple_writer.txt",
+      "kind": "sent",
       "name": "apple_writer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "apple_writer",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/architect.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/architect.txt",
+      "kind": "sent",
       "name": "architect",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "architect",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/browser.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/browser.txt",
+      "kind": "sent",
       "name": "browser",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "browser",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/coder.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/coder.txt",
+      "kind": "sent",
       "name": "coder",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "coder",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/custom_agent.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/custom_agent.txt",
+      "kind": "sent",
       "name": "custom_agent",
-      "slots": [
-        "agent_prompt",
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "role",
-        "shell",
-        "skills"
-      ]
+      "role": "custom_agent",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/explore.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/explore.txt",
+      "kind": "sent",
       "name": "explore",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "explore",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/planner.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/planner.txt",
+      "kind": "sent",
       "name": "planner",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills",
-        "spec"
-      ]
+      "role": "planner",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/release_reviewer.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/release_reviewer.txt",
+      "kind": "sent",
       "name": "release_reviewer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "release_reviewer",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/replanner.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/replanner.txt",
+      "kind": "sent",
       "name": "replanner",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "failure",
-        "memory",
-        "os",
-        "plan",
-        "shell",
-        "skills",
-        "spec"
-      ]
+      "role": "replanner",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/researcher.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/researcher.txt",
+      "kind": "sent",
       "name": "researcher",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "researcher",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/team_lead.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/team_lead.txt",
+      "kind": "sent",
       "name": "team_lead",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
+      "role": "team_lead",
+      "scenario": "plain"
     },
     {
-      "file": "prompts/system/generic/team_member.txt",
-      "kind": "system",
-      "model": "gpt-5",
+      "file": "prompts/sent/plain/team_member.txt",
+      "kind": "sent",
       "name": "team_member",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "role",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/apple_reviewer.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "apple_reviewer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/apple_writer.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "apple_writer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/architect.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "architect",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/browser.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "browser",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/coder.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "coder",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/custom_agent.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "custom_agent",
-      "slots": [
-        "agent_prompt",
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "role",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/explore.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "explore",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/planner.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "planner",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills",
-        "spec"
-      ]
-    },
-    {
-      "file": "prompts/system/local/release_reviewer.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "release_reviewer",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/replanner.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "replanner",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "failure",
-        "memory",
-        "os",
-        "plan",
-        "shell",
-        "skills",
-        "spec"
-      ]
-    },
-    {
-      "file": "prompts/system/local/researcher.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "researcher",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/team_lead.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "team_lead",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "shell",
-        "skills"
-      ]
-    },
-    {
-      "file": "prompts/system/local/team_member.txt",
-      "kind": "system",
-      "model": "llama3.1:8b",
-      "name": "team_member",
-      "slots": [
-        "apple",
-        "attachments",
-        "conversation",
-        "cwd",
-        "date",
-        "deferred_tools",
-        "memory",
-        "os",
-        "role",
-        "shell",
-        "skills"
-      ]
+      "role": "team_member",
+      "scenario": "plain"
     }
   ],
   "known_slots": [
@@ -1819,7 +1296,6 @@
   ],
   "model_families": {
     "gemini-2.5-pro": "gemini",
-    "gpt-5": "",
     "llama3.1:8b": "local"
   },
   "overrides": {
@@ -1830,6 +1306,10 @@
       "coder": "Make one tool call at a time and wait for its result before the next.\n",
       "planner": "Keep the plan short: at most 6 steps.\n"
     }
+  },
+  "sent_scenarios": {
+    "full": "AGENTS.md, a skill, deferred MCP tools, an Apple builder, an attachment, old turns",
+    "plain": "no memory file, no skills, no MCP tools, no Apple builder, no attachments, no talk"
   },
   "slots": {
     "agent_prompt": "You review documentation changes only.",

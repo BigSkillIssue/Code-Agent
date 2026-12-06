@@ -3,14 +3,12 @@
 from typing import Any
 
 from export_golden_common import dump
+from export_golden_sent import SCENARIOS, build_sent
 
 from forge import prompts
 
-# Model ids standing for the families the renderer distinguishes: none, gemini, local.
-MODELS: dict[str, str] = {"generic": "gpt-5", "gemini": "gemini-2.5-pro", "local": "llama3.1:8b"}
-
-# Prompts whose tail holds the ENVIRONMENT section: these are the roles' system prompts.
-ENVIRONMENT_MARK = "Working directory: {cwd}"
+# Model ids standing for the families that have OVERRIDES.
+MODELS: dict[str, str] = {"gemini": "gemini-2.5-pro", "local": "llama3.1:8b"}
 
 
 def fixed_slots() -> dict[str, str]:
@@ -72,11 +70,6 @@ def slots_for(name: str, slots: dict[str, str]) -> dict[str, str]:
     return {k: slots[k] for k in sorted(prompts.slots_of(tail))}
 
 
-def role_prompts() -> list[str]:
-    """The prompt names that are an agent's system prompt (they carry the environment section)."""
-    return sorted(n for n, (_, tail) in prompts.PROMPTS.items() if ENVIRONMENT_MARK in tail)
-
-
 def build_prompts() -> dict[str, str]:
     """`prompts/...` relative path -> text: constants, rendered prompts, system prompts, index."""
     slots = fixed_slots()
@@ -92,20 +85,17 @@ def build_prompts() -> dict[str, str]:
         index.append(
             {"file": path, "kind": "render", "name": name, "model": "", "slots": sorted(used)}
         )
-    for family, model in MODELS.items():
-        for name in role_prompts():
+    for family, names in prompts.OVERRIDES.items():
+        for name in sorted(names):
             used = slots_for(name, slots)
-            path = f"prompts/system/{family}/{name}.txt"
-            files[path] = prompts.render(name, model=model, **used)
+            path = f"prompts/render_models/{family}/{name}.txt"
+            files[path] = prompts.render(name, model=MODELS[family], **used)
             index.append(
-                {
-                    "file": path,
-                    "kind": "system",
-                    "name": name,
-                    "model": model,
-                    "slots": sorted(used),
-                }
+                {"file": path, "kind": "render_model", "name": name, "model": MODELS[family]}
             )
+    sent, sent_index = build_sent()
+    files.update(sent)
+    index += sent_index
     meta = {
         "version": prompts.PROMPTS_VERSION,
         "source": "forge.prompts",
@@ -114,6 +104,7 @@ def build_prompts() -> dict[str, str]:
         "overrides": prompts.OVERRIDES,
         "local_families": list(prompts.LOCAL_FAMILIES),
         "model_families": {model: prompts.model_family(model) for model in MODELS.values()},
+        "sent_scenarios": SCENARIOS,
         "files": sorted(index, key=lambda item: item["file"]),
     }
     files["prompts/index.json"] = dump(meta)

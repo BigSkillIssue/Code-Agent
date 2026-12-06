@@ -234,59 +234,66 @@
     },
     {
       "binary": true,
+      "bytes_sha256": "0d2676e0dfef78760a64bac1ee9e4ebfd9e71b60d14b4bd3c44711b74be1d2fd",
+      "bytes_size": 5616,
+      "content_sha256": "6fd54e95928c7a8c86c3c2b932586eec8464b16f471deecfbd2aec1e81310970",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
-      "sha256": "0d2676e0dfef78760a64bac1ee9e4ebfd9e71b60d14b4bd3c44711b74be1d2fd",
-      "size": 5616
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "f2b6268092414d0eee778329f2f3eeb5b72f0b7b97711e1c8aa25ed29100e936",
+      "bytes_size": 747,
+      "content_sha256": "f2f04026e3b53e114bc96ed9a337aad59343e62abef5a3f31cab3687f3fbc934",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png",
-      "sha256": "f2b6268092414d0eee778329f2f3eeb5b72f0b7b97711e1c8aa25ed29100e936",
-      "size": 747
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "ae4fe6837749c648f8fa7e267866c2c3353a2d96a7b5c91605c82b251a4008d8",
+      "bytes_size": 159,
+      "content_sha256": "08f7581e6693d009872dd87563e12ca091c5c05041e4093ee573bbd2ee81883c",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png",
-      "sha256": "ae4fe6837749c648f8fa7e267866c2c3353a2d96a7b5c91605c82b251a4008d8",
-      "size": 159
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "b62f548972ad1dccf13f36492c0336410f812010459ca4ea80d7a28128a4dc99",
+      "bytes_size": 1325,
+      "content_sha256": "cd0adc26be8c7e14fb465637896459a47def4ce045e354a98f800951362a30e3",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png",
-      "sha256": "b62f548972ad1dccf13f36492c0336410f812010459ca4ea80d7a28128a4dc99",
-      "size": 1325
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "7b169de52d9e65a72f83e392af7cfc8d2de440882773d6107c937c90dedfb6dc",
+      "bytes_size": 251,
+      "content_sha256": "dd65edb2b0583b52418a85328c00b496ea3c3353dc17fac0610d9e2933cad6b3",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png",
-      "sha256": "7b169de52d9e65a72f83e392af7cfc8d2de440882773d6107c937c90dedfb6dc",
-      "size": 251
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "5f0142d4253f9590ea564079c64f8125445fc4f170a00e82b4f247182a28b912",
+      "bytes_size": 2376,
+      "content_sha256": "5d165259dd924b303834a640e67e0b8e91829d5ffd4ffe1dc027b3592a8dd926",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png",
-      "sha256": "5f0142d4253f9590ea564079c64f8125445fc4f170a00e82b4f247182a28b912",
-      "size": 2376
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "4ba37cf3ae0bd493447be91191a4230c895e0760ee89ec8d8cd604b4cf9237b4",
+      "bytes_size": 404,
+      "content_sha256": "14a0fc5f3462c19d31860bf67db493a2318ac5758a0e0ade0a4f4a080931c85f",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png",
-      "sha256": "4ba37cf3ae0bd493447be91191a4230c895e0760ee89ec8d8cd604b4cf9237b4",
-      "size": 404
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png"
     },
     {
       "binary": false,
@@ -890,11 +897,12 @@
     },
     {
       "binary": true,
+      "bytes_sha256": "06dbbec3d2f6175660d7a7ffa4d6d5ebb369d3edac369dd63bf4b1936b1b69a6",
+      "bytes_size": 1036,
+      "content_sha256": "b184aebe09f20b23f25df7fa0676cf12fdfb793a563f12e83dadc0ca465bc76b",
       "crlf": true,
       "executable": false,
-      "path": "windows/App/App.ico",
-      "sha256": "06dbbec3d2f6175660d7a7ffa4d6d5ebb369d3edac369dd63bf4b1936b1b69a6",
-      "size": 1036
+      "path": "windows/App/App.ico"
     },
     {
       "binary": false,
@@ -1039,7 +1047,7 @@
   },
   "reachable_from_cli_flags": true,
   "totals": {
-    "bytes": 587305,
+    "bytes_without_images": 575391,
     "files": 128
   }
 }

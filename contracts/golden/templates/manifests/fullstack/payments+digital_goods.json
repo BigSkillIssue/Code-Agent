@@ -524,7 +524,7 @@
   },
   "reachable_from_cli_flags": false,
   "totals": {
-    "bytes": 470184,
+    "bytes_without_images": 470184,
     "files": 64
   }
 }

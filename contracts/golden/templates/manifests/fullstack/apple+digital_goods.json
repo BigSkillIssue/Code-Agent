@@ -74,59 +74,66 @@
     },
     {
       "binary": true,
+      "bytes_sha256": "a26290edecdd5569bf7e27bcd4a26f2519753b489cb6f83fd974ccc14677b037",
+      "bytes_size": 5865,
+      "content_sha256": "9c71e3364713fad0dc6d09ac528278b07cbe1663fd99f45d6e93a4bd79713a83",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
-      "sha256": "a26290edecdd5569bf7e27bcd4a26f2519753b489cb6f83fd974ccc14677b037",
-      "size": 5865
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "12fa8bde2c397826ac069402cbbf858e312e92c93e186f57972ef6250a54a4da",
+      "bytes_size": 751,
+      "content_sha256": "2e26797c75d90be2f5e7cba60229ac3deeae1b2380450724f2b6dffccf9acd6a",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png",
-      "sha256": "12fa8bde2c397826ac069402cbbf858e312e92c93e186f57972ef6250a54a4da",
-      "size": 751
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "817a0db8d12707ea73ae9ea475bcd1caf14aa1c6b52fb96401dfabdc1a6f2570",
+      "bytes_size": 162,
+      "content_sha256": "476340dc938f33393114c274b5ed28ed487349745244167c6db0e47edfec1764",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png",
-      "sha256": "817a0db8d12707ea73ae9ea475bcd1caf14aa1c6b52fb96401dfabdc1a6f2570",
-      "size": 162
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "dd857528ed086ecbd8bcde00c25816f520a9b6ff1a624857c69c6ef2e36b166d",
+      "bytes_size": 1394,
+      "content_sha256": "2a65cf4d092c016b66662b09aa33335bd5384a7e74f4d0557bb7729b11a8ee94",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png",
-      "sha256": "dd857528ed086ecbd8bcde00c25816f520a9b6ff1a624857c69c6ef2e36b166d",
-      "size": 1394
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "b688a298be6f7f1eeeb4dfa6dd49102be79e058dda117f353fcbd046657fa057",
+      "bytes_size": 251,
+      "content_sha256": "a67239915be89170235c9b942ce5949db9f3a276f9c93d90c1c9eacea2067cd2",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png",
-      "sha256": "b688a298be6f7f1eeeb4dfa6dd49102be79e058dda117f353fcbd046657fa057",
-      "size": 251
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "4b9cf48b119623f1e22a6cc22e24d6c55b8436cf4880390465653edc88058dc3",
+      "bytes_size": 2539,
+      "content_sha256": "8ad4a5838174751eaba2de8126197011338ee8f95812e9a43f58ad0e1c92d15e",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png",
-      "sha256": "4b9cf48b119623f1e22a6cc22e24d6c55b8436cf4880390465653edc88058dc3",
-      "size": 2539
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "d1d5344a7b1b11ac96900098dc760a3adde9921c1415f99cf450c79a2f2d004c",
+      "bytes_size": 406,
+      "content_sha256": "3886dc46616b7570c6742ce4d9d4997677067ac5b4869ed6cf2a5ad11201e1ed",
       "crlf": true,
       "executable": false,
-      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png",
-      "sha256": "d1d5344a7b1b11ac96900098dc760a3adde9921c1415f99cf450c79a2f2d004c",
-      "size": 406
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png"
     },
     {
       "binary": false,
@@ -660,7 +667,7 @@
   },
   "reachable_from_cli_flags": false,
   "totals": {
-    "bytes": 441877,
+    "bytes_without_images": 430509,
     "files": 81
   }
 }

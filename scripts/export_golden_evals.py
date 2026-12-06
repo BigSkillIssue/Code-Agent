@@ -20,13 +20,13 @@ from forge.evals import (
 from forge.runtime.proc import run_argv
 
 WORKERS = 4
-PYTHON_SLOT = "{python}"
+OUTPUT_CHARS = 300  # as run_eval keeps of a failed check
 
 
 def check_task(task: EvalTask, repo: Path) -> dict[str, Any]:
     """Run the task's check command in the repo the CLI changed."""
     result = asyncio.run(run_argv(_check_argv(python_command(task.check)), repo, timeout_s=300))
-    output = (result.stdout + result.stderr).strip()[-300:]
+    output = (result.stdout + result.stderr).strip()
     return {"check": {"command": task.check, "exit_code": result.code, "output": output}}
 
 
@@ -34,6 +34,8 @@ def build_eval(task: EvalTask) -> dict[str, Any]:
     """The golden record of one task: input, normalised event stream, files and check result."""
     script = fake_script(task)
     out = execute(script, task.prompt, f"evals/{task.repo}", lambda repo: check_task(task, repo))
+    check = out["check"]
+    check["output"] = check["output"][-OUTPUT_CHARS:]  # normalised first, then cut
     return {
         "name": task.name,
         "input": {
@@ -43,13 +45,14 @@ def build_eval(task: EvalTask) -> dict[str, Any]:
             "repo": f"evals/{task.repo}",
             "script": script,
         },
-        "passed": out["check"]["exit_code"] == 0 and out["exit_code"] == 0,
+        # Exactly what forge.evals.run_eval decides: the check command passes.
+        "passed": check["exit_code"] == 0,
         **out,
     }
 
 
 def summary_of(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """What `forge --fake eval` prints, with cost and time fixed at 0."""
+    """Per-task results and the results table `forge eval` prints, with cost and time fixed at 0."""
     results = [
         EvalResult(name=r["name"], passed=r["passed"], cost_usd=0.0, seconds=0.0) for r in records
     ]

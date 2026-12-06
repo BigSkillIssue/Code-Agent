@@ -26,59 +26,66 @@
     },
     {
       "binary": true,
+      "bytes_sha256": "b4cf0ef72fd11d7b54f59a9f3beb52f7d02810a2f9358f0280fe399d2f43fd63",
+      "bytes_size": 5856,
+      "content_sha256": "13d1ba329ad5e03fe0706bc00b230f3af8f443f1c6b0e22f193b39740f1ddf43",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
-      "sha256": "b4cf0ef72fd11d7b54f59a9f3beb52f7d02810a2f9358f0280fe399d2f43fd63",
-      "size": 5856
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "8499b5567dc39e2554d5ea2f2c7d210f562378743899958863398fe7da0c0e85",
+      "bytes_size": 754,
+      "content_sha256": "980f990664b4f5479eeacee17152b9fa6a09341f99a1391e52d59673e6ff96cd",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png",
-      "sha256": "8499b5567dc39e2554d5ea2f2c7d210f562378743899958863398fe7da0c0e85",
-      "size": 754
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "88434cd55284a9f75db37782708f8166e41f34fe616075d72df510ba9feeae40",
+      "bytes_size": 161,
+      "content_sha256": "2eb9a3cfca20323a25e301ea7f2a03c5cd7aa3f12e88c1f39aec7c46496f2021",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png",
-      "sha256": "88434cd55284a9f75db37782708f8166e41f34fe616075d72df510ba9feeae40",
-      "size": 161
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "a9dd4335332c4d3e8d236cddd1bf3c4e62aa7d92de00f2be3d97060f909d3bab",
+      "bytes_size": 1399,
+      "content_sha256": "5c784179c8015805435539c97f814ca16e85158514278da2410f6f8f6b6760e1",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png",
-      "sha256": "a9dd4335332c4d3e8d236cddd1bf3c4e62aa7d92de00f2be3d97060f909d3bab",
-      "size": 1399
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "4ef9dc57bf0f68e8e9a0d2395ab583d2a32324e89e377b7dc37335eac0850a3d",
+      "bytes_size": 252,
+      "content_sha256": "74a5580c4d09f4e42eba75456a98845d3999966fedf3bb6deff0e7e921b6eb12",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png",
-      "sha256": "4ef9dc57bf0f68e8e9a0d2395ab583d2a32324e89e377b7dc37335eac0850a3d",
-      "size": 252
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "b2240724052e556fda087a41563b7f0c86f963d58a87969d50bf927d966bca77",
+      "bytes_size": 2571,
+      "content_sha256": "8566f967d1e5da9ed3fe3737d89e9c6a9c62825f53c26db37ca542595eb49225",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png",
-      "sha256": "b2240724052e556fda087a41563b7f0c86f963d58a87969d50bf927d966bca77",
-      "size": 2571
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png"
     },
     {
       "binary": true,
+      "bytes_sha256": "7ae07af0a8da72859215ac4034a9d737adb9a0e965a9cbaa7ae5fc08880af55e",
+      "bytes_size": 406,
+      "content_sha256": "701ceddfa04835fe2bc2fb5e940325cbe96252da18ede2b66372d03ea1345693",
       "crlf": true,
       "executable": false,
-      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png",
-      "sha256": "7ae07af0a8da72859215ac4034a9d737adb9a0e965a9cbaa7ae5fc08880af55e",
-      "size": 406
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png"
     },
     {
       "binary": false,
@@ -150,7 +157,7 @@
     "name": "Tally2"
   },
   "totals": {
-    "bytes": 19460,
+    "bytes_without_images": 8061,
     "files": 18
   }
 }

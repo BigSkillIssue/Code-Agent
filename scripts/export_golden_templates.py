@@ -5,20 +5,24 @@ Per combination one manifest lists each file by POSIX path, size, sha256 of the 
 standard combinations under `sample/`. The port to TypeScript (U39) must write the same bytes.
 """
 
+import argparse
 import hashlib
 import itertools
 import json
+import struct
 import sys
 import tempfile
+import zlib
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from forge import app_template, apple_template
+from forge import app_cli, app_template, apple_template
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "contracts" / "golden" / "templates"
 KEPT = {"README.md"}  # hand-written, not generated
+PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 SAMPLE_SUFFIX = ".golden"  # keeps a sample's .gitignore or .gitattributes from acting in this repo
 NAME = "tally-notes"  # the fixed product name; the title follows from it ("Tally Notes")
 APPLE_NAME = "Tally"
@@ -51,13 +55,10 @@ def combos() -> list[tuple[str, ...]]:
 
 
 def cli_features(asked: tuple[str, ...]) -> list[str]:
-    """The features `forge app new` ends up with for the flags asked (see app_cli.features_of)."""
-    wanted = set(asked)
-    if "digital_goods" in wanted:
-        wanted.add("payments")
-        if not wanted & {"apple", "android", "windows"}:
-            wanted.add("apple")
-    return [f for f in app_template.FEATURES if f in wanted]
+    """The features `forge app new` ends up with for the flags asked (app_cli's own function)."""
+    flags = {f: f in asked for f in app_template.FEATURES}
+    args = argparse.Namespace(**{**flags, "digital_goods": "digital_goods" in asked})
+    return list(app_cli.features_of(args))
 
 
 def combo_id(features: Sequence[str]) -> str:
@@ -65,29 +66,101 @@ def combo_id(features: Sequence[str]) -> str:
     return "+".join(features) or "none"
 
 
-def entry(root: Path, path: Path) -> dict[str, Any]:
+def png_content_hash(data: bytes) -> str:
+    """sha256 over a PNG's chunks with the IDAT data decompressed (zlib builds differ in bytes)."""
+    digest = hashlib.sha256()
+    idat = b""
+    pos = 8
+    while pos < len(data):
+        (length,) = struct.unpack(">I", data[pos : pos + 4])
+        kind, body = data[pos + 4 : pos + 8], data[pos + 8 : pos + 8 + length]
+        pos += 12 + length  # length, kind, data, crc (the crc covers compressed bytes too)
+        if kind == b"IDAT":
+            idat += body
+            continue
+        if idat:
+            digest.update(b"IDAT" + zlib.decompress(idat))
+            idat = b""
+        digest.update(kind + body)
+    return digest.hexdigest()
+
+
+def ico_content_hash(data: bytes) -> str:
+    """sha256 over an ICO's header, entry shapes (not sizes or offsets) and image contents."""
+    digest = hashlib.sha256(data[:6])
+    count = struct.unpack("<H", data[4:6])[0]
+    for n in range(count):
+        row = data[6 + 16 * n : 22 + 16 * n]
+        size, offset = struct.unpack("<II", row[8:16])
+        image = data[offset : offset + size]
+        digest.update(row[:8])
+        digest.update(png_content_hash(image).encode() if image[:8] == PNG_MAGIC else image)
+    return digest.hexdigest()
+
+
+def content_hash(path: str, data: bytes) -> str | None:
+    """The hash an image port must match, or None for files compared by their bytes."""
+    if data[:8] == PNG_MAGIC:
+        return png_content_hash(data)
+    if path.endswith(".ico"):
+        return ico_content_hash(data)
+    return None
+
+
+def executable(path: Path, data: bytes, chmods: bool) -> bool:
+    """The executable bit the engine gave the file; `chmods` says whether it ever chmods."""
+    if not chmods:
+        return False
+    if sys.platform == "win32":  # the mode is not kept there; use the engine's own rule
+        return data.startswith(b"#!")
+    return bool(path.stat().st_mode & 0o111)
+
+
+def entry(root: Path, path: Path, chmods: bool) -> dict[str, Any]:
     """Manifest line of one written file."""
     data = path.read_bytes()
+    rel = path.relative_to(root).as_posix()
     try:
         data.decode("utf-8")
         binary = b"\0" in data
     except UnicodeDecodeError:
         binary = True
-    return {
-        "path": path.relative_to(root).as_posix(),
-        "size": len(data),
-        "sha256": hashlib.sha256(data).hexdigest(),
-        "executable": data.startswith(b"#!"),  # write_app's own rule; chmod is a no-op on Windows
+    line: dict[str, Any] = {
+        "path": rel,
+        "executable": executable(path, data, chmods),
         "binary": binary,
         "crlf": b"\r\n" in data,
     }
+    image = content_hash(rel, data)
+    if image is None:
+        return line | {"size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+    # Compressed bytes depend on the zlib build: they are informational, only content counts.
+    byte_hash = hashlib.sha256(data).hexdigest()
+    return line | {"content_sha256": image, "bytes_size": len(data), "bytes_sha256": byte_hash}
 
 
-def manifest(inputs: dict[str, Any], written: list[Path], root: Path) -> dict[str, Any]:
+def strip_volatile(text: str) -> str:
+    """A manifest without the zlib-dependent byte facts of images, for comparing."""
+    data = json.loads(text)
+    if isinstance(data, dict) and "files" in data and isinstance(data["files"], list):
+        for line in data["files"]:
+            if isinstance(line, dict):
+                line.pop("bytes_size", None)
+                line.pop("bytes_sha256", None)
+    return dump(data)
+
+
+def manifest(
+    inputs: dict[str, Any], written: list[Path], root: Path, chmods: bool
+) -> dict[str, Any]:
     """The manifest of one generated product."""
-    files = sorted((entry(root, p) for p in written), key=lambda e: e["path"])
-    total = sum(f["size"] for f in files)
-    return {"inputs": inputs, "files": files, "totals": {"files": len(files), "bytes": total}}
+    files = sorted((entry(root, p, chmods) for p in written), key=lambda e: e["path"])
+    total = sum(f.get("size", 0) for f in files)  # images (no "size") are not summed
+    return {
+        "inputs": inputs,
+        "files": files,
+        "totals": {"files": len(files), "bytes_without_images": total},
+    }
 
 
 def generate(name: str, title: str | None, features: list[str], domain: str | None) -> Any:
@@ -104,7 +177,7 @@ def generate(name: str, title: str | None, features: list[str], domain: str | No
         "features": features,
         "apps_domain": domain or app_template.APPS_DOMAIN,
     }
-    return holder, manifest(inputs, written, root), root, written
+    return holder, manifest(inputs, written, root, True), root, written
 
 
 def sample_files(prefix: str, root: Path, written: list[Path]) -> dict[str, str]:
@@ -158,7 +231,7 @@ def apple_files(wanted: set[str] | None) -> dict[str, str]:
             root = Path(folder) / "app"
             written = apple_template.write_app(root, name, bundle)
             inputs = {"name": name, "bundle_id": bundle}
-            out[f"manifests/{ident}.json"] = dump(manifest(inputs, written, root))
+            out[f"manifests/{ident}.json"] = dump(manifest(inputs, written, root, False))
             if ident == "apple/standalone":
                 out |= sample_files("apple", root, written)
     return out
@@ -248,6 +321,8 @@ def out_of_date(files: dict[str, str], out_dir: Path = OUT_DIR, orphans: bool = 
         found = (
             target.read_bytes().decode("utf-8").replace("\r\n", "\n") if target.is_file() else None
         )
+        if found is not None and rel.startswith("manifests/"):
+            found, text = strip_volatile(found), strip_volatile(text)
         if found != text:
             bad.append(rel)
     return bad + ([r for r in on_disk(out_dir) if r not in files] if orphans else [])

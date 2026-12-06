@@ -56,9 +56,10 @@ def golden_script(name: str) -> dict[str, Any]:
     for turn in data.get("turns", []):
         for call in turn.get("tool_calls", []):
             command = call["arguments"].get("command", "")
-            if call["name"] == "bash" and command.startswith("python "):
-                call["arguments"]["command"] = PYTHON_SLOT + command[len("python") :]
-                call["arguments"]["command"] += " -p no:cacheprovider"
+            if call["name"] == "bash" and command.startswith("python -m pytest"):
+                # No cache folder, so the repo stays as the test expects it.
+                rest = command[len("python") :]
+                call["arguments"]["command"] = f"{PYTHON_SLOT}{rest} -p no:cacheprovider"
     return data
 
 
@@ -154,22 +155,27 @@ def batch_is_concurrent(batch: list[dict[str, Any]]) -> bool:
 
 
 def canonical_order(events: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Put the events of concurrently run tool calls in call order.
+    """Put the events of concurrently run tool calls in the order the model asked for them.
 
-    Calls that run together finish in whatever order the scheduler picks; the order of their
-    tool_started/tool_output/tool_finished events is therefore sorted by (kind, call id).
+    A batch is a maximal run of consecutive tool_started/tool_output/tool_finished events. When it
+    holds several calls that are all concurrency-safe, they finished in whatever order the
+    scheduler picked, so the batch is sorted by (event kind, position of the call in the model's
+    request). Other batches keep their order.
     """
     out: list[dict[str, Any]] = []
     batch: list[dict[str, Any]] = []
+    asked: list[str] = []
     for event in [*events, {"kind": "end"}]:
         if event["kind"] in TOOL_RANK:
             batch.append(event)
             continue
         if batch_is_concurrent(batch):
-            batch.sort(key=lambda e: (TOOL_RANK[e["kind"]], call_id_of(e)))
+            batch.sort(key=lambda e: (TOOL_RANK[e["kind"]], asked.index(call_id_of(e))))
         out += batch
         batch = []
         out.append(event)
+        if event["kind"] == "model_done":
+            asked = [call["id"] for call in event["message"]["tool_calls"]]
     return out[:-1]
 
 

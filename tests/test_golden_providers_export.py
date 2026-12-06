@@ -10,14 +10,6 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 GOLDEN = ROOT / "contracts" / "golden"
 HINT = "run `uv run python scripts/export_golden_providers.py` / `export_golden_templates.py`"
-TEMPLATE_SELECTION = {
-    "fullstack/none",
-    "fullstack/payments",
-    "fullstack/apple+android",
-    "fullstack/payments+apple+android+windows+digital_goods",
-    "fullstack-variants/one-letter-all",
-    "apple/standalone",
-}
 
 
 def load_exporter(name: str) -> ModuleType:
@@ -76,12 +68,36 @@ def test_provider_recordings_hold_requests_waits_and_results() -> None:
 
 def test_template_manifests_are_current() -> None:
     exporter = load_exporter("export_golden_templates")
-    files = exporter.build_files(TEMPLATE_SELECTION)
-    assert files, "no template files selected"
-    assert exporter.out_of_date(files, GOLDEN / "templates", orphans=False) == [], HINT
-    assert exporter.build_files(TEMPLATE_SELECTION) == files
+    files = exporter.build_files()
+    assert exporter.out_of_date(files, GOLDEN / "templates") == [], HINT
+    assert len([f for f in files if f.startswith("manifests/fullstack/")]) == 32
+    assert exporter.build_files() == files
     for rel, text in files.items():
         assert not any(bad in text for bad in forbidden_strings()), rel
+
+
+def test_image_hash_ignores_the_zlib_level() -> None:
+    import struct
+    import zlib
+
+    from forge.apple_template import gradient_png
+
+    exporter = load_exporter("export_golden_templates")
+    original = gradient_png(16, (10, 20, 30), (200, 100, 50))
+    idat = original.index(b"IDAT")
+    (length,) = struct.unpack(">I", original[idat - 4 : idat])
+    raw = zlib.decompress(original[idat + 4 : idat + 4 + length])
+    body = b"IDAT" + zlib.compress(raw, 1)
+    chunk = struct.pack(">I", len(body) - 4) + body + struct.pack(">I", zlib.crc32(body))
+    rebuilt = original[: idat - 4] + chunk + original[idat + 8 + length :]
+    assert rebuilt != original
+    assert exporter.png_content_hash(rebuilt) == exporter.png_content_hash(original)
+
+
+def test_cli_features_come_from_the_cli() -> None:
+    exporter = load_exporter("export_golden_templates")
+    assert exporter.cli_features(("digital_goods",)) == ["payments", "apple", "digital_goods"]
+    assert exporter.cli_features(("android",)) == ["android"]
 
 
 def test_template_rejections_are_current_and_index_is_complete() -> None:

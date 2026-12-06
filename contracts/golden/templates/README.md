@@ -12,8 +12,17 @@ U39 must write byte-identical files for every combination.
 - `manifests/fullstack-variants/*.json`: other names, titles and `--apps-domain` values (digit start, one
   letter, dashes in the title, own domain).
 - `manifests/apple/*.json`: standalone `forge apple new` (name and bundle id).
-- Manifest entry: `path` (POSIX), `size`, `sha256` of the bytes as written (`.bat` files are CRLF),
-  `executable` (file starts with `#!`, the rule `write_app` uses for chmod), `binary`, `crlf`.
+- Manifest entry: `path` (POSIX), `executable`, `binary`, `crlf` and, for ordinary files, `size` and `sha256` of the bytes as written (`.bat` files are CRLF).
+  `executable` is the mode the engine gave the file: `forge app new` (`app_template.write_app`) chmods every
+  file that starts with `#!`, including those inside `apple/`; `forge apple new` (`apple_template.write_app`)
+  never chmods, so there it is always `false`.
+- Images (PNG, ICO) carry `content_sha256` instead of `size`/`sha256`: **U39 must match this hash, not the
+  bytes.** Compressed bytes depend on the zlib build, so they are only informational (`bytes_size`,
+  `bytes_sha256`) and the checks ignore them. PNG: sha256 over all chunks (type + data) in order, with the
+  concatenated IDAT data decompressed in place of the IDAT chunks (CRCs are not hashed). ICO: sha256 over
+  the 6-byte header, then per entry its first 8 bytes (size, colours, planes, bit count; not byte size or
+  offset) and the PNG content hash of the embedded image (raw bytes for a BMP entry). `totals.bytes_without_images`
+  leaves images out for the same reason. The Gradle wrapper JAR is Gradle's own file and is compared by bytes.
   `inputs` holds the fixed inputs: name `tally-notes` (title `Tally Notes`), domain `apps.example.com`;
   there is no date, random value or user-specific text in the output.
 - `rejections.json`: the exact problem texts of the name, title, Swift-name and bundle-id validators
@@ -24,4 +33,4 @@ U39 must write byte-identical files for every combination.
   manifests, by hash. Samples take about 0.9 MB.
 - `index.json`: all generated files.
 
-Caveat: the icons are PNGs compressed with `zlib`; their hashes could differ between zlib builds.
+
