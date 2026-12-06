@@ -95,7 +95,7 @@ The user approved phase 0, these rule changes and the package list on 2026-12-05
 | Language | Packages |
 | --- | --- |
 | TypeScript, core | `zod`, `smol-toml`, `@anthropic-ai/sdk`, `@anthropic-ai/bedrock-sdk`, `@anthropic-ai/vertex-sdk`, `@google/genai`, `ai` + `@ai-sdk/*` (replaces LiteLLM), `@modelcontextprotocol/client` (v2), `playwright`, `web-tree-sitter`, `turndown`, `ink` + `react`; OpenAI stays SDK-free over `fetch` |
-| TypeScript, dev | `typescript`, `vitest`, `@biomejs/biome`, `msw` |
+| TypeScript, dev | `typescript`, `vitest`, `@biomejs/biome`, `msw`, `@types/node`; build tool (not a package): `bun` bundles the CLI for the Node SEA binary (`docs/umbau/binary.md`) |
 | TypeScript, Forge Web | `fastify`, `@fastify/websocket`, `@fastify/multipart`, `kysely`, `better-sqlite3`, `pg`, `@node-rs/argon2`, `node-pty`, `nodemailer` (Fernet is written by hand against the Python vectors) |
 | Go | standard library, `golang.org/x/crypto`, `golang.org/x/sys` |
 | Rust | `landlock` |
