@@ -4,9 +4,10 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   ssr: {
     resolve: {
-      // Workspace packages export their sources under "@forge/source" (see each package.json);
-      // the other two are Vitest's defaults for Node, which this list replaces rather than extends.
-      conditions: ["@forge/source", "node", "development|production"],
+      // Workspace packages export their sources under "@forge/source" (see each package.json). Setting
+      // this list replaces the defaults instead of extending them, so Vite's default server conditions
+      // follow in full (vitest/config does not export them).
+      conditions: ["@forge/source", "module", "node", "development|production"],
     },
   },
   test: {

@@ -1,5 +1,5 @@
 // Measures the probe binaries (card U04): file size, start time of `--version` (min of 5) and peak RSS.
-// Usage: npm run probe:measure   (after probe:sea, probe:sea -- --vfs, probe:bun and `tsc -b`)
+// Usage: npm run probe:measure   (after probe:sea, probe:sea:vfs, probe:bun and `tsc -b`)
 // Peak RSS comes from getrusage(RUSAGE_CHILDREN) via python3, because Node cannot read a child's rusage
 // and /proc/<pid>/status is gone by the time a 30 ms process has been reaped. Linux and macOS only.
 import { spawnSync } from "node:child_process";
@@ -29,7 +29,7 @@ function minStartMs(command, args) {
   return best;
 }
 
-/** Returns the peak resident set size of one `--version` run in MiB, or undefined on Windows. */
+/** Returns the peak resident set size of one `--version` run in MiB, or undefined if it cannot be measured. */
 function peakRssMiB(command, args) {
   if (process.platform === "win32") {
     return undefined;
@@ -37,7 +37,15 @@ function peakRssMiB(command, args) {
   const result = spawnSync("python3", ["-c", RSS_SCRIPT, command, ...args, "--version"], {
     encoding: "utf8",
   });
-  const value = Number(result.stdout.trim());
+  if (result.error !== undefined) {
+    console.warn(`peak RSS not measured: python3 could not start (${result.error.message})`);
+    return undefined;
+  }
+  const value = Number((result.stdout ?? "").trim());
+  if (result.status !== 0 || !Number.isFinite(value) || value <= 0) {
+    console.warn(`peak RSS not measured for ${command}: exit ${result.status}, ${result.stderr.trim()}`);
+    return undefined;
+  }
   // ru_maxrss is in KiB on Linux and in bytes on macOS.
   return process.platform === "darwin" ? value / 1024 / 1024 : value / 1024;
 }

@@ -4,7 +4,9 @@ name: TypeScript
 on:
   push:
     branches: [main]
+    paths: ["ts/**", ".github/workflows/ts.yml"]
   pull_request:
+    paths: ["ts/**", ".github/workflows/ts.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -62,7 +64,7 @@ jobs:
       - name: SEA (bun as bundler, node --build-sea)
         run: npm run probe:sea
       - name: SEA (tsc output in the SEA VFS, no bundler)
-        run: npm run probe:sea -- --vfs
+        run: npm run probe:sea:vfs
       - name: bun build --compile
         run: npm run probe:bun
       - name: Measure

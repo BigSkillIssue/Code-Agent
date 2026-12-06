@@ -1,6 +1,6 @@
 // Builds the probe CLI as a Node single executable application (SEA) and runs it (card U04).
-// Usage: npm run probe:sea            bundle with bun, then `node --build-sea` (needs Node >= 25.5)
-//        npm run probe:sea -- --vfs   no bundler: tsc output mounted as SEA VFS (needs Node >= 26.9)
+// Usage: npm run probe:sea       bundle with bun, then `node --build-sea` (needs Node >= 25.5)
+//        npm run probe:sea:vfs   no bundler: tsc output mounted as SEA VFS (needs Node >= 26.9)
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -21,7 +21,11 @@ function nodeAtLeast(major, minor) {
   return haveMajor > major || (haveMajor === major && haveMinor >= minor);
 }
 
-const useVfs = process.argv.includes("--vfs");
+const args = process.argv.slice(2);
+if (args.some((arg) => arg !== "--vfs")) {
+  fail(`unknown arguments: ${args.join(" ")} (only --vfs is accepted)`);
+}
+const useVfs = args.includes("--vfs");
 if (!nodeAtLeast(25, 5) || (useVfs && !nodeAtLeast(26, 9))) {
   fail(`node ${process.versions.node} cannot build this SEA (--build-sea needs 25.5, --vfs needs 26.9)`);
 }
@@ -32,7 +36,10 @@ const config = { mainFormat: "module", output: binary, disableExperimentalSEAWar
 
 if (useVfs) {
   // VFS cannot be combined with the code cache (Node docs), so this variant starts slower.
-  run(process.execPath, [join(WORKSPACE, "node_modules", "typescript", "bin", "tsc"), "-b"]);
+  // A clean build, so no output of renamed or deleted sources ends up in the archive.
+  const tsc = join(WORKSPACE, "node_modules", "typescript", "bin", "tsc");
+  run(process.execPath, [tsc, "-b", "--clean"]);
+  run(process.execPath, [tsc, "-b"]);
   const archive = join(dir, "app.zip");
   const main = await writeVfsArchive(archive);
   Object.assign(config, { main, useVfs: true, vfsArchive: archive });

@@ -8,7 +8,7 @@ Stand 2026-12-06. Gemessen an der Probe-CLI aus `ts/packages/cli` (`forge --vers
 | Weg | Befehl | Bündeln | Laufzeit in der Datei |
 | --- | --- | --- | --- |
 | **SEA, gebündelt** | `npm run probe:sea` | `bun build --target=node` erzeugt eine ESM-Datei; dann `node --build-sea` (`mainFormat: "module"`, `useCodeCache: true`) | Node 26.14 |
-| **SEA, VFS** | `npm run probe:sea -- --vfs` | keiner: `tsc -b`-Ausgabe der drei Pakete als ZIP (`node:zlib` `zipFiles`), eingebunden mit `useVfs` + `vfsArchive` | Node 26.14 |
+| **SEA, VFS** | `npm run probe:sea:vfs` | keiner: frische `tsc -b`-Ausgabe (nach `--clean`) der drei Pakete als ZIP (`node:zlib` `zipFiles`), eingebunden mit `useVfs` + `vfsArchive` | Node 26.14 |
 | **bun** | `npm run probe:bun` | `bun build --compile` bündelt die TS-Quellen selbst | bun 1.4.4 |
 
 - `node --build-sea` (seit Node 25.5) ersetzt `postject` vollständig; Node 24 kann es nicht. Gebaut wird daher mit

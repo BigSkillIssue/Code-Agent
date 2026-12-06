@@ -19,6 +19,7 @@
     "test": "vitest run",
     "gate": "npm run check && npm run typecheck && npm run test",
     "probe:sea": "node scripts/probe-sea.mjs",
+    "probe:sea:vfs": "node scripts/probe-sea.mjs --vfs",
     "probe:bun": "node scripts/probe-bun.mjs",
     "probe:measure": "node scripts/measure.mjs"
   },
