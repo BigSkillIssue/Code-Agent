@@ -4,7 +4,9 @@
 // What the suite needs from a server (see README.md): it reads `FORGE_WEB_DATA_DIR` and
 // `FORGE_WEB_CONFIG` (a `forge-web.toml`), listens on `server.host`/`server.port` from that file,
 // answers `GET /api/health` when ready, prints "…/setup#token=<token>" on stderr or stdout while
-// it has no account, and ends on SIGTERM (Windows: the process tree is ended).
+// it has no account, accepts that token at `POST /api/auth/setup` (checked with a weak password,
+// so nothing is made: this proves the answering server is the one started), and ends on SIGTERM
+// (Windows: the process tree is ended).
 
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
 import { createWriteStream, mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -12,6 +14,7 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { once } from "node:events";
+import { finished } from "node:stream/promises";
 
 export const FORGE_WEB_DIR = resolve(import.meta.dirname, "..", "..");
 export const DEFAULT_COMMAND = "uv run forge-web serve";
@@ -65,26 +68,56 @@ export async function freePort(): Promise<number> {
   return address.port;
 }
 
+/** A comma-separated proxy exception list with loopback added (none of the given entries lost). */
+function withLoopback(list: string | undefined): string {
+  const entries = (list ?? "").split(",").map((entry) => entry.trim()).filter(Boolean);
+  for (const host of ["127.0.0.1", "localhost"]) if (!entries.includes(host)) entries.push(host);
+  return entries.join(",");
+}
+
 /** The environment for the server: ours without FORGE_WEB_* settings, loopback not proxied. */
 function serverEnv(dataDir: string, config: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {};
   for (const [name, value] of Object.entries(process.env)) {
     if (!name.toUpperCase().startsWith("FORGE_WEB_")) env[name] = value;
   }
-  const noProxy = [process.env.NO_PROXY, "127.0.0.1", "localhost"].filter(Boolean).join(",");
-  return { ...env, FORGE_WEB_DATA_DIR: dataDir, FORGE_WEB_CONFIG: config, NO_PROXY: noProxy, no_proxy: noProxy };
+  env.NO_PROXY = withLoopback(process.env.NO_PROXY);
+  env.no_proxy = withLoopback(process.env.no_proxy ?? process.env.NO_PROXY);
+  return { ...env, FORGE_WEB_DATA_DIR: dataDir, FORGE_WEB_CONFIG: config };
 }
 
-/** Start the server with these settings (host and port are added) and wait until it answers. */
+/** The last lines of a server's output, for error messages. */
+function tail(output: string, lines = 40): string {
+  return output.split(/\r?\n/).slice(-lines).join("\n");
+}
+
+/** Start the server with these settings (host and port are added) and wait until it answers.
+ * The port is chosen free just before the start; if another process takes it in between, the
+ * server cannot listen (or another one answers) and the start is tried again on a new port. */
 export async function startServer(name: string, settings: TomlTable): Promise<RunningServer> {
-  const dataDir = mkdtempSync(join(tmpdir(), `forge-web-blackbox-${name}-`));
-  const port = await freePort();
-  const server = (settings.server ?? {}) as TomlTable;
-  const full: TomlTable = { ...settings, server: { ...server, host: "127.0.0.1", port } };
-  const config = join(dataDir, "forge-web.toml");
-  writeFileSync(config, toToml(full), "utf8");
-  const logPath = join(dataDir, "server.log");
-  const log = createWriteStream(logPath);
+  const attempts = 3;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await startOnce(name, settings);
+    } catch (error) {
+      if (!(error instanceof PortTaken) || attempt >= attempts) throw error;
+    }
+  }
+}
+
+/** The start failed in a way a new port may fix: the server ended early, or another one answered. */
+class PortTaken extends Error {}
+
+interface Launched {
+  child: ChildProcess;
+  output: () => string;
+  exited: Promise<string>;
+  closeLog: () => Promise<void>;
+}
+
+/** Spawn the command with its own data folder, logging its output there. */
+function launch(dataDir: string, config: string): Launched {
+  const log = createWriteStream(join(dataDir, "server.log"));
   const command = process.env.FORGE_WEB_BLACKBOX_CMD || DEFAULT_COMMAND;
   const child = spawn(command, {
     cwd: process.env.FORGE_WEB_BLACKBOX_CWD || FORGE_WEB_DIR,
@@ -101,36 +134,90 @@ export async function startServer(name: string, settings: TomlTable): Promise<Ru
       log.write(chunk);
     });
   }
-  const url = `http://127.0.0.1:${port}`;
-  try {
-    await waitUntilHealthy(url, child, () => output);
-  } catch (error) {
-    await stopProcess(child);
+  const exited = new Promise<string>((resolve) => {
+    child.on("exit", (code, signal) => resolve(signal ? `signal ${signal}` : `exit code ${code}`));
+    child.on("error", (error) => resolve(`error ${error.message}`));
+  });
+  // The log is closed once the process's output has ended (its pipes closed), then flushed.
+  const closed = once(child, "close").then(() => undefined);
+  const closeLog = async () => {
+    await Promise.race([closed, new Promise((done) => setTimeout(done, 5_000).unref())]);
     log.end();
-    throw new Error(`${name}: ${String(error)}\n--- server output ---\n${output}`);
-  }
-  const setupToken = await waitForSetupToken(() => output);
-  const stop = async () => {
-    await stopProcess(child, url);
-    log.end();
+    await finished(log).catch(() => undefined);
+  };
+  return { child, output: () => output, exited, closeLog };
+}
+
+async function startOnce(name: string, settings: TomlTable): Promise<RunningServer> {
+  const dataDir = mkdtempSync(join(tmpdir(), `forge-web-blackbox-${name}-`));
+  const removeData = () => {
     if (!process.env.FORGE_WEB_BLACKBOX_KEEP) rmSync(dataDir, { recursive: true, force: true });
+  };
+  const port = await freePort();
+  const server = (settings.server ?? {}) as TomlTable;
+  const full: TomlTable = { ...settings, server: { ...server, host: "127.0.0.1", port } };
+  const config = join(dataDir, "forge-web.toml");
+  writeFileSync(config, toToml(full), "utf8");
+  const launched = launch(dataDir, config);
+  const url = `http://127.0.0.1:${port}`;
+  let setupToken = "";
+  try {
+    await waitUntilHealthy(url, launched);
+    setupToken = await waitForSetupToken(launched.output);
+    if (setupToken) await confirmIdentity(url, setupToken, launched);
+  } catch (error) {
+    await stopProcess(launched.child);
+    await launched.closeLog(); // on Windows the log must be closed before its folder goes
+    removeData();
+    const message = `${name}: ${error instanceof Error ? error.message : String(error)}`;
+    const full = `${message}\n--- end of the server's output ---\n${tail(launched.output())}`;
+    throw error instanceof PortTaken ? new PortTaken(full) : new Error(full);
+  }
+  const stop = async () => {
+    await stopProcess(launched.child, url);
+    await launched.closeLog();
+    removeData();
   };
   return { url, dataDir, setupToken, stop };
 }
 
-async function waitUntilHealthy(url: string, child: ChildProcess, output: () => string): Promise<void> {
+/** Wait for `GET /api/health`; fail at once when the process ends first. */
+async function waitUntilHealthy(url: string, launched: Launched): Promise<void> {
   const deadline = Date.now() + Number(process.env.FORGE_WEB_BLACKBOX_START_TIMEOUT_MS || 90_000);
+  let ended: string | undefined;
+  void launched.exited.then((how) => {
+    ended = how;
+  });
   while (Date.now() < deadline) {
-    if (child.exitCode !== null) throw new Error(`the server ended with ${child.exitCode}`);
+    if (ended !== undefined) throw new PortTaken(`the server ended before it answered (${ended})`);
     try {
-      const response = await fetch(`${url}/api/health`);
+      const response = await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(2_000) });
       if (response.ok) return;
     } catch {
       // not listening yet
     }
-    await new Promise((done) => setTimeout(done, 100));
+    await Promise.race([launched.exited, new Promise((done) => setTimeout(done, 100))]);
   }
-  throw new Error(`no answer from ${url}/api/health in time; output so far:\n${output()}`);
+  throw new Error(`no answer from ${url}/api/health in time`);
+}
+
+/** Make sure the server answering at `url` is the one this process started: the setup token it
+ * printed must be accepted there. A weak password is sent with it, so the check is refused for
+ * the password (422) and nothing is made; another server refuses the token (403) or is set up
+ * already (409). */
+async function confirmIdentity(url: string, token: string, launched: Launched): Promise<void> {
+  const response = await fetch(`${url}/api/auth/setup`, {
+    method: "POST",
+    headers: { "content-type": "application/json", "x-forwarded-for": "192.0.2.1" },
+    body: JSON.stringify({ token, email: "identity-check@example.com", password: "short" }),
+  });
+  await response.body?.cancel();
+  if (response.status === 422) return;
+  const ended = await Promise.race([launched.exited, new Promise((done) => setTimeout(done, 1_000, ""))]);
+  throw new PortTaken(
+    `another server answers at ${url} (it refused this server's setup token with ${response.status})` +
+      (ended ? `; this one ended (${ended})` : ""),
+  );
 }
 
 /** The setup token the server prints while it has no account ("" if it printed none). */

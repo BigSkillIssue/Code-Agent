@@ -15,6 +15,13 @@ describeOn("any", "cross-site requests", (server) => {
     expect((await evil.post("/api/auth/forgot", { email: "a@b.cd" })).status).toBe(403);
   });
 
+  test("an opaque origin (Origin: null, e.g. a sandboxed frame or a data: page) is another site", async () => {
+    const opaque = browserOn(server, { origin: "null" });
+    const login = await opaque.post("/api/auth/login", { email: "a@b.cd", password: PASSWORD });
+    expect(login.status).toBe(403);
+    expect(login.detail).toBe("cross-site request refused");
+  });
+
   test("a WebSocket without a session is refused in the handshake", async () => {
     expect(await browserOn(server).handshakeStatus("/api/ws")).toBe(403);
   });
@@ -64,11 +71,16 @@ describeOn("invite", "CSRF and origins for a signed-in browser", (server) => {
     const refused = await evil.post("/api/me/onboarding");
     expect(refused.status).toBe(403);
     expect(refused.detail).toBe("cross-site request refused");
+    const opaque = browserOn(server, { origin: "null" });
+    opaque.setCookie("forge_session", browser.cookie("forge_session")!);
+    opaque.setCookie("forge_csrf", browser.cookie("forge_csrf")!);
+    expect((await opaque.post("/api/me/onboarding")).status).toBe(403);
   });
 
   test("the WebSocket accepts the site's own origin and refuses others", async () => {
     const { browser, id } = await invitedAccount(server, "socket");
     expect(await browser.handshakeStatus("/api/ws", { origin: "https://evil.example" })).toBe(403);
+    expect(await browser.handshakeStatus("/api/ws", { origin: "null" })).toBe(403);
     expect(await browser.handshakeStatus("/api/ws", { origin: server.url })).toBe(101);
     const sameSite = browserOn(server, { origin: server.url });
     sameSite.setCookie("forge_session", browser.cookie("forge_session")!);

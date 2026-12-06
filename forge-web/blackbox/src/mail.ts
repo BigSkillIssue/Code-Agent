@@ -110,8 +110,13 @@ function addressIn(line: string): string {
   return match?.[1] ?? "";
 }
 
-/** Headers (unfolded) and the decoded plain-text body of a single-part message. */
-export function parseMail(from: string, to: string[], raw: string): Mail {
+interface Part {
+  headers: Record<string, string>;
+  body: string; // raw, as sent (latin1: one character per byte)
+}
+
+/** Split a message or part into its headers (unfolded, lower-case names) and its body. */
+function splitPart(raw: string): Part {
   const split = raw.indexOf("\r\n\r\n");
   const head = split >= 0 ? raw.slice(0, split) : raw;
   const body = split >= 0 ? raw.slice(split + 4) : "";
@@ -120,21 +125,68 @@ export function parseMail(from: string, to: string[], raw: string): Mail {
     const colon = line.indexOf(":");
     if (colon > 0) headers[line.slice(0, colon).trim().toLowerCase()] = line.slice(colon + 1).trim();
   }
-  const encoding = (headers["content-transfer-encoding"] ?? "7bit").toLowerCase();
-  return { from, to, subject: headers.subject ?? "", text: decodeBody(body, encoding), headers };
+  return { headers, body };
 }
 
-function decodeBody(body: string, encoding: string): string {
-  if (encoding === "base64") return Buffer.from(body.replace(/\s+/g, ""), "base64").toString("utf8");
-  if (encoding === "quoted-printable") {
-    const joined = body.replace(/=\r\n/g, "");
-    const bytes = Buffer.from(
-      joined.replace(/=([0-9A-Fa-f]{2})/g, (_all, hex: string) => String.fromCharCode(parseInt(hex, 16))),
-      "latin1",
-    );
-    return bytes.toString("utf8");
-  }
-  return Buffer.from(body, "latin1").toString("utf8");
+/** A parameter of a header value, e.g. `boundary` of Content-Type. */
+function parameter(value: string, name: string): string {
+  const match = new RegExp(`;\\s*${name}="?([^";]+)"?`, "i").exec(value);
+  return match?.[1] ?? "";
+}
+
+/** The leaf parts of a message: the parts of every multipart/*, recursively. */
+function leaves(part: Part): Part[] {
+  const type = part.headers["content-type"] ?? "text/plain";
+  const boundary = parameter(type, "boundary");
+  if (!/^multipart\//i.test(type) || !boundary) return [part];
+  const sections = part.body.split(`--${boundary}`).slice(1);
+  const inner = sections.filter((section) => !section.startsWith("--")); // "--boundary--" ends it
+  return inner.flatMap((section) => leaves(splitPart(section.replace(/^\r\n/, ""))));
+}
+
+/** The text of a leaf part, its transfer encoding and charset undone. */
+function decodePart(part: Part): string {
+  const encoding = (part.headers["content-transfer-encoding"] ?? "7bit").toLowerCase();
+  const charset = parameter(part.headers["content-type"] ?? "", "charset").toLowerCase() || "utf-8";
+  let bytes: Buffer;
+  if (encoding === "base64") bytes = Buffer.from(part.body.replace(/\s+/g, ""), "base64");
+  else if (encoding === "quoted-printable") bytes = quotedPrintable(part.body);
+  else bytes = Buffer.from(part.body, "latin1");
+  return new TextDecoder(charset === "us-ascii" ? "utf-8" : charset).decode(bytes);
+}
+
+function quotedPrintable(body: string): Buffer {
+  const joined = body.replace(/=\r\n/g, "");
+  const text = joined.replace(/=([0-9A-Fa-f]{2})/g, (_all, hex: string) => String.fromCharCode(parseInt(hex, 16)));
+  return Buffer.from(text, "latin1");
+}
+
+/** A header with RFC 2047 encoded words (`=?utf-8?B?…?=`, `=?utf-8?Q?…?=`) decoded. */
+export function decodeHeader(value: string): string {
+  return value
+    .replace(/\?=\s+=\?/g, "?==?") // spaces between encoded words do not count
+    .replace(/=\?([^?]+)\?([BbQq])\?([^?]*)\?=/g, (_all, charset: string, kind: string, text: string) => {
+      const bytes =
+        kind.toUpperCase() === "B"
+          ? Buffer.from(text, "base64")
+          : quotedPrintable(text.replace(/_/g, " "));
+      return new TextDecoder(charset.toLowerCase()).decode(bytes);
+    });
+}
+
+/** A message as the tests see it: headers, and the text of its text/plain part (or, without
+ * one, of its text/html part), whether it came as one part or as multipart/alternative. */
+export function parseMail(from: string, to: string[], raw: string): Mail {
+  const message = splitPart(raw);
+  const parts = leaves(message);
+  const typeOf = (part: Part) => (part.headers["content-type"] ?? "text/plain").toLowerCase();
+  const plain = parts.find((part) => typeOf(part).startsWith("text/plain"));
+  const html = parts.find((part) => typeOf(part).startsWith("text/html"));
+  const text = plain ? decodePart(plain) : html ? decodePart(html) : "";
+  const headers = Object.fromEntries(
+    Object.entries(message.headers).map(([name, value]) => [name, decodeHeader(value)]),
+  );
+  return { from, to, subject: headers.subject ?? "", text, headers };
 }
 
 /** The mails sent to `to` whose subject contains `subject`, waiting up to `timeoutMs` for one. */

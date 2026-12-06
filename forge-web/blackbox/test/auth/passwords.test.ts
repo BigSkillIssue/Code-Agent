@@ -63,7 +63,24 @@ describeOn("open", "forgotten passwords", (server) => {
     expect(await mailsTo(blackbox().mailUrl, email)).toEqual([]);
   });
 
-  test("a new reset link or a changed password ends the older reset links", async () => {
+  test("a newer reset mail leaves the older links working; using one ends the others", async () => {
+    const account = await confirmedAccount(server, "links");
+    for (let n = 0; n < 3; n++) await browserOn(server).post("/api/auth/forgot", { email: account.email });
+    const mails = await waitForMail(blackbox().mailUrl, account.email, "Reset your Forge password", { count: 3 });
+    const [first, second, third] = mails.map((mail) => tokenIn(mail, "reset"));
+    expect(new Set([first, second, third]).size).toBe(3);
+    const used = await browserOn(server).post("/api/auth/reset", { token: first, password: NEW_PASSWORD });
+    expect(used.status, used.text).toBe(200); // still valid although two more mails went out
+    for (const token of [second, third]) {
+      const ended = await browserOn(server).post("/api/auth/reset", { token, password: "the thief's password" });
+      expect(ended.status).toBe(400);
+      expect(ended.detail).toBe("this reset link is not valid (any more)");
+    }
+    const login = await browserOn(server).post("/api/auth/login", { email: account.email, password: NEW_PASSWORD });
+    expect(login.status).toBe(200);
+  });
+
+  test("changing the password ends the open reset links", async () => {
     const account = await confirmedAccount(server, "changer");
     await browserOn(server).post("/api/auth/forgot", { email: account.email });
     const [mail] = await waitForMail(blackbox().mailUrl, account.email, "Reset your Forge password");
@@ -72,6 +89,8 @@ describeOn("open", "forgotten passwords", (server) => {
     expect(changed.status, changed.text).toBe(200);
     const stale = await browserOn(server).post("/api/auth/reset", { token: oldLink, password: "the thief's password" });
     expect(stale.status).toBe(400);
+    const login = await browserOn(server).post("/api/auth/login", { email: account.email, password: "another long password" });
+    expect(login.status).toBe(200); // the stale link changed nothing
   });
 });
 
@@ -110,9 +129,12 @@ describeOn("invite", "changing one's password and admins' reset links", (server)
     expect(reset.status).toBe(200);
     expect((await fresh.get("/api/me")).json().id).toBe(account.id);
     expect((await account.browser.get("/api/me")).status).toBe(401);
-    const actions = (await admin.get("/api/admin/audit")).json<{ action: string; target: string }[]>();
-    expect(actions.some((e) => e.action === "reset_link" && e.target === account.id)).toBe(true);
-    expect(actions.some((e) => e.action === "password_reset")).toBe(true);
+    const entries = (await admin.get("/api/admin/audit?limit=1000")).json<
+      { action: string; user_id: string | null; target: string }[]
+    >();
+    // The admin made the link for this account, and this account's password was reset with it.
+    expect(entries.some((e) => e.action === "reset_link" && e.user_id === server.admin!.id && e.target === account.id)).toBe(true);
+    expect(entries.some((e) => e.action === "password_reset" && e.user_id === account.id)).toBe(true);
   });
 
   test("forgetting a password does nothing visible when the server has no mail", async () => {

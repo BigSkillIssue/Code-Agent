@@ -119,7 +119,7 @@ describeOn("open", "provider sign-in", (server) => {
     const state = queryOf(start).get("state")!;
     const forged = await browser.get(`/api/auth/oauth/google/callback?code=abc&state=forged`);
     expect(errorOf(forged)).toBe(NOT_VALID);
-    expect(forged.cookie("forge_oauth")?.attributes["max-age"]).toBe("0"); // the attempt ends
+    expect(forged.removes("forge_oauth", "/api/auth/oauth")).toBe(true); // the attempt ends
     const restarted = await browser.get("/api/auth/oauth/google/start");
     const fresh = queryOf(restarted).get("state")!;
     expect(fresh).not.toBe(state);
@@ -190,7 +190,7 @@ describeOn("open", "provider sign-in", (server) => {
     expect(errorOf(landed)).toBe("");
     expect(landed.location).toBe("/");
     expect(landed.cookie("forge_session")).toBeDefined();
-    expect(landed.cookie("forge_oauth")?.attributes["max-age"]).toBe("0");
+    expect(landed.removes("forge_oauth", "/api/auth/oauth")).toBe(true);
     const me = (await browser.get("/api/me")).json();
     expect(me).toMatchObject({ email, name: "Ada", has_password: false });
     const again = browserOn(server);
@@ -199,7 +199,8 @@ describeOn("open", "provider sign-in", (server) => {
     const audit = (await adminOn(server).get("/api/admin/audit?limit=1000")).json<
       { action: string; user_id: string; detail: string }[]
     >();
-    expect(audit.some((e) => e.user_id === me.id && e.action === "login" && e.detail.includes('"method": "github"'))).toBe(true);
+    const logins = audit.filter((e) => e.user_id === me.id && e.action === "login");
+    expect(logins.map((e) => (e.detail ? JSON.parse(e.detail) : {}).method)).toContain("github");
   });
 
   test("a verified email links the existing account (made by another provider)", async () => {

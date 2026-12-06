@@ -99,14 +99,37 @@ describeOn("invite", "signing in with a password", (server) => {
     const out = await browser.post("/api/auth/logout");
     expect(out.status).toBe(204);
     for (const name of ["forge_session", "__Host-forge_session", "forge_csrf"]) {
-      const removed = out.cookie(name);
-      expect(removed, name).toBeDefined();
-      expect(removed!.attributes["max-age"]).toBe("0");
-      expect(removed!.attributes.path).toBe("/");
+      expect(out.removes(name, "/"), name).toBe(true);
     }
     const replay = browserOn(server);
     replay.setCookie("forge_session", token); // the old token kept by someone
     expect((await replay.get("/api/me")).status).toBe(401);
+  });
+
+  test("signing in never adopts a session value the browser brought (session fixation)", async () => {
+    const { email } = await invitedAccount(server, "fixed");
+    const victim = browserOn(server);
+    victim.setCookie("forge_session", "planted-by-the-attacker-0123456789abcdef");
+    victim.setCookie("forge_csrf", "planted-csrf");
+    const login = await victim.post("/api/auth/login", { email, password: PASSWORD }, { csrf: false });
+    expect(login.status).toBe(200);
+    const issued = login.cookie("forge_session");
+    expect(issued).toBeDefined();
+    expect(issued!.value).not.toBe("planted-by-the-attacker-0123456789abcdef");
+    expect(login.cookie("forge_csrf")!.value).not.toBe("planted-csrf");
+    expect((await victim.get("/api/me")).json().email).toBe(email);
+    const attacker = browserOn(server);
+    attacker.setCookie("forge_session", "planted-by-the-attacker-0123456789abcdef");
+    expect((await attacker.get("/api/me")).status).toBe(401);
+
+    // Not even a real session of the attacker's own account carries over to the victim's sign-in.
+    const mallory = await invitedAccount(server, "mallory");
+    const second = browserOn(server);
+    second.setCookie("forge_session", mallory.browser.cookie("forge_session")!);
+    const again = await second.post("/api/auth/login", { email, password: PASSWORD }, { csrf: false });
+    expect(again.cookie("forge_session")!.value).not.toBe(mallory.browser.cookie("forge_session"));
+    expect((await second.get("/api/me")).json().email).toBe(email);
+    expect((await mallory.browser.get("/api/me")).json().email).toBe(mallory.email);
   });
 
   test("a made-up session cookie is not a session", async () => {

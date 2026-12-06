@@ -19,6 +19,7 @@ npm run gate                       # tsc --noEmit, then vitest run
 
 - a **mail stand-in** (`src/mail.ts`): a minimal SMTP server that keeps every message, and an HTTP
   endpoint the test files read them from (verification and reset links come from there);
+  its parser is checked by `test/mail.test.ts` (Python's single part and nodemailer's multipart);
 - a **GitHub stand-in** (`src/github.ts`): authorize, token exchange (with PKCE and client
   secret checked, each code once), `/api/v3/user` and `/user/emails`, plus an endpoint where a test
   registers the GitHub account it signs in as;
@@ -43,7 +44,7 @@ addresses) and every browser has its own client address, so tests do not disturb
 | --- | --- |
 | `FORGE_WEB_BLACKBOX_CMD` | the command that starts a server (default `uv run forge-web serve`), run in a shell |
 | `FORGE_WEB_BLACKBOX_CWD` | its working folder (default: `forge-web/`) |
-| `FORGE_WEB_BLACKBOX_URL` | use a server that runs already: only the tests that hold for any server with default settings run (16); the others are skipped |
+| `FORGE_WEB_BLACKBOX_URL` | use a server that runs already: only the tests that hold for any server with default settings run; the others are skipped |
 | `FORGE_WEB_BLACKBOX_START_TIMEOUT_MS` | how long a server may take to answer (default 90 000) |
 | `FORGE_WEB_BLACKBOX_KEEP` | keep the servers' data folders (with `server.log`) after the run |
 
@@ -55,11 +56,17 @@ The Python server offers all of it today; the TypeScript server must keep it.
    it, with the settings of the profile and `server.host`/`server.port`), and ignores the rest of
    the suite's environment (`FORGE_WEB_*` variables are removed before the start).
 2. `GET /api/health` answers 200 once it serves.
-3. While it has no account it prints `…/setup#token=<token>` on stdout or stderr.
+3. While it has no account it prints `…/setup#token=<token>` on stdout or stderr, and
+   `POST /api/auth/setup` with that token and a weak password answers 422 (the token is checked
+   before the password). The suite uses this to make sure the server answering on the port is the
+   one it started; another one (403/409), or a server that ends early, means the port was taken
+   and the start is tried again on a new port (up to 3 times).
 4. It ends on SIGTERM to its process group (Windows: `taskkill /T /F` on the process tree).
 5. It trusts `X-Forwarded-For` and `X-Forwarded-Proto` from loopback, as behind its reverse proxy:
    the suite plays that proxy, and rate limits and the session list are per client address.
-6. It sends mail over plain SMTP to `auth.smtp.host`/`port` (`starttls = false`, no login).
+6. It sends mail over plain SMTP to `auth.smtp.host`/`port` (`starttls = false`, no login), as
+   one text part or multipart (text/plain and/or text/html; 7bit, quoted-printable or base64; RFC
+   2047 subjects); links are read from the text part, else from the HTML part.
 7. A GitHub provider's `url` (GitHub Enterprise) may be `http://127.0.0.1:<port>`.
 
 ## Python tests and their black-box counterparts
@@ -80,11 +87,11 @@ confirmation mail, invites, admin reset links, provider sign-in).
 | `test_auth.py::test_invite_only_sign_up` | `signup.test.ts` invite-only sign-up | — |
 | `test_auth.py::test_approval_mode_waits_for_an_admin` | `signup.test.ts` sign-up with approval | — |
 | `test_auth.py::test_open_mode_with_allowed_domains` | `signup.test.ts` other domains; open sign-up without mail | — |
-| `test_auth.py::test_password_reset_link_signs_out_everywhere` | `passwords.test.ts` the mailed link … | — |
+| `test_auth.py::test_password_reset_link_signs_out_everywhere` | `passwords.test.ts` the mailed link …; a newer reset mail leaves the older links working, using one ends the others | — |
 | `test_auth.py::test_weak_passwords_and_bad_emails_are_refused` | `setup.test.ts` weak passwords and bad emails | "no user rows": observed as `setup_needed` still true |
 | `test_auth.py::test_an_email_link_confirms_but_does_not_sign_in` | `signup.test.ts` a new account waits for its address | `email_verified` column: observed as a working login |
 | `test_auth.py::test_password_accounts_turned_off_means_no_password_sign_in` | `no-passwords.test.ts` | — |
-| `test_auth.py::test_a_new_password_ends_old_reset_links` | `passwords.test.ts` a new reset link or a changed password … | — |
+| `test_auth.py::test_a_new_password_ends_old_reset_links` | `passwords.test.ts` changing the password ends the open reset links | — |
 | `test_auth.py::test_unconfirmed_accounts_are_not_added_to_projects_while_mail_works` | — | projects and members area (later card); switches SMTP on and off at run time |
 | `test_totp.py::test_rfc_6238_vectors` | `test/totp.test.ts` (the suite's own helper, also against `contracts/vectors/totp.json`) | — |
 | `test_totp.py::test_codes_are_accepted_once_and_near_now` | `totp.test.ts` replayed, three steps old, next step accepted; secret format and `otpauth://` link | the server's clock cannot be set: a code one step ahead is accepted and three steps old refused; one step behind would need waiting for the next step |
@@ -123,7 +130,13 @@ confirmation mail, invites, admin reset links, provider sign-in).
 | `test_access.py::test_strangers_must_sign_in_everywhere` | `sign-in.test.ts` (`/api/me`, `/api/projects`, `/api/auth/sessions`) | every route: the route table is the access area (later card) |
 | `test_admin.py::test_profile_default_model_and_password` | `passwords.test.ts` the current password is needed … | profile and default model of chats: settings and chats areas (later cards) |
 
-Beyond the Python tests, the suite also checks: the logout's cookie removal, a replayed session
+Beyond the Python tests, the suite also checks (security cases from the review of this card):
+`Origin: null` refused over HTTP and on the WebSocket; no session fixation (a session value the
+browser brought, even a real one of another account, is never adopted at sign-in); a wrong
+password for disabled, waiting and unconfirmed accounts answered exactly as for an unknown
+address (`enumeration.test.ts`); a redeemed reset link ending the other open links while newer
+mails leave older links valid. And: the logout's cookie removal (Max-Age or Expires, at the
+cookie's own path), a replayed session
 token after logout, another user's CSRF value, the pending two-factor cookie's attributes, a
 password reset that still asks for the second factor, the per-address sign-in limit (30), the
 sign-up (10), reset-mail (3) and code (10) limits, the flow cookie's attributes, a tampered flow

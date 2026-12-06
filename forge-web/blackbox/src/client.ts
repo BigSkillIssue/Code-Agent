@@ -3,7 +3,7 @@
 // the reverse proxy in front of the server (as in production), so the address goes in
 // X-Forwarded-For; each browser gets its own, so rate limits per address do not mix tests.
 
-import { randomInt } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 import { request as httpRequest } from "node:http";
 
 export const CSRF_COOKIE = "forge_csrf";
@@ -44,7 +44,8 @@ function unquote(value: string): string {
   return value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
 }
 
-function expired(cookie: SetCookie): boolean {
+/** Whether a Set-Cookie removes the cookie (Max-Age 0 or less, or Expires in the past). */
+export function expired(cookie: SetCookie): boolean {
   const maxAge = cookie.attributes["max-age"];
   if (typeof maxAge === "string") return Number(maxAge) <= 0;
   const expires = cookie.attributes.expires;
@@ -75,7 +76,8 @@ export class Answer {
   get detail(): string {
     try {
       const detail = (JSON.parse(this.text) as { detail?: unknown }).detail;
-      return typeof detail === "string" ? detail : JSON.stringify(detail ?? "");
+      if (detail === undefined || detail === null) return "";
+      return typeof detail === "string" ? detail : JSON.stringify(detail);
     } catch {
       return "";
     }
@@ -84,6 +86,13 @@ export class Answer {
   /** The Location header ("" when there is none). */
   get location(): string {
     return this.headers.get("location") ?? "";
+  }
+
+  /** Whether this answer removes the cookie `name` at `path` (only a removal at the cookie's own
+   * path reaches it in a browser). */
+  removes(name: string, path: string): boolean {
+    const cookie = this.cookie(name);
+    return cookie !== undefined && expired(cookie) && cookie.attributes.path === path;
   }
 
   /** The Set-Cookie of this name in this answer. */
@@ -215,7 +224,7 @@ export class Browser {
       connection: "Upgrade",
       upgrade: "websocket",
       "sec-websocket-version": "13",
-      "sec-websocket-key": Buffer.from(String(Math.random())).toString("base64").slice(0, 22) + "==",
+      "sec-websocket-key": randomBytes(16).toString("base64"),
       ...extra,
     };
     return new Promise((resolve, reject) => {

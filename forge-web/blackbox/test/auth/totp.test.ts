@@ -87,7 +87,7 @@ describeOn("open", "two-factor sign-in", (server) => {
     const signedIn = await browser.post("/api/auth/totp/verify", { code: totp(secret, 30) });
     expect(signedIn.status, signedIn.text).toBe(200);
     expect(signedIn.json().email).toBe(account.email);
-    expect(signedIn.cookie("forge_2fa")?.attributes["max-age"]).toBe("0"); // the pending cookie goes
+    expect(signedIn.removes("forge_2fa", "/api/auth")).toBe(true); // the pending cookie goes
     expect((await browser.get("/api/me")).json().email).toBe(account.email);
     await browser.post("/api/auth/logout");
 
