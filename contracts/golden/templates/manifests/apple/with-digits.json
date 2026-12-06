@@ -1,0 +1,156 @@
+{
+  "files": [
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": ".gitignore",
+      "sha256": "d35660e18b8931d9b9573cfa19fe2e23ce4bda80e8eaabd4790f2b929df5d4fb",
+      "size": 84
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "README.md",
+      "sha256": "678837c70d5477422a41f12bfcaf4b37ccb36750ab6f26c8a554f2a7ccfa9cd1",
+      "size": 1046
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "909192d50eb9376acfc1206fe19d7e79b5c106677cf4ecff4a6bd7d08ae2e33e",
+      "size": 1465
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png",
+      "sha256": "b4cf0ef72fd11d7b54f59a9f3beb52f7d02810a2f9358f0280fe399d2f43fd63",
+      "size": 5856
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png",
+      "sha256": "8499b5567dc39e2554d5ea2f2c7d210f562378743899958863398fe7da0c0e85",
+      "size": 754
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png",
+      "sha256": "88434cd55284a9f75db37782708f8166e41f34fe616075d72df510ba9feeae40",
+      "size": 161
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png",
+      "sha256": "a9dd4335332c4d3e8d236cddd1bf3c4e62aa7d92de00f2be3d97060f909d3bab",
+      "size": 1399
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png",
+      "sha256": "4ef9dc57bf0f68e8e9a0d2395ab583d2a32324e89e377b7dc37335eac0850a3d",
+      "size": 252
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png",
+      "sha256": "b2240724052e556fda087a41563b7f0c86f963d58a87969d50bf927d966bca77",
+      "size": 2571
+    },
+    {
+      "binary": true,
+      "crlf": true,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png",
+      "sha256": "7ae07af0a8da72859215ac4034a9d737adb9a0e965a9cbaa7ae5fc08880af55e",
+      "size": 406
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Shared/Assets.xcassets/Contents.json",
+      "sha256": "f5fb0e1f3a8142892ed092efb5955c1c2cc537003a89ad7bbdb9dade7fe8985f",
+      "size": 60
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Shared/ContentView.swift",
+      "sha256": "e5b6fb7e0b339dbe5946538a7df04d6a189dee1b1f8cd90b0d4fadb2d675c543",
+      "size": 950
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Shared/Counter.swift",
+      "sha256": "5e9ac245ff86600279fcdc13d80d081711d2e439b47bb6675e6425bf9a2f8c92",
+      "size": 272
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Shared/PrivacyInfo.xcprivacy",
+      "sha256": "74b0cd72fc23c1ef302f22ee2753f61817cdc5af0ff7a7f2d0632b524fb8acea",
+      "size": 373
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Shared/Tally2App.swift",
+      "sha256": "014f06f7bbde7912ac10aaf20380f6e61826471af547f8e1946792f70bc0579f",
+      "size": 139
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "Tests/CounterTests.swift",
+      "sha256": "1a35eb7b0ed826c80f2ea797197ed0a19c3226d276901a074ede76ea8c113ac2",
+      "size": 418
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "macOS/Tally2.entitlements",
+      "sha256": "b746c74b201e6af4e0864fbd1f4f629f96156a7ec4b7208bc995d0a5089bb592",
+      "size": 240
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "project.yml",
+      "sha256": "eab15b070c826ceb1cba48a8b44b72918d4b7661e9616a2adea4e01110b9239f",
+      "size": 3014
+    }
+  ],
+  "inputs": {
+    "bundle_id": "com.example.tally-2",
+    "name": "Tally2"
+  },
+  "totals": {
+    "bytes": 19460,
+    "files": 18
+  }
+}

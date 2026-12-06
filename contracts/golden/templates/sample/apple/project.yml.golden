@@ -1,0 +1,86 @@
+# The Xcode project is generated from this file (`xcodegen generate`; Forge does it before every
+# build). Change this file, never Tally.xcodeproj.
+name: Tally
+options:
+  minimumXcodeGenVersion: 2.41.0
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+    watchOS: "10.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: "YES"
+    INFOPLIST_KEY_CFBundleDisplayName: Tally
+    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+targets:
+  Tally_iOS:
+    type: application
+    platform: iOS
+    productName: Tally
+    sources: [Shared]
+    dependencies:
+      - target: Tally_watchOS  # the Watch app ships inside the iPhone app
+    settings:
+      base:
+        PRODUCT_NAME: Tally  # with productName above: the app and its tests' host agree
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tally
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
+    scheme:
+      testTargets: [Tally_iOSTests]
+  Tally_macOS:
+    type: application
+    platform: macOS
+    productName: Tally
+    sources: [Shared]
+    entitlements:  # XcodeGen writes this file from these properties
+      path: macOS/Tally.entitlements
+      properties:
+        com.apple.security.app-sandbox: true  # the Mac App Store requires the sandbox
+    settings:
+      base:
+        PRODUCT_NAME: Tally
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tally
+        ENABLE_HARDENED_RUNTIME: "YES"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+    scheme:
+      testTargets: [Tally_macOSTests]
+  Tally_watchOS:
+    type: application
+    platform: watchOS
+    productName: TallyWatch
+    sources: [Shared]
+    settings:
+      base:
+        PRODUCT_NAME: TallyWatch
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tally.watchkitapp
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.example.tally
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: "YES"
+        SKIP_INSTALL: "YES"
+    scheme: {}
+  Tally_iOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: Tally_iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tally.tests
+  Tally_macOSTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: Tally_macOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tally.tests

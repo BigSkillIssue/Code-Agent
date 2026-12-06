@@ -1,0 +1,11 @@
+#!/bin/sh
+# Writes the client of the server's API (Shared/API) from ../server/openapi.json with Apple's
+# swift-openapi-generator. Run it on a Mac (`sh generate-api.sh`) after every change of
+# openapi.json, build, and commit the result together with the snapshot.
+set -eu
+cd "$(dirname "$0")"
+mkdir -p Shared/API
+swift run --package-path APIGenerator swift-openapi-generator generate \
+    --config openapi-generator-config.yaml \
+    --output-directory Shared/API \
+    ../server/openapi.json

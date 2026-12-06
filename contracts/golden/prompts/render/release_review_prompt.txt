@@ -1,0 +1,2 @@
+Review this request for a product before anything is planned or built. Judge whether a product that does what it asks may be hosted for the public, and name what it will need to pass (for example reporting and blocking for user content, a privacy policy, consent, the order button). The request:
+Example material for the reviewer.

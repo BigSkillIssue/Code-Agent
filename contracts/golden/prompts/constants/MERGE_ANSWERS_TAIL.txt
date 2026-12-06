@@ -1,0 +1,6 @@
+
+Current specification:
+{spec}
+
+Answers:
+{context}

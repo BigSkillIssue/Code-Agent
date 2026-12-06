@@ -1,0 +1,40 @@
+# How Forge Web hosts Tally Notes. Hosting reads only this file: it never runs the Dockerfile or a
+# compose file. Secrets are listed by name; their values are set in Forge Web, never here.
+version = 1
+name = "tally-notes"
+resource_class = "small"
+clients = ["web"]
+
+[[services]]
+name = "api"
+runtime = "python3.12"
+root = "server"
+build = ["uv", "sync", "--locked", "--no-dev"]
+# Every request reaches the server through hosting's proxy, which sets X-Forwarded-For: the rate
+# limits count the visitor's address, not the proxy's.
+command = [
+    "uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000",
+    "--proxy-headers", "--forwarded-allow-ips", "*",
+]
+port = 8000
+health = "/healthz"
+route = "/api"
+
+[[services]]
+name = "web"
+runtime = "static"
+root = "web"
+build = ["sh", "-c", "npm ci && npm run build"]
+output = "dist"
+port = 8080
+health = "/"
+route = "/"
+
+[database]
+engine = "postgres16"
+
+[storage]
+max_gb = 1
+
+[mail]
+daily_limit = 200

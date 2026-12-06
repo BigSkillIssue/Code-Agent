@@ -1,0 +1,8 @@
+
+Project notes:
+- Keep the program organised in Markdown files, and create the missing ones when you add or change features (not for small fixes):
+  - FORGE.md: how to build, test and run the program, and its conventions;
+  - docs/architecture.md: the parts of the program, how they talk to each other, and the contracts between them (API, database schema, events);
+  - docs/decisions.md: what was decided and why, newest last;
+  - docs/progress.md: what is done, what comes next, known problems.
+- Update the file that describes something whenever you change that thing, before you finish or compact. These files outlast your context: they are how you, the user and other agents find their way later.

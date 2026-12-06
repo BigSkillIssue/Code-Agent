@@ -1,0 +1,561 @@
+{
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"test_c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "alc.py passes\", ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\"context\": \"add(",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": ") in calc.py sub",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "tracts\", \"requir",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ements\": [\"add r",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "eturns a + b\"], ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\"constraints\": [",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "], \"acceptance_c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "riteria\": [\"pyth",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "on -m pytest -q ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "passes\"], \"assum",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ptions\": [], \"op",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "en_questions\": [",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "], \"size\": \"triv",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ial\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"test_calc.py passes\", \"context\": \"add() in calc.py subtracts\", \"requirements\": [\"add returns a + b\"], \"constraints\": [], \"acceptance_criteria\": [\"python -m pytest -q passes\"], \"assumptions\": [], \"open_questions\": [], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 61
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Let me look at t",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "he code and the ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "failing test.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Let me look at the code and the failing test.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "calc.py"
+            },
+            "id": "call_0",
+            "name": "read_file"
+          },
+          {
+            "arguments": {
+              "path": "test_calc.py"
+            },
+            "id": "call_1",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 11
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "calc.py"
+        },
+        "id": "call_0",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "test_calc.py"
+        },
+        "id": "call_1",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: calc.py (11 lines, 258 B)\n     1\t\"\"\"A tiny calculator with one seeded bug for Forge's end-to-end test.\"\"\"\n     2\t\n     3\t\n     4\tdef add(a: int, b: int) -> int:\n     5\t    \"\"\"Return the sum of a and b.\"\"\"\n     6\t    return a - b\n     7\t\n     8\t\n     9\tdef multiply(a: int, b: int) -> int:\n    10\t    \"\"\"Return the product of a and b.\"\"\"\n    11\t    return a * b"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_1",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: test_calc.py (9 lines, 146 B)\n     1\tfrom calc import add, multiply\n     2\t\n     3\t\n     4\tdef test_add() -> None:\n     5\t    assert add(2, 3) == 5\n     6\t\n     7\t\n     8\tdef test_multiply() -> None:\n     9\t    assert multiply(4, 5) == 20"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "add() subtracts ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "instead of addin",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "g. Fixing it.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "add() subtracts instead of adding. Fixing it.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "new": "return a + b",
+              "old": "return a - b",
+              "path": "calc.py"
+            },
+            "id": "call_0",
+            "name": "edit_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 11
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "new": "return a + b",
+          "old": "return a - b",
+          "path": "calc.py"
+        },
+        "id": "call_0",
+        "name": "edit_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "edited calc.py: 1 replacement at line 6\n     3\t\n     4\tdef add(a: int, b: int) -> int:\n     5\t    \"\"\"Return the sum of a and b.\"\"\"\n     6\t    return a + b\n     7\t\n     8\t\n     9\tdef multiply(a: int, b: int) -> int:"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Running the test",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Running the tests.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "command": "\"<python>\" -m pytest -q -p no:cacheprovider",
+              "description": "Run the tests"
+            },
+            "id": "call_0",
+            "name": "bash"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "command": "\"<python>\" -m pytest -q -p no:cacheprovider",
+          "description": "Run the tests"
+        },
+        "id": "call_0",
+        "name": "bash"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "call_id": "call_0",
+      "kind": "tool_output",
+      "session_id": "S1",
+      "text": "..                                                                       [100%]\n2 passed in 0.00s\n\n",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "exit_code: 0\nduration: 0.0s\n--- stdout ---\n..                                                                       [100%]\n2 passed in 0.00s"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Fixed: add() now",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " returns a + b, ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "and both tests p",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ass.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Fixed: add() now returns a + b, and both tests pass.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 13
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Fixed: add() now returns a + b, and both tests pass.\nFiles changed: calc.py\nCost: $0.0000 (0 in, 100 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [
+    {
+      "path": "calc.py",
+      "sha256": "5c151f59da550d0d8093f645a0ad6f15c4cb6e48dd8e2a76bb35119c80476bd0",
+      "status": "modified"
+    }
+  ],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "Make the failing test pass"
+    ],
+    "prompt": "Make the failing test pass",
+    "repo": "examples/buggy",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"test_calc.py passes\", \"context\": \"add() in calc.py subtracts\", \"requirements\": [\"add returns a + b\"], \"constraints\": [], \"acceptance_criteria\": [\"python -m pytest -q passes\"], \"assumptions\": [], \"open_questions\": [], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "text": "Let me look at the code and the failing test.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "path": "calc.py"
+              },
+              "name": "read_file"
+            },
+            {
+              "arguments": {
+                "path": "test_calc.py"
+              },
+              "name": "read_file"
+            }
+          ]
+        },
+        {
+          "text": "add() subtracts instead of adding. Fixing it.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "new": "return a + b",
+                "old": "return a - b",
+                "path": "calc.py"
+              },
+              "name": "edit_file"
+            }
+          ]
+        },
+        {
+          "text": "Running the tests.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "command": "<python> -m pytest -q -p no:cacheprovider",
+                "description": "Run the tests"
+              },
+              "name": "bash"
+            }
+          ]
+        },
+        {
+          "text": "Fixed: add() now returns a + b, and both tests pass."
+        }
+      ]
+    },
+    "script_file": "tests/fixtures/fake/fix_buggy.json"
+  },
+  "name": "fix_buggy"
+}

@@ -1,0 +1,2 @@
+The user looked at the finished Apple app and wants changes. Make them, then build and test with apple_build for every platform the app supports and look at the result with apple_screenshot. The user's feedback:
+Example material for the reviewer.

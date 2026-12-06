@@ -1,0 +1,8 @@
+Work on the step below. Make the change and run its check yourself. When you believe it passes, call finish_step with a short summary and, as evidence, the commands you ran and their results. Forge then runs the check; the step only counts as done when the check passes. If it fails, fix the problem and call finish_step again. If the step cannot be done as planned, explain why instead of forcing it.
+
+Step 1: Fix add() in calc.py
+Done when: test_add passes
+
+Plan:
+[ ] 1. Fix add() in calc.py
+[ ] 2. Run the tests

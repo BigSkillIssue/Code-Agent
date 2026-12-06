@@ -1,0 +1,1868 @@
+{
+  "files": [
+    {
+      "file": "prompts/constants/APPLE.txt",
+      "kind": "constant",
+      "name": "APPLE"
+    },
+    {
+      "file": "prompts/constants/APPLE_FEEDBACK.txt",
+      "kind": "constant",
+      "name": "APPLE_FEEDBACK"
+    },
+    {
+      "file": "prompts/constants/APPLE_FIX.txt",
+      "kind": "constant",
+      "name": "APPLE_FIX"
+    },
+    {
+      "file": "prompts/constants/APPLE_LISTING.txt",
+      "kind": "constant",
+      "name": "APPLE_LISTING"
+    },
+    {
+      "file": "prompts/constants/APPLE_NO_BUILDS.txt",
+      "kind": "constant",
+      "name": "APPLE_NO_BUILDS"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEWER.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEWER"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_BLIND.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_BLIND"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_LISTING.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_LISTING"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_NO_SCREENS.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_NO_SCREENS"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_PLAN.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_PLAN"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_PRODUCT.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_PRODUCT"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_PROMPT.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_PROMPT"
+    },
+    {
+      "file": "prompts/constants/APPLE_REVIEW_SCREENS.txt",
+      "kind": "constant",
+      "name": "APPLE_REVIEW_SCREENS"
+    },
+    {
+      "file": "prompts/constants/APPLE_WRITER.txt",
+      "kind": "constant",
+      "name": "APPLE_WRITER"
+    },
+    {
+      "file": "prompts/constants/APP_FEEDBACK.txt",
+      "kind": "constant",
+      "name": "APP_FEEDBACK"
+    },
+    {
+      "file": "prompts/constants/APP_FIX.txt",
+      "kind": "constant",
+      "name": "APP_FIX"
+    },
+    {
+      "file": "prompts/constants/ARCHITECT.txt",
+      "kind": "constant",
+      "name": "ARCHITECT"
+    },
+    {
+      "file": "prompts/constants/ARCHITECT_TASK.txt",
+      "kind": "constant",
+      "name": "ARCHITECT_TASK"
+    },
+    {
+      "file": "prompts/constants/ATTACHED.txt",
+      "kind": "constant",
+      "name": "ATTACHED"
+    },
+    {
+      "file": "prompts/constants/ATTACHED_TAIL.txt",
+      "kind": "constant",
+      "name": "ATTACHED_TAIL"
+    },
+    {
+      "file": "prompts/constants/BASE.txt",
+      "kind": "constant",
+      "name": "BASE"
+    },
+    {
+      "file": "prompts/constants/BROWSER.txt",
+      "kind": "constant",
+      "name": "BROWSER"
+    },
+    {
+      "file": "prompts/constants/CODER.txt",
+      "kind": "constant",
+      "name": "CODER"
+    },
+    {
+      "file": "prompts/constants/COMPRESSOR.txt",
+      "kind": "constant",
+      "name": "COMPRESSOR"
+    },
+    {
+      "file": "prompts/constants/COMPRESSOR_TAIL.txt",
+      "kind": "constant",
+      "name": "COMPRESSOR_TAIL"
+    },
+    {
+      "file": "prompts/constants/COMPRESS_TASK.txt",
+      "kind": "constant",
+      "name": "COMPRESS_TASK"
+    },
+    {
+      "file": "prompts/constants/CONTEXT_RULES.txt",
+      "kind": "constant",
+      "name": "CONTEXT_RULES"
+    },
+    {
+      "file": "prompts/constants/CONVERSATION.txt",
+      "kind": "constant",
+      "name": "CONVERSATION"
+    },
+    {
+      "file": "prompts/constants/CONVERSATION_TAIL.txt",
+      "kind": "constant",
+      "name": "CONVERSATION_TAIL"
+    },
+    {
+      "file": "prompts/constants/CUSTOM_AGENT_TAIL.txt",
+      "kind": "constant",
+      "name": "CUSTOM_AGENT_TAIL"
+    },
+    {
+      "file": "prompts/constants/DEFERRED_TOOLS.txt",
+      "kind": "constant",
+      "name": "DEFERRED_TOOLS"
+    },
+    {
+      "file": "prompts/constants/DEFERRED_TOOLS_TAIL.txt",
+      "kind": "constant",
+      "name": "DEFERRED_TOOLS_TAIL"
+    },
+    {
+      "file": "prompts/constants/ENVIRONMENT.txt",
+      "kind": "constant",
+      "name": "ENVIRONMENT"
+    },
+    {
+      "file": "prompts/constants/EXPLORE.txt",
+      "kind": "constant",
+      "name": "EXPLORE"
+    },
+    {
+      "file": "prompts/constants/FINAL_REVIEW.txt",
+      "kind": "constant",
+      "name": "FINAL_REVIEW"
+    },
+    {
+      "file": "prompts/constants/FINAL_REVIEW_TAIL.txt",
+      "kind": "constant",
+      "name": "FINAL_REVIEW_TAIL"
+    },
+    {
+      "file": "prompts/constants/FIX_JSON.txt",
+      "kind": "constant",
+      "name": "FIX_JSON"
+    },
+    {
+      "file": "prompts/constants/FIX_JSON_TAIL.txt",
+      "kind": "constant",
+      "name": "FIX_JSON_TAIL"
+    },
+    {
+      "file": "prompts/constants/FOLD_TURNS.txt",
+      "kind": "constant",
+      "name": "FOLD_TURNS"
+    },
+    {
+      "file": "prompts/constants/FOLD_TURNS_TAIL.txt",
+      "kind": "constant",
+      "name": "FOLD_TURNS_TAIL"
+    },
+    {
+      "file": "prompts/constants/MERGE_ANSWERS.txt",
+      "kind": "constant",
+      "name": "MERGE_ANSWERS"
+    },
+    {
+      "file": "prompts/constants/MERGE_ANSWERS_TAIL.txt",
+      "kind": "constant",
+      "name": "MERGE_ANSWERS_TAIL"
+    },
+    {
+      "file": "prompts/constants/PLANNER.txt",
+      "kind": "constant",
+      "name": "PLANNER"
+    },
+    {
+      "file": "prompts/constants/PLANNER_TAIL.txt",
+      "kind": "constant",
+      "name": "PLANNER_TAIL"
+    },
+    {
+      "file": "prompts/constants/PLAN_TASK.txt",
+      "kind": "constant",
+      "name": "PLAN_TASK"
+    },
+    {
+      "file": "prompts/constants/PROJECT_NOTES.txt",
+      "kind": "constant",
+      "name": "PROJECT_NOTES"
+    },
+    {
+      "file": "prompts/constants/REFINER.txt",
+      "kind": "constant",
+      "name": "REFINER"
+    },
+    {
+      "file": "prompts/constants/REFINER_TAIL.txt",
+      "kind": "constant",
+      "name": "REFINER_TAIL"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEWER.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEWER"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_BLIND.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_BLIND"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_BLUEPRINT.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_BLUEPRINT"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_NO_SCREENS.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_NO_SCREENS"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_PLAN.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_PLAN"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_PRODUCT.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_PRODUCT"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_PROMPT.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_PROMPT"
+    },
+    {
+      "file": "prompts/constants/RELEASE_REVIEW_SCREENS.txt",
+      "kind": "constant",
+      "name": "RELEASE_REVIEW_SCREENS"
+    },
+    {
+      "file": "prompts/constants/RELEASE_RULEBOOKS.txt",
+      "kind": "constant",
+      "name": "RELEASE_RULEBOOKS"
+    },
+    {
+      "file": "prompts/constants/REPLANNER.txt",
+      "kind": "constant",
+      "name": "REPLANNER"
+    },
+    {
+      "file": "prompts/constants/REPLANNER_TAIL.txt",
+      "kind": "constant",
+      "name": "REPLANNER_TAIL"
+    },
+    {
+      "file": "prompts/constants/REPLAN_TASK.txt",
+      "kind": "constant",
+      "name": "REPLAN_TASK"
+    },
+    {
+      "file": "prompts/constants/RESEARCHER.txt",
+      "kind": "constant",
+      "name": "RESEARCHER"
+    },
+    {
+      "file": "prompts/constants/RESEARCH_RULES.txt",
+      "kind": "constant",
+      "name": "RESEARCH_RULES"
+    },
+    {
+      "file": "prompts/constants/REVIEWER.txt",
+      "kind": "constant",
+      "name": "REVIEWER"
+    },
+    {
+      "file": "prompts/constants/REVIEWER_TAIL.txt",
+      "kind": "constant",
+      "name": "REVIEWER_TAIL"
+    },
+    {
+      "file": "prompts/constants/REVIEW_TASK.txt",
+      "kind": "constant",
+      "name": "REVIEW_TASK"
+    },
+    {
+      "file": "prompts/constants/SAFETY.txt",
+      "kind": "constant",
+      "name": "SAFETY"
+    },
+    {
+      "file": "prompts/constants/SKILLS.txt",
+      "kind": "constant",
+      "name": "SKILLS"
+    },
+    {
+      "file": "prompts/constants/SKILLS_TAIL.txt",
+      "kind": "constant",
+      "name": "SKILLS_TAIL"
+    },
+    {
+      "file": "prompts/constants/STEP.txt",
+      "kind": "constant",
+      "name": "STEP"
+    },
+    {
+      "file": "prompts/constants/STEP_TAIL.txt",
+      "kind": "constant",
+      "name": "STEP_TAIL"
+    },
+    {
+      "file": "prompts/constants/TEAM_AREA_TASK.txt",
+      "kind": "constant",
+      "name": "TEAM_AREA_TASK"
+    },
+    {
+      "file": "prompts/constants/TEAM_AREA_TASK_TAIL.txt",
+      "kind": "constant",
+      "name": "TEAM_AREA_TASK_TAIL"
+    },
+    {
+      "file": "prompts/constants/TEAM_LEAD.txt",
+      "kind": "constant",
+      "name": "TEAM_LEAD"
+    },
+    {
+      "file": "prompts/constants/TEAM_MEMBER.txt",
+      "kind": "constant",
+      "name": "TEAM_MEMBER"
+    },
+    {
+      "file": "prompts/constants/TEAM_MEMBER_TAIL.txt",
+      "kind": "constant",
+      "name": "TEAM_MEMBER_TAIL"
+    },
+    {
+      "file": "prompts/constants/TEAM_TASK.txt",
+      "kind": "constant",
+      "name": "TEAM_TASK"
+    },
+    {
+      "file": "prompts/constants/TOOL_FALLBACK.txt",
+      "kind": "constant",
+      "name": "TOOL_FALLBACK"
+    },
+    {
+      "file": "prompts/constants/TOOL_FALLBACK_TAIL.txt",
+      "kind": "constant",
+      "name": "TOOL_FALLBACK_TAIL"
+    },
+    {
+      "file": "prompts/constants/TOOL_RULES.txt",
+      "kind": "constant",
+      "name": "TOOL_RULES"
+    },
+    {
+      "file": "prompts/constants/WEB_EXTRACT.txt",
+      "kind": "constant",
+      "name": "WEB_EXTRACT"
+    },
+    {
+      "file": "prompts/constants/WEB_EXTRACT_TAIL.txt",
+      "kind": "constant",
+      "name": "WEB_EXTRACT_TAIL"
+    },
+    {
+      "file": "prompts/constants/WEB_SEARCH.txt",
+      "kind": "constant",
+      "name": "WEB_SEARCH"
+    },
+    {
+      "file": "prompts/constants/WEB_SEARCH_TAIL.txt",
+      "kind": "constant",
+      "name": "WEB_SEARCH_TAIL"
+    },
+    {
+      "file": "prompts/render/app_feedback.txt",
+      "kind": "render",
+      "model": "",
+      "name": "app_feedback",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/app_fix.txt",
+      "kind": "render",
+      "model": "",
+      "name": "app_fix",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/apple_feedback.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_feedback",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_fix.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_fix",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_listing.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_listing",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_no_builds.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_no_builds",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/apple_review_blind.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_blind",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/apple_review_listing.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_listing",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_review_no_screens.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_no_screens",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/apple_review_plan.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_plan",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_review_product.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_product",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_review_prompt.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_prompt",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_review_screens.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_review_screens",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_reviewer.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/apple_writer.txt",
+      "kind": "render",
+      "model": "",
+      "name": "apple_writer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/architect.txt",
+      "kind": "render",
+      "model": "",
+      "name": "architect",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/architect_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "architect_task",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/attached.txt",
+      "kind": "render",
+      "model": "",
+      "name": "attached",
+      "slots": [
+        "files"
+      ]
+    },
+    {
+      "file": "prompts/render/base.txt",
+      "kind": "render",
+      "model": "",
+      "name": "base",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/browser.txt",
+      "kind": "render",
+      "model": "",
+      "name": "browser",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/coder.txt",
+      "kind": "render",
+      "model": "",
+      "name": "coder",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/compress_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "compress_task",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/compressor.txt",
+      "kind": "render",
+      "model": "",
+      "name": "compressor",
+      "slots": [
+        "transcript"
+      ]
+    },
+    {
+      "file": "prompts/render/conversation.txt",
+      "kind": "render",
+      "model": "",
+      "name": "conversation",
+      "slots": [
+        "notes",
+        "turns"
+      ]
+    },
+    {
+      "file": "prompts/render/custom_agent.txt",
+      "kind": "render",
+      "model": "",
+      "name": "custom_agent",
+      "slots": [
+        "agent_prompt",
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/deferred_tools.txt",
+      "kind": "render",
+      "model": "",
+      "name": "deferred_tools",
+      "slots": [
+        "tools"
+      ]
+    },
+    {
+      "file": "prompts/render/explore.txt",
+      "kind": "render",
+      "model": "",
+      "name": "explore",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/final_review.txt",
+      "kind": "render",
+      "model": "",
+      "name": "final_review",
+      "slots": [
+        "diff",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/render/fix_json.txt",
+      "kind": "render",
+      "model": "",
+      "name": "fix_json",
+      "slots": [
+        "failure"
+      ]
+    },
+    {
+      "file": "prompts/render/fold_turns.txt",
+      "kind": "render",
+      "model": "",
+      "name": "fold_turns",
+      "slots": [
+        "notes",
+        "turns"
+      ]
+    },
+    {
+      "file": "prompts/render/merge_answers.txt",
+      "kind": "render",
+      "model": "",
+      "name": "merge_answers",
+      "slots": [
+        "context",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/render/plan_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "plan_task",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/planner.txt",
+      "kind": "render",
+      "model": "",
+      "name": "planner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/render/refiner.txt",
+      "kind": "render",
+      "model": "",
+      "name": "refiner",
+      "slots": [
+        "context",
+        "schema"
+      ]
+    },
+    {
+      "file": "prompts/render/release_review_blind.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_blind",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/release_review_blueprint.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_blueprint",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/release_review_no_screens.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_no_screens",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/release_review_plan.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_plan",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/release_review_product.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_product",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/release_review_prompt.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_prompt",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/release_review_screens.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_review_screens",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/release_reviewer.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/release_rulebooks.txt",
+      "kind": "render",
+      "model": "",
+      "name": "release_rulebooks",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/replan_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "replan_task",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/replanner.txt",
+      "kind": "render",
+      "model": "",
+      "name": "replanner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "failure",
+        "memory",
+        "os",
+        "plan",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/render/researcher.txt",
+      "kind": "render",
+      "model": "",
+      "name": "researcher",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/review_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "review_task",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/reviewer.txt",
+      "kind": "render",
+      "model": "",
+      "name": "reviewer",
+      "slots": [
+        "criterion",
+        "diff"
+      ]
+    },
+    {
+      "file": "prompts/render/skills.txt",
+      "kind": "render",
+      "model": "",
+      "name": "skills",
+      "slots": [
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/step.txt",
+      "kind": "render",
+      "model": "",
+      "name": "step",
+      "slots": [
+        "plan",
+        "step"
+      ]
+    },
+    {
+      "file": "prompts/render/team_area_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "team_area_task",
+      "slots": [
+        "material"
+      ]
+    },
+    {
+      "file": "prompts/render/team_lead.txt",
+      "kind": "render",
+      "model": "",
+      "name": "team_lead",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/team_member.txt",
+      "kind": "render",
+      "model": "",
+      "name": "team_member",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/render/team_task.txt",
+      "kind": "render",
+      "model": "",
+      "name": "team_task",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/tool_fallback.txt",
+      "kind": "render",
+      "model": "",
+      "name": "tool_fallback",
+      "slots": [
+        "tools"
+      ]
+    },
+    {
+      "file": "prompts/render/tool_rules.txt",
+      "kind": "render",
+      "model": "",
+      "name": "tool_rules",
+      "slots": []
+    },
+    {
+      "file": "prompts/render/web_extract.txt",
+      "kind": "render",
+      "model": "",
+      "name": "web_extract",
+      "slots": [
+        "page",
+        "question"
+      ]
+    },
+    {
+      "file": "prompts/render/web_search.txt",
+      "kind": "render",
+      "model": "",
+      "name": "web_search",
+      "slots": [
+        "query"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/apple_reviewer.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "apple_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/apple_writer.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "apple_writer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/architect.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "architect",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/browser.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "browser",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/coder.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "coder",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/custom_agent.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "custom_agent",
+      "slots": [
+        "agent_prompt",
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/explore.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "explore",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/planner.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "planner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/release_reviewer.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "release_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/replanner.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "replanner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "failure",
+        "memory",
+        "os",
+        "plan",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/researcher.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "researcher",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/team_lead.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "team_lead",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/gemini/team_member.txt",
+      "kind": "system",
+      "model": "gemini-2.5-pro",
+      "name": "team_member",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/apple_reviewer.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "apple_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/apple_writer.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "apple_writer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/architect.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "architect",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/browser.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "browser",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/coder.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "coder",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/custom_agent.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "custom_agent",
+      "slots": [
+        "agent_prompt",
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/explore.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "explore",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/planner.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "planner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/release_reviewer.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "release_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/replanner.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "replanner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "failure",
+        "memory",
+        "os",
+        "plan",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/researcher.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "researcher",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/team_lead.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "team_lead",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/generic/team_member.txt",
+      "kind": "system",
+      "model": "gpt-5",
+      "name": "team_member",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/apple_reviewer.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "apple_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/apple_writer.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "apple_writer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/architect.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "architect",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/browser.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "browser",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/coder.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "coder",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/custom_agent.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "custom_agent",
+      "slots": [
+        "agent_prompt",
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/explore.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "explore",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/planner.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "planner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/system/local/release_reviewer.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "release_reviewer",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/replanner.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "replanner",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "failure",
+        "memory",
+        "os",
+        "plan",
+        "shell",
+        "skills",
+        "spec"
+      ]
+    },
+    {
+      "file": "prompts/system/local/researcher.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "researcher",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/team_lead.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "team_lead",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "shell",
+        "skills"
+      ]
+    },
+    {
+      "file": "prompts/system/local/team_member.txt",
+      "kind": "system",
+      "model": "llama3.1:8b",
+      "name": "team_member",
+      "slots": [
+        "apple",
+        "attachments",
+        "conversation",
+        "cwd",
+        "date",
+        "deferred_tools",
+        "memory",
+        "os",
+        "role",
+        "shell",
+        "skills"
+      ]
+    }
+  ],
+  "known_slots": [
+    "agent_prompt",
+    "apple",
+    "attachments",
+    "context",
+    "conversation",
+    "criterion",
+    "cwd",
+    "date",
+    "deferred_tools",
+    "diff",
+    "failure",
+    "files",
+    "material",
+    "memory",
+    "notes",
+    "os",
+    "page",
+    "plan",
+    "query",
+    "question",
+    "repo_map",
+    "role",
+    "schema",
+    "shell",
+    "skills",
+    "spec",
+    "step",
+    "tools",
+    "transcript",
+    "turns"
+  ],
+  "local_families": [
+    "llama",
+    "qwen",
+    "mistral",
+    "phi",
+    "gemma",
+    "deepseek-coder",
+    "codellama"
+  ],
+  "model_families": {
+    "gemini-2.5-pro": "gemini",
+    "gpt-5": "",
+    "llama3.1:8b": "local"
+  },
+  "overrides": {
+    "gemini": {
+      "coder": "Always send complete JSON arguments in tool calls; never leave an object unfinished.\n"
+    },
+    "local": {
+      "coder": "Make one tool call at a time and wait for its result before the next.\n",
+      "planner": "Keep the plan short: at most 6 steps.\n"
+    }
+  },
+  "slots": {
+    "agent_prompt": "You review documentation changes only.",
+    "apple": "\nApple apps (Swift and SwiftUI):\n- Write Swift 6 with SwiftUI for the platforms the app supports: iOS, iPadOS, macOS and watchOS. Keep shared code in shared files; put platform-specific code in `#if os(...)` blocks or per-platform folders.\n- XcodeGen makes the Xcode project from `project.yml`: change targets, files, build settings and Info.plist keys there. Never edit `.xcodeproj` or `.pbxproj` files; they are regenerated.\n- Check your work with apple_build: build, then test, for every platform the app supports. Look at the app with apple_screenshot on each kind of device (and in dark mode) before you call the work done.\n- Follow Apple's Human Interface Guidelines: system fonts and colors, Dynamic Type, Dark Mode, safe areas, accessibility labels and touch targets of at least 44 points. Use only public APIs.\n- Declare every use of personal data and device features: the usage description strings in Info.plist and the privacy manifest (PrivacyInfo.xcprivacy). Ask for permissions only when the feature is used.\n- Never put API keys, passwords or signing certificates into the app's code or project files.\n",
+    "attachments": "\nFiles the user attached to this task. Images marked as shown are part of the user's message; read the other files with read_file when the task needs them (read_file shows images too).\n- /work/repo/notes.txt (notes.txt, text/plain, 1.2 KB)\n",
+    "context": "Git: branch main, clean.\nRepo map: calc.py",
+    "conversation": "\nConversation so far: the user's earlier requests in this session and how they ended, oldest first, with notes on what came before them. It is background for the new request (what \"it\" or \"the page\" refers to, what was agreed), not a task.\n<notes>\nThe user prefers short answers.\n</notes>\n<turn>\nUser: fix add()\nResult (done): fixed\n</turn>\n",
+    "criterion": "add() returns the sum of its arguments",
+    "cwd": "/work/repo",
+    "date": "2026-01-02",
+    "deferred_tools": "More tools are available but not loaded. To use one, call tool_search with words describing it; the matching tools are then added to your tool list.\n- mcp__demo__search\n- mcp__demo__fetch\n",
+    "diff": "--- a/calc.py\n+++ b/calc.py\n@@ -3 +3 @@\n-    return a - b\n+    return a + b",
+    "failure": "step 1 failed: test_add still fails",
+    "files": "- /work/repo/notes.txt (notes.txt, text/plain, 1.2 KB)",
+    "material": "Example material for the reviewer.",
+    "memory": "<memory path=\"AGENTS.md\" scope=\"project\">\nExample memory.\n</memory>",
+    "notes": "The user prefers short answers.",
+    "os": "Linux 6.1.0",
+    "page": "<html><body>add() returns a + b.</body></html>",
+    "plan": "[ ] 1. Fix add() in calc.py\n[ ] 2. Run the tests",
+    "query": "python add function",
+    "question": "What does add() return?",
+    "repo_map": "calc.py:\n  def add(a, b)\n  def multiply(a, b)",
+    "role": "coder",
+    "schema": "{\"type\": \"object\", \"properties\": {\"goal\": {\"type\": \"string\"}}}",
+    "shell": "bash",
+    "skills": "Skills: instructions for specific kinds of work. When your task matches a skill, read its file with read_file first and follow it.\n- review: Review a diff (.forge/skills/review/SKILL.md)\n- deploy: Ship it (deploy.md)\n",
+    "spec": "{\n  \"goal\": \"Fix add()\",\n  \"size\": \"trivial\"\n}",
+    "step": "Step 1: Fix add() in calc.py\nDone when: test_add passes",
+    "tools": "- mcp__demo__search\n- mcp__demo__fetch",
+    "transcript": "user: fix add()\nassistant: reading calc.py",
+    "turns": "<turn>\nUser: fix add()\nResult (done): fixed\n</turn>"
+  },
+  "source": "forge.prompts",
+  "version": "2026.10.10"
+}

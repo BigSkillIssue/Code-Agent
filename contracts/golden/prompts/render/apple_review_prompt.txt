@@ -1,0 +1,2 @@
+Review this request for an Apple app before anything is planned or built. Judge whether an app that does what it asks can pass App Store review, and name what it will need to pass (for example privacy declarations, in-app purchase or Sign in with Apple). The request:
+Example material for the reviewer.

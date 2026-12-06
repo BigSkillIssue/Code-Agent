@@ -1,0 +1,91 @@
+{
+  "api": "openai_chat",
+  "case": "rate_limit_wait_too_long",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "hi",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "retry-after above 60 seconds is not waited for: raised at once.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "messages": [
+            {
+              "content": "be brief",
+              "role": "system"
+            },
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ],
+          "model": "m",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/chat/completions"
+      },
+      "response": {
+        "body_lines": [
+          "{\"error\": {\"message\": \"slow\"}}"
+        ],
+        "headers": {
+          "content-type": "application/json",
+          "retry-after": "120"
+        },
+        "status": 429
+      }
+    }
+  ],
+  "expected": {
+    "error": {
+      "kind": "rate_limit",
+      "message": "HTTP 429: {\"error\": {\"message\": \"slow\"}}",
+      "retry_after_s": 120.0
+    },
+    "items": []
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "chat"
+  },
+  "sleeps": []
+}

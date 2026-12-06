@@ -1,0 +1,90 @@
+{
+  "api": "openai_chat",
+  "case": "insufficient_quota_is_auth",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "hi",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "429 with insufficient_quota is auth, not a retry.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "messages": [
+            {
+              "content": "be brief",
+              "role": "system"
+            },
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ],
+          "model": "m",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/chat/completions"
+      },
+      "response": {
+        "body_lines": [
+          "{\"error\": {\"code\": \"insufficient_quota\", \"message\": \"billing\"}}"
+        ],
+        "headers": {
+          "content-type": "application/json"
+        },
+        "status": 429
+      }
+    }
+  ],
+  "expected": {
+    "error": {
+      "kind": "auth",
+      "message": "HTTP 429: {\"error\": {\"code\": \"insufficient_quota\", \"message\": \"billing\"}}",
+      "retry_after_s": null
+    },
+    "items": []
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "chat"
+  },
+  "sleeps": []
+}

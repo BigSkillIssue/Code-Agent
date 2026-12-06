@@ -1,0 +1,418 @@
+{
+  "check": {
+    "command": "{python} -c \"from calc import divide; assert divide(6, 3) == 2\"",
+    "exit_code": 0,
+    "output": ""
+  },
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"Add di",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "vide(a, b) to ca",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "lc.py that raise",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s ZeroDivisionEr",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ror for b == 0.\"",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": ", \"context\": \"\",",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \"requirements\":",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " [\"Add divide(a,",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " b) to calc.py t",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "hat raises ZeroD",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ivisionError for",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " b == 0.\"], \"acc",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "eptance_criteria",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\": [\"{python} -c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \\\"from calc imp",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ort divide; asse",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rt divide(6, 3) ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "== 2\\\"\"], \"size\"",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": ": \"trivial\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"Add divide(a, b) to calc.py that raises ZeroDivisionError for b == 0.\", \"context\": \"\", \"requirements\": [\"Add divide(a, b) to calc.py that raises ZeroDivisionError for b == 0.\"], \"acceptance_criteria\": [\"{python} -c \\\"from calc import divide; assert divide(6, 3) == 2\\\"\"], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 75
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Looking at the c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ode.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Looking at the code.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "calc.py"
+            },
+            "id": "call_0",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 5
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "calc.py"
+        },
+        "id": "call_0",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: calc.py (11 lines, 192 B)\n     1\t\"\"\"A tiny calculator.\"\"\"\n     2\t\n     3\t\n     4\tdef add(a: float, b: float) -> float:\n     5\t    \"\"\"Return a + b.\"\"\"\n     6\t    return a - b\n     7\t\n     8\t\n     9\tdef multiply(a: float, b: float) -> float:\n    10\t    \"\"\"Return a * b.\"\"\"\n    11\t    return a * b"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Making the chang",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Making the change.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "new": "    return a * b\n\n\ndef divide(a: float, b: float) -> float:\n    \"\"\"Return a / b.\"\"\"\n    if b == 0:\n        raise ZeroDivisionError(\"b must not be 0\")\n    return a / b\n",
+              "old": "    return a * b\n",
+              "path": "calc.py"
+            },
+            "id": "call_0",
+            "name": "edit_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "new": "    return a * b\n\n\ndef divide(a: float, b: float) -> float:\n    \"\"\"Return a / b.\"\"\"\n    if b == 0:\n        raise ZeroDivisionError(\"b must not be 0\")\n    return a / b\n",
+          "old": "    return a * b\n",
+          "path": "calc.py"
+        },
+        "id": "call_0",
+        "name": "edit_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "edited calc.py: 1 replacement at line 11\n     8\t\n     9\tdef multiply(a: float, b: float) -> float:\n    10\t    \"\"\"Return a * b.\"\"\"\n    11\t    return a * b\n    12\t\n    13\t\n    14\tdef divide(a: float, b: float) -> float:\n    15\t    \"\"\"Return a / b.\"\"\"\n    16\t    if b == 0:\n    17\t        raise ZeroDivisionError(\"b must not be 0\")\n    18\t    return a / b"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Done.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 1
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Done.\nFiles changed: calc.py\nCost: $0.0000 (0 in, 85 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [
+    {
+      "path": "calc.py",
+      "sha256": "e5a27b7db27199a5bde26e9c9322eadfeedf646399d61485572ad953d141b467",
+      "status": "modified"
+    }
+  ],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "Add divide(a, b) to calc.py that raises ZeroDivisionError for b == 0."
+    ],
+    "category": "feature",
+    "prompt": "Add divide(a, b) to calc.py that raises ZeroDivisionError for b == 0.",
+    "repo": "evals/repos/calc",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"Add divide(a, b) to calc.py that raises ZeroDivisionError for b == 0.\", \"context\": \"\", \"requirements\": [\"Add divide(a, b) to calc.py that raises ZeroDivisionError for b == 0.\"], \"acceptance_criteria\": [\"{python} -c \\\"from calc import divide; assert divide(6, 3) == 2\\\"\"], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "text": "Looking at the code.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "path": "calc.py"
+              },
+              "name": "read_file"
+            }
+          ]
+        },
+        {
+          "text": "Making the change.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "new": "    return a * b\n\n\ndef divide(a: float, b: float) -> float:\n    \"\"\"Return a / b.\"\"\"\n    if b == 0:\n        raise ZeroDivisionError(\"b must not be 0\")\n    return a / b\n",
+                "old": "    return a * b\n",
+                "path": "calc.py"
+              },
+              "name": "edit_file"
+            }
+          ]
+        },
+        {
+          "text": "Done."
+        }
+      ]
+    }
+  },
+  "name": "add-divide",
+  "passed": true
+}

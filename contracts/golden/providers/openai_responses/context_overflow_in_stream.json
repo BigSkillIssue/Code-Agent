@@ -1,0 +1,96 @@
+{
+  "api": "openai_responses",
+  "case": "context_overflow_in_stream",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "hi",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "response.failed with a context error inside a 200 stream.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "input": [
+            {
+              "content": [
+                {
+                  "text": "hi",
+                  "type": "input_text"
+                }
+              ],
+              "role": "user"
+            }
+          ],
+          "instructions": "be brief",
+          "model": "m",
+          "store": false,
+          "stream": true
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/responses"
+      },
+      "response": {
+        "body_lines": [
+          "event: response.failed",
+          "data: {\"type\": \"response.failed\", \"response\": {\"error\": {\"code\": \"context_length_exceeded\", \"message\": \"too long\"}}}",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": {
+      "kind": "context_overflow",
+      "message": "{\"code\": \"context_length_exceeded\", \"message\": \"too long\"}",
+      "retry_after_s": null
+    },
+    "items": []
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "responses"
+  },
+  "sleeps": []
+}

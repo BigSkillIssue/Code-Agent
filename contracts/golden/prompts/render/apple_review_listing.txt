@@ -1,0 +1,2 @@
+Review the App Store listing Forge drafted for the approved app. Compare it with the project and the screenshots, and judge it against the rules for metadata (2.3: accurate, nothing the app lacks, a fitting name, subtitle and keywords, no other apps' names or trademarks), privacy (5.1: are the privacy answers true to the code?) and the age rating. The listing:
+Example material for the reviewer.

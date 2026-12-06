@@ -1,0 +1,32 @@
+import SwiftUI
+
+/// The app's only screen: a number that counts taps.
+struct ContentView: View {
+    @State private var counter = Counter()
+
+    var body: some View {
+        VStack(spacing: 12) {
+            Text(counter.count, format: .number)
+                .font(.system(.largeTitle, design: .rounded, weight: .bold))
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .accessibilityLabel(Text("Count: \(counter.count)"))
+            Button("Count", systemImage: "plus") {
+                withAnimation { counter.increment() }
+            }
+            .buttonStyle(.borderedProminent)
+            Button("Reset", role: .destructive) {
+                withAnimation { counter.reset() }
+            }
+            .disabled(counter.count == 0)
+        }
+        .padding()
+        #if os(macOS)
+        .frame(minWidth: 240, minHeight: 180)
+        #endif
+    }
+}
+
+#Preview {
+    ContentView()
+}

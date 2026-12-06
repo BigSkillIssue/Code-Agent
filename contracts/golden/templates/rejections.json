@@ -1,0 +1,183 @@
+{
+  "app_names": [
+    {
+      "input": [
+        "Bad_Name"
+      ],
+      "problem": "'Bad_Name' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        ""
+      ],
+      "problem": "'' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "problem": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        "1abc"
+      ],
+      "problem": "'1abc' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        "-x"
+      ],
+      "problem": "'-x' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        "tally notes"
+      ],
+      "problem": "'tally notes' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        "UPPER"
+      ],
+      "problem": "'UPPER' is not a product name: lowercase letters, digits and dashes, 1-40 long"
+    },
+    {
+      "input": [
+        "ok-name"
+      ],
+      "problem": null
+    },
+    {
+      "input": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "problem": null
+    }
+  ],
+  "app_titles": [
+    {
+      "input": [
+        ""
+      ],
+      "problem": "'' is not a title: letters, digits, spaces and dashes, 1-60 long"
+    },
+    {
+      "input": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "problem": "'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' is not a title: letters, digits, spaces and dashes, 1-60 long"
+    },
+    {
+      "input": [
+        "-Lead"
+      ],
+      "problem": "'-Lead' is not a title: letters, digits, spaces and dashes, 1-60 long"
+    },
+    {
+      "input": [
+        "Bad_Title"
+      ],
+      "problem": "'Bad_Title' is not a title: letters, digits, spaces and dashes, 1-60 long"
+    },
+    {
+      "input": [
+        "Tally & Co"
+      ],
+      "problem": "'Tally & Co' is not a title: letters, digits, spaces and dashes, 1-60 long"
+    },
+    {
+      "input": [
+        "Ok Title"
+      ],
+      "problem": null
+    },
+    {
+      "input": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "problem": null
+    }
+  ],
+  "apple_bundle_ids": [
+    {
+      "input": [
+        "com.example.tally"
+      ],
+      "problem": null
+    },
+    {
+      "input": [
+        "tally"
+      ],
+      "problem": "use reverse domain parts of letters, digits and hyphens (e.g. com.example.tally)"
+    },
+    {
+      "input": [
+        "com..x"
+      ],
+      "problem": "use reverse domain parts of letters, digits and hyphens (e.g. com.example.tally)"
+    },
+    {
+      "input": [
+        "com.exa mple.x"
+      ],
+      "problem": "use reverse domain parts of letters, digits and hyphens (e.g. com.example.tally)"
+    },
+    {
+      "input": [
+        "com.example.t-1"
+      ],
+      "problem": null
+    }
+  ],
+  "apple_names": [
+    {
+      "input": [
+        "Tally"
+      ],
+      "problem": null
+    },
+    {
+      "input": [
+        "1Tally"
+      ],
+      "problem": "use a letter followed by letters and digits, at most 30 (e.g. Tally or MyApp2)"
+    },
+    {
+      "input": [
+        "Tal-ly"
+      ],
+      "problem": "use a letter followed by letters and digits, at most 30 (e.g. Tally or MyApp2)"
+    },
+    {
+      "input": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "problem": "use a letter followed by letters and digits, at most 30 (e.g. Tally or MyApp2)"
+    },
+    {
+      "input": [
+        "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      ],
+      "problem": null
+    }
+  ],
+  "write_app": [
+    {
+      "case": "unknown_feature",
+      "error": "ValueError",
+      "message": "no such feature: nope"
+    },
+    {
+      "case": "unknown_features_sorted",
+      "error": "ValueError",
+      "message": "no such feature: aaa, zzz"
+    },
+    {
+      "case": "folder_not_empty",
+      "error": "FileExistsError",
+      "message": "<folder> already exists and is not empty"
+    }
+  ]
+}

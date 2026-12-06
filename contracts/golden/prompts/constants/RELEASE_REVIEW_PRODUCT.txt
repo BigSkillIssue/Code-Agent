@@ -1,0 +1,1 @@
+Review the finished product before it goes live. Read forge.app.toml, the server's routes, models and settings, the web client's pages and the README, and look at every screenshot. Judge what the product does now, not what it was meant to do. The results of its fixed checks (forge app check):

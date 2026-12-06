@@ -1,0 +1,42 @@
+import Observation
+import StoreKit
+
+/// In-app purchases with StoreKit 2: an iPhone app sells digital goods through Apple (App Store
+/// Review Guideline 3.1.1), never through a web checkout. Add the products in App Store
+/// Connect with these ids; the server learns of purchases from Apple's notifications.
+@MainActor
+@Observable
+final class Store {
+    static let productIDs = ["com.example.tallynotes.pro"]
+
+    private(set) var products: [Product] = []
+    private(set) var purchased: Set<String> = []
+
+    /// Loads the products and what was bought, then follows purchases made elsewhere.
+    func start() async {
+        products = (try? await Product.products(for: Self.productIDs)) ?? []
+        for await result in Transaction.currentEntitlements {
+            await take(result)
+        }
+        for await result in Transaction.updates {
+            await take(result)
+        }
+    }
+
+    func buy(_ product: Product) async throws {
+        if case .success(let result) = try await product.purchase() {
+            await take(result)
+        }
+    }
+
+    /// Apple's signed word for a purchase; unverified ones unlock nothing.
+    private func take(_ result: VerificationResult<Transaction>) async {
+        guard case .verified(let transaction) = result else { return }
+        if transaction.revocationDate == nil {
+            purchased.insert(transaction.productID)
+        } else {
+            purchased.remove(transaction.productID)
+        }
+        await transaction.finish()
+    }
+}

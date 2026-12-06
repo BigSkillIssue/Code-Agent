@@ -1,0 +1,9 @@
+import Foundation
+
+/// Where the product's server runs. Every release goes to staging first; the App Store build
+/// talks to production. The client itself is generated into Shared/API (../generate-api.sh):
+/// `Client(serverURL: APIServer.staging, transport: URLSessionTransport())`.
+enum APIServer {
+    static let staging = URL(string: "https://tally-notes.staging.apps.example.com")!
+    static let production = URL(string: "https://tally-notes.apps.example.com")!
+}
