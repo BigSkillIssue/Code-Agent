@@ -76,7 +76,8 @@ Python **3.12+**, **uv** workspace (`packages/sandbox`, `packages/server`, `pack
 
 Frontend (`frontend/`, npm): react, react-dom, react-router-dom, zustand, react-markdown, remark-gfm,
 highlight.js, @uiw/react-codemirror and language packs, diff, @xterm/xterm, @xterm/addon-fit, lucide-react,
-tailwindcss, vite, typescript, vitest, @testing-library/react, jsdom.
+tailwindcss, vite, typescript, vitest, @testing-library/react, jsdom. Black-box suite (`blackbox/`, migration): typescript, vitest,
+@types/node (approved 2026-12-06).
 
 External programs: `git` and `docker` (or `podman`) on the server; inside the sandbox image: Python, git,
 node, ripgrep; on a Mac worker: Xcode, XcodeGen, `tart` and `softnet` (Cirrus Labs); on a host worker:
