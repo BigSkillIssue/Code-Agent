@@ -1,0 +1,20 @@
+{
+  "name": "forge-web-blackbox",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Black-box tests for Forge Web: start a server by command and speak only HTTP and WebSocket to it.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "gate": "tsc --noEmit && vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.8.3",
+    "vitest": "4.1.12"
+  }
+}

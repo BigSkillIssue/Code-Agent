@@ -62,6 +62,31 @@ jobs:
       - name: Build
         run: npm run build
 
+  blackbox:
+    # The language-neutral black-box suite (UMBAU UW01): starts the Python server by command and
+    # speaks only HTTP and WebSocket to it; the TypeScript server must pass it too (phase 4).
+    name: black-box suite against the Python server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: forge-web/blackbox/package-lock.json
+      - name: Install the server
+        run: uv sync
+      - name: Install the suite
+        working-directory: forge-web/blackbox
+        run: npm ci
+      - name: Types and tests
+        working-directory: forge-web/blackbox
+        run: npm run gate
+
   docker:
     name: docker isolation (real containers)
     runs-on: ubuntu-latest
