@@ -1,0 +1,48 @@
+{
+  "description": "Change step statuses. Use finish_step to mark a step done.",
+  "name": "update_plan",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "explanation": {
+        "default": "",
+        "description": "Short reason, max 200 chars.",
+        "type": "string"
+      },
+      "updates": {
+        "description": "Status changes, 1-30.",
+        "items": {
+          "description": "A status change for one step.",
+          "properties": {
+            "note": {
+              "default": "",
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "todo",
+                "doing",
+                "failed",
+                "skipped"
+              ],
+              "type": "string"
+            },
+            "step_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "step_id",
+            "status"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "updates"
+    ],
+    "type": "object"
+  }
+}

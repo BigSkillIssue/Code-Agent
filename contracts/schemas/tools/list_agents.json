@@ -1,0 +1,9 @@
+{
+  "description": "List all agents in this session with status and usage.",
+  "name": "list_agents",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {},
+    "type": "object"
+  }
+}

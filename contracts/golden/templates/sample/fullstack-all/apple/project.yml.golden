@@ -1,0 +1,102 @@
+# The Xcode project is generated from this file (`xcodegen generate`; Forge does it before every
+# build). Change this file, never TallyNotes.xcodeproj.
+name: TallyNotes
+options:
+  minimumXcodeGenVersion: 2.41.0
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "17.0"
+    macOS: "14.0"
+    watchOS: "10.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    GENERATE_INFOPLIST_FILE: "YES"
+    INFOPLIST_KEY_CFBundleDisplayName: TallyNotes
+    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: "NO"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+packages:  # what the generated client of the server's API (Shared/API) needs to run
+  OpenAPIRuntime:
+    url: https://github.com/apple/swift-openapi-runtime
+    from: 1.7.0
+  OpenAPIURLSession:
+    url: https://github.com/apple/swift-openapi-urlsession
+    from: 1.0.2
+targets:
+  TallyNotes_iOS:
+    type: application
+    platform: iOS
+    productName: TallyNotes
+    sources: [Shared]
+    dependencies:
+      - target: TallyNotes_watchOS  # the Watch app ships inside the iPhone app
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+    settings:
+      base:
+        PRODUCT_NAME: TallyNotes  # with productName above: the app and its tests' host agree
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tallynotes
+        TARGETED_DEVICE_FAMILY: "1,2"
+        INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
+        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortraitUpsideDown"
+    scheme:
+      testTargets: [TallyNotes_iOSTests]
+  TallyNotes_macOS:
+    type: application
+    platform: macOS
+    productName: TallyNotes
+    sources: [Shared]
+    dependencies:
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+    entitlements:  # XcodeGen writes this file from these properties
+      path: macOS/TallyNotes.entitlements
+      properties:
+        com.apple.security.app-sandbox: true  # the Mac App Store requires the sandbox
+        com.apple.security.network.client: true  # the app talks to its server
+    settings:
+      base:
+        PRODUCT_NAME: TallyNotes
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tallynotes
+        ENABLE_HARDENED_RUNTIME: "YES"
+        INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+    scheme:
+      testTargets: [TallyNotes_macOSTests]
+  TallyNotes_watchOS:
+    type: application
+    platform: watchOS
+    productName: TallyNotesWatch
+    sources: [Shared]
+    dependencies:
+      - package: OpenAPIRuntime
+      - package: OpenAPIURLSession
+    settings:
+      base:
+        PRODUCT_NAME: TallyNotesWatch
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tallynotes.watchkitapp
+        INFOPLIST_KEY_WKCompanionAppBundleIdentifier: com.example.tallynotes
+        INFOPLIST_KEY_WKRunsIndependentlyOfCompanionApp: "YES"
+        SKIP_INSTALL: "YES"
+    scheme: {}
+  TallyNotes_iOSTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: TallyNotes_iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tallynotes.tests
+  TallyNotes_macOSTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources: [Tests]
+    dependencies:
+      - target: TallyNotes_macOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.example.tallynotes.tests

@@ -1,0 +1,25 @@
+{
+  "description": "A tool as the model sees it: name, description and JSON Schema of its arguments.",
+  "properties": {
+    "description": {
+      "title": "Description",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "parameters": {
+      "additionalProperties": true,
+      "title": "Parameters",
+      "type": "object"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "parameters"
+  ],
+  "title": "ToolSpec",
+  "type": "object"
+}

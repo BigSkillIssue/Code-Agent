@@ -1,0 +1,1 @@
+More tools are available but not loaded. To use one, call tool_search with words describing it; the matching tools are then added to your tool list.

@@ -1,0 +1,3 @@
+
+Your role: {role}. Instructions for this role, from its agent file:
+{agent_prompt}

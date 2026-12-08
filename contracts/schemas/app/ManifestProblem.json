@@ -1,0 +1,31 @@
+{
+  "description": "One thing wrong in a manifest, named by its field.",
+  "properties": {
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "line": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Line"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    }
+  },
+  "required": [
+    "field",
+    "message"
+  ],
+  "title": "ManifestProblem",
+  "type": "object"
+}

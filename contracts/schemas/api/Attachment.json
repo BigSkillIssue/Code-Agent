@@ -1,0 +1,29 @@
+{
+  "description": "A file attached to a message: where it is and what it is.",
+  "properties": {
+    "media_type": {
+      "default": "",
+      "title": "Media Type",
+      "type": "string"
+    },
+    "name": {
+      "default": "",
+      "title": "Name",
+      "type": "string"
+    },
+    "path": {
+      "title": "Path",
+      "type": "string"
+    },
+    "size": {
+      "default": 0,
+      "title": "Size",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "path"
+  ],
+  "title": "Attachment",
+  "type": "object"
+}

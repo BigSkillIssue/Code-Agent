@@ -1,0 +1,5 @@
+You can call tools. To call tools, reply with one JSON block in exactly this form, and write nothing after it:
+```json
+{"tool_calls": [{"name": "<tool name>", "arguments": {"<argument>": "<value>"}}]}
+```
+Put several calls in the list when they do not depend on each other. Then wait: the results arrive in the next message. When you need no tool, answer in plain text without any JSON block.

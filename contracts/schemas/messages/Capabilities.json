@@ -1,0 +1,57 @@
+{
+  "description": "What a model can do and what it costs.",
+  "properties": {
+    "context_window": {
+      "default": 32000,
+      "title": "Context Window",
+      "type": "integer"
+    },
+    "cost_in": {
+      "default": 0.0,
+      "title": "Cost In",
+      "type": "number"
+    },
+    "cost_out": {
+      "default": 0.0,
+      "title": "Cost Out",
+      "type": "number"
+    },
+    "max_output": {
+      "default": 4096,
+      "title": "Max Output",
+      "type": "integer"
+    },
+    "parallel_tools": {
+      "default": false,
+      "title": "Parallel Tools",
+      "type": "boolean"
+    },
+    "prompt_cache": {
+      "default": false,
+      "title": "Prompt Cache",
+      "type": "boolean"
+    },
+    "reasoning": {
+      "default": false,
+      "title": "Reasoning",
+      "type": "boolean"
+    },
+    "tools": {
+      "default": true,
+      "title": "Tools",
+      "type": "boolean"
+    },
+    "vision": {
+      "default": false,
+      "title": "Vision",
+      "type": "boolean"
+    },
+    "web_search": {
+      "default": false,
+      "title": "Web Search",
+      "type": "boolean"
+    }
+  },
+  "title": "Capabilities",
+  "type": "object"
+}

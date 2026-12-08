@@ -1,0 +1,3 @@
+Search the web once for the query below and stop. Do not answer the query yourself; the search results are all that is needed.
+
+Query: python add function

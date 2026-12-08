@@ -26,3 +26,11 @@ examples/plugin_demo/.forge/changes.log
 # Forge Web
 forge-web/frontend/node_modules/
 forge-web/packages/server/src/forge_web/static/
+
+# Subagent worktrees (migration, docs/UMBAU.md)
+.claude/worktrees/
+
+# TypeScript workspace (docs/UMBAU.md, card U04): dependencies, tsc output, probe binaries
+node_modules/
+ts/packages/*/dist/
+ts/build/

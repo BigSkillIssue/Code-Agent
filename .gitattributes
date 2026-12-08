@@ -4,3 +4,9 @@ src/forge/templates/** text=auto eol=lf
 src/forge/templates/**/*.jar binary
 # gofmt rejects CRLF, and the CI job runs it on Windows too.
 forge-web/go/**/*.go text eol=lf
+
+# Generated contracts are compared byte for byte by their tests (migration, docs/UMBAU.md).
+contracts/** text eol=lf
+
+# Biome checks formatting byte for byte, so the TypeScript workspace keeps LF on Windows checkouts too.
+ts/** text=auto eol=lf

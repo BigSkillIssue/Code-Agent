@@ -1,0 +1,59 @@
+{
+  "$defs": {
+    "Turn": {
+      "description": "One finished task of a conversation: what the user asked and how it ended (S76).",
+      "properties": {
+        "files": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Files",
+          "type": "array"
+        },
+        "ok": {
+          "default": true,
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "prompt": {
+          "title": "Prompt",
+          "type": "string"
+        },
+        "result": {
+          "title": "Result",
+          "type": "string"
+        },
+        "ts": {
+          "default": 0.0,
+          "title": "Ts",
+          "type": "number"
+        }
+      },
+      "required": [
+        "prompt",
+        "result"
+      ],
+      "title": "Turn",
+      "type": "object"
+    }
+  },
+  "description": "What a session's earlier tasks leave for the next one (S76).",
+  "properties": {
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    },
+    "turns": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Turn"
+      },
+      "title": "Turns",
+      "type": "array"
+    }
+  },
+  "title": "Conversation",
+  "type": "object"
+}

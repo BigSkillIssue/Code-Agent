@@ -1,0 +1,2 @@
+
+Conversation so far: the user's earlier requests in this session and how they ended, oldest first, with notes on what came before them. It is background for the new request (what "it" or "the page" refers to, what was agreed), not a task.

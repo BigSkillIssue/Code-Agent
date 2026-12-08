@@ -1,0 +1,45 @@
+{
+  "description": "Build, test or archive the Apple app with Xcode; reports errors, warnings and tests.",
+  "name": "apple_build",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "action": {
+        "default": "build",
+        "description": "build: compile; test: build and run the tests on a simulator; archive: a release archive for the App Store.",
+        "enum": [
+          "build",
+          "test",
+          "archive"
+        ],
+        "type": "string"
+      },
+      "platform": {
+        "description": "Where the app runs: ios (iPhone), ipados (iPad), macos (Mac) or watchos (Apple Watch).",
+        "enum": [
+          "ios",
+          "ipados",
+          "macos",
+          "watchos"
+        ],
+        "type": "string"
+      },
+      "scheme": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Xcode scheme; empty: the app's scheme for the platform."
+      }
+    },
+    "required": [
+      "platform"
+    ],
+    "type": "object"
+  }
+}

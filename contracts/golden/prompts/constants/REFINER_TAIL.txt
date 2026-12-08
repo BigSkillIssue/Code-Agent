@@ -1,0 +1,6 @@
+
+JSON schema of the specification:
+{schema}
+
+Project context:
+{context}

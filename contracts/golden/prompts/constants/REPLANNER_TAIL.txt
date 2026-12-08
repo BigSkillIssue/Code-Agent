@@ -1,0 +1,9 @@
+
+Task specification:
+{spec}
+
+Current plan:
+{plan}
+
+What failed:
+{failure}

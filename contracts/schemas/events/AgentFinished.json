@@ -1,0 +1,46 @@
+{
+  "description": "A background sub-agent ended; its report went to the parent's inbox.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "agent_finished",
+      "default": "agent_finished",
+      "title": "Kind",
+      "type": "string"
+    },
+    "report": {
+      "title": "Report",
+      "type": "string"
+    },
+    "role": {
+      "title": "Role",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "report",
+    "role",
+    "session_id",
+    "status",
+    "ts"
+  ],
+  "title": "AgentFinished",
+  "type": "object"
+}

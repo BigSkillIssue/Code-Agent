@@ -1,0 +1,31 @@
+{
+  "description": "Hand a research question to a researcher sub-agent; returns its report with sources.",
+  "name": "research",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "browser": {
+        "default": false,
+        "description": "Use a real browser with screenshots; only for pages that need JavaScript, interaction or a visual check.",
+        "type": "boolean"
+      },
+      "depth": {
+        "default": "normal",
+        "description": "normal: one focused question; deep: a broad comparison or many sources.",
+        "enum": [
+          "normal",
+          "deep"
+        ],
+        "type": "string"
+      },
+      "question": {
+        "description": "The question with everything the researcher needs: what you want to know, why, and constraints such as versions or platforms.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "question"
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,2 @@
+Files the user attached to this task. Images marked as shown are part of the user's message; read the other files with read_file when the task needs them (read_file shows images too).
+- /work/repo/notes.txt (notes.txt, text/plain, 1.2 KB)

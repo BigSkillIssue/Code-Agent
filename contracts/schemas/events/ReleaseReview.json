@@ -1,0 +1,118 @@
+{
+  "$defs": {
+    "ReleaseFinding": {
+      "description": "The release reviewer's judgement of one rulebook area (S66).",
+      "properties": {
+        "area": {
+          "title": "Area",
+          "type": "string"
+        },
+        "fix": {
+          "default": "",
+          "title": "Fix",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "rule": {
+          "default": "",
+          "title": "Rule",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "concern",
+            "violation"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "area",
+        "status",
+        "reason"
+      ],
+      "title": "ReleaseFinding",
+      "type": "object"
+    }
+  },
+  "description": "The release reviewer's verdict on the request, the plan or the finished product before it\nis hosted (S66).",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "areas": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Areas",
+      "type": "array"
+    },
+    "error": {
+      "default": "",
+      "title": "Error",
+      "type": "string"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ReleaseFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "kind": {
+      "const": "release_review",
+      "default": "release_review",
+      "title": "Kind",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "stage": {
+      "enum": [
+        "prompt",
+        "plan",
+        "product"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    },
+    "verdict": {
+      "enum": [
+        "ok",
+        "concern",
+        "violation"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "session_id",
+    "stage",
+    "summary",
+    "ts",
+    "verdict"
+  ],
+  "title": "ReleaseReview",
+  "type": "object"
+}

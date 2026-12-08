@@ -1,0 +1,36 @@
+{
+  "description": "A chunk of streamed model text.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "model_delta",
+      "default": "model_delta",
+      "title": "Kind",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "session_id",
+    "text",
+    "ts"
+  ],
+  "title": "ModelDelta",
+  "type": "object"
+}

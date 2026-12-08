@@ -1,0 +1,25 @@
+{
+  "description": "Show a folder as a tree, skipping ignored files.",
+  "name": "list_dir",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "depth": {
+        "default": 2,
+        "description": "How many levels deep (1-5).",
+        "type": "integer"
+      },
+      "path": {
+        "default": ".",
+        "description": "Folder to list.",
+        "type": "string"
+      },
+      "show_hidden": {
+        "default": false,
+        "description": "Include dotfiles and ignored files.",
+        "type": "boolean"
+      }
+    },
+    "type": "object"
+  }
+}

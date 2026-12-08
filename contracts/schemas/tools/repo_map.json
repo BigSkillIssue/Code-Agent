@@ -1,0 +1,25 @@
+{
+  "description": "Outline of the most important files with their classes, functions and signatures.",
+  "name": "repo_map",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "include_private": {
+        "default": false,
+        "description": "Include names starting with '_'.",
+        "type": "boolean"
+      },
+      "max_tokens": {
+        "default": 2000,
+        "description": "Size budget for the map (200-20000).",
+        "type": "integer"
+      },
+      "path": {
+        "default": ".",
+        "description": "Folder to map.",
+        "type": "string"
+      }
+    },
+    "type": "object"
+  }
+}

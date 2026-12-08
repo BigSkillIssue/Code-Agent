@@ -1,0 +1,88 @@
+{
+  "api": "openai_chat",
+  "case": "error_event_overloaded",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "hi",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "An 'overloaded' error object in the stream (no retries left).",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "messages": [
+            {
+              "content": "be brief",
+              "role": "system"
+            },
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ],
+          "model": "m",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/chat/completions"
+      },
+      "response": {
+        "body_lines": [
+          "data: {\"error\": {\"message\": \"server overloaded\"}}",
+          "",
+          "data: [DONE]",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": {
+      "kind": "overloaded",
+      "message": "{\"message\": \"server overloaded\"}",
+      "retry_after_s": null
+    },
+    "items": []
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [],
+    "wire": "chat"
+  },
+  "sleeps": []
+}

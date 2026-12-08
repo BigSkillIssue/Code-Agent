@@ -1,0 +1,64 @@
+{
+  "description": "A command to run: an argv list, or a script for a persistent shell.",
+  "properties": {
+    "argv": {
+      "anyOf": [
+        {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Argv"
+    },
+    "cwd": {
+      "title": "Cwd",
+      "type": "string"
+    },
+    "env": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "default": {},
+      "title": "Env",
+      "type": "object"
+    },
+    "script": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Script"
+    },
+    "shell": {
+      "default": "none",
+      "enum": [
+        "bash",
+        "powershell",
+        "none"
+      ],
+      "title": "Shell",
+      "type": "string"
+    },
+    "timeout_s": {
+      "default": 120,
+      "title": "Timeout S",
+      "type": "number"
+    }
+  },
+  "required": [
+    "cwd"
+  ],
+  "title": "Command",
+  "type": "object"
+}

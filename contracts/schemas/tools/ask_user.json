@@ -1,0 +1,63 @@
+{
+  "description": "Ask the user questions whose answers change the result. Never ask what you can find in the repo.",
+  "name": "ask_user",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "questions": {
+        "description": "1-4 questions, most important first.",
+        "items": {
+          "description": "A question as the model writes it (validated into plan.Question).",
+          "properties": {
+            "default": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null
+            },
+            "kind": {
+              "enum": [
+                "choice",
+                "multi",
+                "text",
+                "confirm"
+              ],
+              "type": "string"
+            },
+            "options": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "text": {
+              "maxLength": 300,
+              "type": "string"
+            },
+            "why": {
+              "maxLength": 120,
+              "type": "string"
+            }
+          },
+          "required": [
+            "text",
+            "kind",
+            "why"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "questions"
+    ],
+    "type": "object"
+  }
+}

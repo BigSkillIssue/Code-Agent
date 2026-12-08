@@ -1,0 +1,12 @@
+// swift-tools-version: 5.9
+// The generator generate-api.sh runs; the app itself does not depend on this package.
+import PackageDescription
+
+let package = Package(
+    name: "APIGenerator",
+    platforms: [.macOS(.v13)],
+    dependencies: [
+        .package(url: "https://github.com/apple/swift-openapi-generator", from: "1.7.0"),
+    ],
+    targets: [.target(name: "APIGenerator")]  // empty: SwiftPM wants one to run the generator
+)

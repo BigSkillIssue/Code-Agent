@@ -1,0 +1,72 @@
+{
+  "description": "One small, verifiable unit of work in a plan.",
+  "properties": {
+    "attempts": {
+      "default": 0,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "check": {
+      "title": "Check",
+      "type": "string"
+    },
+    "depends_on": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Depends On",
+      "type": "array"
+    },
+    "detail": {
+      "title": "Detail",
+      "type": "string"
+    },
+    "files": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Files",
+      "type": "array"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "notes": {
+      "default": "",
+      "title": "Notes",
+      "type": "string"
+    },
+    "role": {
+      "default": "coder",
+      "title": "Role",
+      "type": "string"
+    },
+    "status": {
+      "default": "todo",
+      "enum": [
+        "todo",
+        "doing",
+        "done",
+        "failed",
+        "skipped"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "detail",
+    "check"
+  ],
+  "title": "Step",
+  "type": "object"
+}

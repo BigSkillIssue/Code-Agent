@@ -1,0 +1,42 @@
+{
+  "description": "Write your todo list for multi-step work; the user sees it live.",
+  "name": "todo_write",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "todos": {
+        "description": "The whole list, in order; it replaces the previous one. At most one item in_progress.",
+        "items": {
+          "description": "One item of an agent's todo list.",
+          "properties": {
+            "active_form": {
+              "default": "",
+              "type": "string"
+            },
+            "content": {
+              "type": "string"
+            },
+            "status": {
+              "enum": [
+                "pending",
+                "in_progress",
+                "completed"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "content",
+            "status"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "todos"
+    ],
+    "type": "object"
+  }
+}

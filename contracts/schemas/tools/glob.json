@@ -1,0 +1,32 @@
+{
+  "description": "Find files by name pattern, newest first.",
+  "name": "glob",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "include_ignored": {
+        "default": false,
+        "description": "Also match gitignored files.",
+        "type": "boolean"
+      },
+      "limit": {
+        "default": 100,
+        "description": "Maximum results (max 1000).",
+        "type": "integer"
+      },
+      "path": {
+        "default": ".",
+        "description": "Folder to search in.",
+        "type": "string"
+      },
+      "pattern": {
+        "description": "Glob like '**/*.py' or 'src/**/*.{ts,tsx}'.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "pattern"
+    ],
+    "type": "object"
+  }
+}

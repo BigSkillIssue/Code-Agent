@@ -1,0 +1,29 @@
+{
+  "description": "One item of an agent's todo list.",
+  "properties": {
+    "active_form": {
+      "default": "",
+      "title": "Active Form",
+      "type": "string"
+    },
+    "content": {
+      "title": "Content",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "in_progress",
+        "completed"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "content",
+    "status"
+  ],
+  "title": "Todo",
+  "type": "object"
+}

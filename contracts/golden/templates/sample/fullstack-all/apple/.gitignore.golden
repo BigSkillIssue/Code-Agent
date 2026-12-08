@@ -1,0 +1,7 @@
+# generated from project.yml
+*.xcodeproj/
+DerivedData/
+build/
+xcuserdata/
+.DS_Store
+APIGenerator/.build/

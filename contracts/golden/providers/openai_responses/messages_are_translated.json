@@ -1,0 +1,175 @@
+{
+  "api": "openai_responses",
+  "case": "messages_are_translated",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": 50,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "read a.py",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      {
+        "parts": [
+          {
+            "text": "reading",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "a.py"
+            },
+            "id": "c1",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      {
+        "parts": [],
+        "reasoning": null,
+        "role": "tool",
+        "tool_calls": [],
+        "tool_result": {
+          "call_id": "c1",
+          "code": null,
+          "images": [],
+          "ok": true,
+          "spill_path": null,
+          "text": "1\tprint()"
+        }
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "s",
+    "temperature": 0.2,
+    "tools": []
+  },
+  "description": "History with a tool call and result; max_output_tokens and temperature.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "input": [
+            {
+              "content": [
+                {
+                  "text": "read a.py",
+                  "type": "input_text"
+                }
+              ],
+              "role": "user"
+            },
+            {
+              "content": "reading",
+              "role": "assistant"
+            },
+            {
+              "arguments": "{\"path\": \"a.py\"}",
+              "call_id": "c1",
+              "name": "read_file",
+              "type": "function_call"
+            },
+            {
+              "call_id": "c1",
+              "output": "1\tprint()",
+              "type": "function_call_output"
+            }
+          ],
+          "instructions": "s",
+          "max_output_tokens": 50,
+          "model": "m",
+          "store": false,
+          "stream": true,
+          "temperature": 0.2
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/responses"
+      },
+      "response": {
+        "body_lines": [
+          "event: response.output_text.delta",
+          "data: {\"type\": \"response.output_text.delta\", \"output_index\": 0, \"delta\": \"ok\"}",
+          "",
+          "event: response.completed",
+          "data: {\"type\": \"response.completed\", \"response\": {\"status\": \"completed\", \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"input_tokens_details\": {\"cached_tokens\": 0}}}}",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": null,
+    "items": [
+      {
+        "delta": "ok",
+        "done": null,
+        "tool_call": null,
+        "usage": null
+      },
+      {
+        "delta": "",
+        "done": {
+          "parts": [
+            {
+              "text": "ok",
+              "type": "text"
+            }
+          ],
+          "reasoning": null,
+          "role": "assistant",
+          "tool_calls": [],
+          "tool_result": null
+        },
+        "tool_call": null,
+        "usage": {
+          "cached_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    ]
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "responses"
+  },
+  "sleeps": []
+}

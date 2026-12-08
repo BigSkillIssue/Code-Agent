@@ -1,0 +1,22 @@
+{
+  "description": "The user's answer to one question.",
+  "properties": {
+    "question_index": {
+      "title": "Question Index",
+      "type": "integer"
+    },
+    "values": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Values",
+      "type": "array"
+    }
+  },
+  "required": [
+    "question_index",
+    "values"
+  ],
+  "title": "Answer",
+  "type": "object"
+}

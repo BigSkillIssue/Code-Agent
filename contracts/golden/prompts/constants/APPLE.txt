@@ -1,0 +1,8 @@
+
+Apple apps (Swift and SwiftUI):
+- Write Swift 6 with SwiftUI for the platforms the app supports: iOS, iPadOS, macOS and watchOS. Keep shared code in shared files; put platform-specific code in `#if os(...)` blocks or per-platform folders.
+- XcodeGen makes the Xcode project from `project.yml`: change targets, files, build settings and Info.plist keys there. Never edit `.xcodeproj` or `.pbxproj` files; they are regenerated.
+- Check your work with apple_build: build, then test, for every platform the app supports. Look at the app with apple_screenshot on each kind of device (and in dark mode) before you call the work done.
+- Follow Apple's Human Interface Guidelines: system fonts and colors, Dynamic Type, Dark Mode, safe areas, accessibility labels and touch targets of at least 44 points. Use only public APIs.
+- Declare every use of personal data and device features: the usage description strings in Info.plist and the privacy manifest (PrivacyInfo.xcprivacy). Ask for permissions only when the feature is used.
+- Never put API keys, passwords or signing certificates into the app's code or project files.

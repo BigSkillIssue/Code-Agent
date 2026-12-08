@@ -1,0 +1,32 @@
+{
+  "description": "Read output of a background job and report whether it is still running.",
+  "name": "job_output",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "job_id": {
+        "description": "Job id, e.g. 'j3'.",
+        "type": "string"
+      },
+      "max_lines": {
+        "default": 400,
+        "description": "Maximum lines to return (max 2000).",
+        "type": "integer"
+      },
+      "since_line": {
+        "default": 0,
+        "description": "First line to return (0-based).",
+        "type": "integer"
+      },
+      "wait_s": {
+        "default": 0,
+        "description": "Wait up to this long for new output or exit (max 30).",
+        "type": "number"
+      }
+    },
+    "required": [
+      "job_id"
+    ],
+    "type": "object"
+  }
+}

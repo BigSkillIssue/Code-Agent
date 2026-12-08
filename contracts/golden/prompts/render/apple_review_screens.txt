@@ -1,0 +1,2 @@
+Screenshots of the app, one per device and appearance, in this order:
+Example material for the reviewer.

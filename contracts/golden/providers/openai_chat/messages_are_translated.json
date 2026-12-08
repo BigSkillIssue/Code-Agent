@@ -1,0 +1,194 @@
+{
+  "api": "openai_chat",
+  "case": "messages_are_translated",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": 50,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "read a.py",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      {
+        "parts": [
+          {
+            "text": "reading",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "a.py"
+            },
+            "id": "c1",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      {
+        "parts": [],
+        "reasoning": null,
+        "role": "tool",
+        "tool_calls": [],
+        "tool_result": {
+          "call_id": "c1",
+          "code": null,
+          "images": [],
+          "ok": true,
+          "spill_path": null,
+          "text": "1\tprint()"
+        }
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "s",
+    "temperature": 0.2,
+    "tools": [
+      {
+        "description": "d",
+        "name": "read_file",
+        "parameters": {
+          "type": "object"
+        }
+      }
+    ]
+  },
+  "description": "History with a tool call and result; max_tokens on a non-OpenAI host.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "max_tokens": 50,
+          "messages": [
+            {
+              "content": "s",
+              "role": "system"
+            },
+            {
+              "content": "read a.py",
+              "role": "user"
+            },
+            {
+              "content": "reading",
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{\"path\": \"a.py\"}",
+                    "name": "read_file"
+                  },
+                  "id": "c1",
+                  "type": "function"
+                }
+              ]
+            },
+            {
+              "content": "1\tprint()",
+              "role": "tool",
+              "tool_call_id": "c1"
+            }
+          ],
+          "model": "m",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          },
+          "temperature": 0.2,
+          "tools": [
+            {
+              "function": {
+                "description": "d",
+                "name": "read_file",
+                "parameters": {
+                  "type": "object"
+                }
+              },
+              "type": "function"
+            }
+          ]
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/chat/completions"
+      },
+      "response": {
+        "body_lines": [
+          "data: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"ok\"}, \"finish_reason\": \"stop\"}]}",
+          "",
+          "data: [DONE]",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": null,
+    "items": [
+      {
+        "delta": "ok",
+        "done": null,
+        "tool_call": null,
+        "usage": null
+      },
+      {
+        "delta": "",
+        "done": {
+          "parts": [
+            {
+              "text": "ok",
+              "type": "text"
+            }
+          ],
+          "reasoning": null,
+          "role": "assistant",
+          "tool_calls": [],
+          "tool_result": null
+        },
+        "tool_call": null,
+        "usage": {
+          "cached_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    ]
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "chat"
+  },
+  "sleeps": []
+}

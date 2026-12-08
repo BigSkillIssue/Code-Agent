@@ -1,0 +1,91 @@
+{
+  "$defs": {
+    "Question": {
+      "description": "A clarifying question for the user.",
+      "properties": {
+        "default": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Default"
+        },
+        "kind": {
+          "enum": [
+            "choice",
+            "multi",
+            "text",
+            "confirm"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "options": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Options",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "kind",
+        "why"
+      ],
+      "title": "Question",
+      "type": "object"
+    }
+  },
+  "description": "Questions for the user; the answer arrives through the Renderer.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "question",
+      "default": "question",
+      "title": "Kind",
+      "type": "string"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/Question"
+      },
+      "title": "Questions",
+      "type": "array"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "questions",
+    "session_id",
+    "ts"
+  ],
+  "title": "QuestionAsked",
+  "type": "object"
+}

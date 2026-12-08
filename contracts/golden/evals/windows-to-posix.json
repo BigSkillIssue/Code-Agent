@@ -1,0 +1,523 @@
+{
+  "check": {
+    "command": "{python} -c \"from winpaths import to_posix; assert to_posix(r'C:\\Users\\me\\file.txt') == 'C:/Users/me/file.txt'; assert to_posix('/home/me/a.txt') == '/home/me/a.txt'\"",
+    "exit_code": 0,
+    "output": ""
+  },
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"Add to",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "_posix(path) tha",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "t turns Windows ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "paths like C:\\\\\\",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\\Users\\\\\\\\me\\\\\\\\",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "file.txt into C:",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "/Users/me/file.t",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "xt and leaves PO",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "SIX paths unchan",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ged.\", \"context\"",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": ": \"\", \"requireme",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "nts\": [\"Add to_p",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "osix(path) that ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "turns Windows pa",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ths like C:\\\\\\\\U",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "sers\\\\\\\\me\\\\\\\\fi",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "le.txt into C:/U",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "sers/me/file.txt",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " and leaves POSI",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "X paths unchange",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "d.\"], \"acceptanc",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e_criteria\": [\"{",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "python} -c \\\"fro",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "m winpaths impor",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "t to_posix; asse",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rt to_posix(r'C:",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\\\\Users\\\\me\\\\fil",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e.txt') == 'C:/U",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "sers/me/file.txt",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "'; assert to_pos",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ix('/home/me/a.t",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "xt') == '/home/m",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e/a.txt'\\\"\"], \"s",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ize\": \"trivial\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"Add to_posix(path) that turns Windows paths like C:\\\\\\\\Users\\\\\\\\me\\\\\\\\file.txt into C:/Users/me/file.txt and leaves POSIX paths unchanged.\", \"context\": \"\", \"requirements\": [\"Add to_posix(path) that turns Windows paths like C:\\\\\\\\Users\\\\\\\\me\\\\\\\\file.txt into C:/Users/me/file.txt and leaves POSIX paths unchanged.\"], \"acceptance_criteria\": [\"{python} -c \\\"from winpaths import to_posix; assert to_posix(r'C:\\\\Users\\\\me\\\\file.txt') == 'C:/Users/me/file.txt'; assert to_posix('/home/me/a.txt') == '/home/me/a.txt'\\\"\"], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 136
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Looking at the c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ode.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Looking at the code.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "winpaths.py"
+            },
+            "id": "call_0",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 5
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "winpaths.py"
+        },
+        "id": "call_0",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: winpaths.py (17 lines, 463 B)\n     1\t\"\"\"Path helpers that must behave the same on Windows and POSIX.\"\"\"\n     2\t\n     3\t\n     4\tdef join_parts(*parts: str) -> str:\n     5\t    \"\"\"Join path parts with '/'.\"\"\"\n     6\t    return \"/\".join(parts)\n     7\t\n     8\t\n     9\tdef read_lines(path: str) -> list[str]:\n    10\t    \"\"\"The lines of a text file.\"\"\"\n    11\t    with open(path, encoding=\"utf-8\", newline=\"\") as handle:\n    12\t        return handle.read().split(\"\\n\")\n    13\t\n    14\t\n    15\tdef is_hidden(name: str) -> bool:\n    16\t    \"\"\"True for files a file browser hides.\"\"\"\n    17\t    return name.startswith(\".\")"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Making the chang",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Making the change.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "new": "def to_posix(path: str) -> str:\n    \"\"\"Forward slashes only: C:\\\\Users\\\\me -> C:/Users/me.\"\"\"\n    return path.replace(\"\\\\\", \"/\")\n\n\ndef read_lines(path: str) -> list[str]:",
+              "old": "def read_lines(path: str) -> list[str]:",
+              "path": "winpaths.py"
+            },
+            "id": "call_0",
+            "name": "edit_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "new": "def to_posix(path: str) -> str:\n    \"\"\"Forward slashes only: C:\\\\Users\\\\me -> C:/Users/me.\"\"\"\n    return path.replace(\"\\\\\", \"/\")\n\n\ndef read_lines(path: str) -> list[str]:",
+          "old": "def read_lines(path: str) -> list[str]:",
+          "path": "winpaths.py"
+        },
+        "id": "call_0",
+        "name": "edit_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "edited winpaths.py: 1 replacement at line 9\n     6\t    return \"/\".join(parts)\n     7\t\n     8\t\n     9\tdef to_posix(path: str) -> str:\n    10\t    \"\"\"Forward slashes only: C:\\\\Users\\\\me -> C:/Users/me.\"\"\"\n    11\t    return path.replace(\"\\\\\", \"/\")\n    12\t\n    13\t\n    14\tdef read_lines(path: str) -> list[str]:\n    15\t    \"\"\"The lines of a text file.\"\"\"\n    16\t    with open(path, encoding=\"utf-8\", newline=\"\") as handle:\n    17\t        return handle.read().split(\"\\n\")"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Done.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 1
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Done.\nFiles changed: winpaths.py\nCost: $0.0000 (0 in, 146 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [
+    {
+      "path": "winpaths.py",
+      "sha256": "09c77d1cb483f97bd1c8722efcbaf23357fc6854ac8e92129a963aee858ba58e",
+      "status": "modified"
+    }
+  ],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "Add to_posix(path) that turns Windows paths like C:\\\\Users\\\\me\\\\file.txt into C:/Users/me/file.txt and leaves POSIX paths unchanged."
+    ],
+    "category": "windows",
+    "prompt": "Add to_posix(path) that turns Windows paths like C:\\\\Users\\\\me\\\\file.txt into C:/Users/me/file.txt and leaves POSIX paths unchanged.",
+    "repo": "evals/repos/winpaths",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"Add to_posix(path) that turns Windows paths like C:\\\\\\\\Users\\\\\\\\me\\\\\\\\file.txt into C:/Users/me/file.txt and leaves POSIX paths unchanged.\", \"context\": \"\", \"requirements\": [\"Add to_posix(path) that turns Windows paths like C:\\\\\\\\Users\\\\\\\\me\\\\\\\\file.txt into C:/Users/me/file.txt and leaves POSIX paths unchanged.\"], \"acceptance_criteria\": [\"{python} -c \\\"from winpaths import to_posix; assert to_posix(r'C:\\\\Users\\\\me\\\\file.txt') == 'C:/Users/me/file.txt'; assert to_posix('/home/me/a.txt') == '/home/me/a.txt'\\\"\"], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "text": "Looking at the code.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "path": "winpaths.py"
+              },
+              "name": "read_file"
+            }
+          ]
+        },
+        {
+          "text": "Making the change.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "new": "def to_posix(path: str) -> str:\n    \"\"\"Forward slashes only: C:\\\\Users\\\\me -> C:/Users/me.\"\"\"\n    return path.replace(\"\\\\\", \"/\")\n\n\ndef read_lines(path: str) -> list[str]:",
+                "old": "def read_lines(path: str) -> list[str]:",
+                "path": "winpaths.py"
+              },
+              "name": "edit_file"
+            }
+          ]
+        },
+        {
+          "text": "Done."
+        }
+      ]
+    }
+  },
+  "name": "windows-to-posix",
+  "passed": true
+}

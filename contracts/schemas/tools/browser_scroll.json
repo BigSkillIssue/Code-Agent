@@ -1,0 +1,15 @@
+{
+  "description": "Scroll the page and show it.",
+  "name": "browser_scroll",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "pixels": {
+        "default": 700,
+        "description": "Pixels to scroll: positive down, negative up.",
+        "type": "integer"
+      }
+    },
+    "type": "object"
+  }
+}

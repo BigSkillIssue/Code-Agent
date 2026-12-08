@@ -1,0 +1,22 @@
+{
+  "description": "Create a new file or replace an existing file completely. Prefer edit_file for partial changes.",
+  "name": "write_file",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "content": {
+        "description": "The complete new file content.",
+        "type": "string"
+      },
+      "path": {
+        "description": "File to create or overwrite.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path",
+      "content"
+    ],
+    "type": "object"
+  }
+}

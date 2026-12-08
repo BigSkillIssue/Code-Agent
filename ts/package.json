@@ -1,0 +1,32 @@
+{
+  "name": "forge-ts",
+  "version": "0.1.0-ts",
+  "private": true,
+  "description": "TypeScript workspace of Forge (migration, docs/UMBAU.md).",
+  "type": "module",
+  "workspaces": [
+    "packages/core",
+    "packages/local",
+    "packages/cli"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "biome check .",
+    "format": "biome check --write .",
+    "typecheck": "tsc -b",
+    "test": "vitest run",
+    "gate": "npm run check && npm run typecheck && npm run test",
+    "probe:sea": "node scripts/probe-sea.mjs",
+    "probe:sea:vfs": "node scripts/probe-sea.mjs --vfs",
+    "probe:bun": "node scripts/probe-bun.mjs",
+    "probe:measure": "node scripts/measure.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@types/node": "^24.19.4",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

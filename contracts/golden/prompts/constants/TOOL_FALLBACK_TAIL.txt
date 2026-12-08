@@ -1,0 +1,3 @@
+
+Available tools (name, description and JSON Schema of the arguments):
+{tools}

@@ -1,0 +1,17 @@
+{
+  "description": "Stop a monitor and its command.",
+  "name": "monitor_stop",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "monitor_id": {
+        "description": "Monitor id, e.g. 'm1'.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "monitor_id"
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,6 @@
+
+Research:
+- For a single fact (a flag name, a version number, one error message) use web_search or web_fetch yourself.
+- For anything more (comparing libraries or APIs, reading several documentation pages, finding out how something behaves in its current version, an unclear error) use the research tool instead: a researcher sub-agent searches and reads for you and returns a short report with sources, so your context stays focused on the code. Prefer it whenever the research would take you more than two or three searches.
+- Give research a complete question: what you need, why, and constraints such as versions or the platform. Use depth="deep" for broad comparisons.
+- Use browser=true only when needed: pages that only work with JavaScript, content behind clicks or forms, or when what a page looks like matters. It is slower and more expensive than plain research.

@@ -1,0 +1,18 @@
+import XCTest
+@testable import TallyNotes
+
+final class CounterTests: XCTestCase {
+    func testCountsUpFromZero() {
+        var counter = Counter()
+        counter.increment()
+        counter.increment()
+        XCTAssertEqual(counter.count, 2)
+    }
+
+    func testResetGoesBackToZero() {
+        var counter = Counter()
+        counter.increment()
+        counter.reset()
+        XCTAssertEqual(counter.count, 0)
+    }
+}

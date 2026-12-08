@@ -1,0 +1,11 @@
+The user answered your open questions. Merge the answers into the specification: update goal, requirements, constraints and acceptance criteria where they change, remove the answered questions, and ask only about gaps that remain (none is fine). Reply with the complete updated specification as JSON in a ```json block.
+
+Current specification:
+{
+  "goal": "Fix add()",
+  "size": "trivial"
+}
+
+Answers:
+Git: branch main, clean.
+Repo map: calc.py

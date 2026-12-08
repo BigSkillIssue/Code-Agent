@@ -1,0 +1,33 @@
+{
+  "description": "Show the team's tasks with status, owner and dependencies.",
+  "name": "read_board",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "status": {
+        "anyOf": [
+          {
+            "items": {
+              "enum": [
+                "ready",
+                "blocked",
+                "doing",
+                "done",
+                "failed",
+                "skipped"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only these statuses; default all."
+      }
+    },
+    "type": "object"
+  }
+}

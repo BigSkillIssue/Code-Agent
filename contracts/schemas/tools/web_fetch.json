@@ -1,0 +1,34 @@
+{
+  "description": "Download a web page and return it as Markdown, or answer a question about it.",
+  "name": "web_fetch",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "max_chars": {
+        "default": 20000,
+        "description": "Maximum characters of page content to return (1000-100000).",
+        "type": "integer"
+      },
+      "question": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "If set, return only the answer to this question, extracted from the page."
+      },
+      "url": {
+        "description": "Full http(s) URL.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "url"
+    ],
+    "type": "object"
+  }
+}
