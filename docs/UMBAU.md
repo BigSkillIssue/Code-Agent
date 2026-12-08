@@ -160,6 +160,11 @@ Diese Phase hängt nicht am Kern und kann **parallel zu Phase 2** laufen.
 
 ### Phase 2 – Der Kern in TypeScript (main)
 
+> **Umfang geändert (Nutzer, 2026-12-08):** Forge Web nutzt als Coding-Agent künftig das Claude-Code- und das
+> Codex-SDK. Der Agent-Kern wird deshalb **nicht** nach TypeScript portiert: U11–U38 und U43 entfallen. Aus Phase 2
+> bleiben U10 (Modelle, fertig) und die App-Fabrik U39–U42, die der TS-Server von Forge Web braucht. Phase 3 und die
+> Phase-4-Karten, die `@forge/core` als Agent einbinden (UW13, UW15, UW22), werden neu geplant, bevor sie beginnen.
+
 Pakete: `ts/packages/core` (alles außer lokalen Implementierungen und UI), `ts/packages/local` (Store, Executor,
 Browser, Renderer, TUI), `ts/packages/cli` (`forge`). Die Vorlagen werden während des Umbaus aus `src/forge/templates`
 gelesen und erst beim Entfernen von Python verschoben.
