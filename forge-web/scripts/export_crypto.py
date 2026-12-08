@@ -1,4 +1,4 @@
-"""Test vectors for the server's key handling: Fernet, MultiFernet, purpose keys, `sign()`, run
+"""Test vectors for the server's key handling: Fernet, MultiFernet, `sign()`, run
 tokens and signed cookies.
 
 Everything is produced with the product's own functions; only the randomness and the clock are
@@ -11,8 +11,6 @@ import hmac
 import struct
 from dataclasses import asdict
 from hashlib import sha256
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -32,22 +30,13 @@ from export_random import scripted
 
 from forge_web.auth import oauth, second_factor
 from forge_web.gateway.tokens import PREFIX, run_token
-from forge_web.hosting import domains, mesh
+from forge_web.hosting import domains
 from forge_web.preview_auth import Grant, PreviewAccess
 from forge_web.services import Services
-from forge_web.vault import KEY_FILE, Vault, load_master_key, sign
+from forge_web.vault import Vault, sign
 
-PURPOSES = [
-    "gateway-token",
-    "second-factor",
-    "oauth-flow",
-    "preview",
-    "domain-verify",
-    mesh.KEY_PURPOSE,
-    "fernet",
-]
 PLAINTEXTS = ["hello", "", "Grüße 日本語 🔐", "x" * 100, '{"KEY": "value with \\"quotes\\""}']
-ASCII_BUG = "compare_digest raises TypeError for a non-ASCII signature instead of answering no"
+NOT_ASCII = "é" * 43  # a signature's length, but not ASCII: refused, never a crash (SEC-W7)
 
 
 def fernet_token(master: bytes, plain: str, iv: bytes, at: int = FIXED_TIME) -> str:
@@ -126,9 +115,7 @@ def fernet_rejects(good: str, iv: bytes) -> list[dict[str, Any]]:
             "why": "authentic token whose plaintext is not UTF-8",
             "master_hex": key,
             "token": odd,
-            "error": "UnicodeDecodeError",
-            "product_bug": "Vault.decrypt lets UnicodeDecodeError out instead of VaultError; "
-            "a port should refuse it as a failed decryption",
+            "error": "VaultError",
         }
     )
     for entry in rejects:
@@ -243,50 +230,6 @@ def multifernet_vectors() -> dict[str, Any]:
     }
 
 
-def key_file_rejects() -> list[dict[str, Any]]:
-    """What load_master_key does with files that are not a 32-byte hex key."""
-    cases = [
-        ("not hex", "zz\n", None),
-        ("empty file", "", None),
-        ("a short key", "00ff\n", None),
-        ("two lines", hexed(MASTER) + "\nextra\n", None),
-    ]
-    found: list[dict[str, Any]] = []
-    for why, content, _ in cases:
-        with TemporaryDirectory() as folder:
-            (Path(folder) / KEY_FILE).write_text(content, encoding="ascii")
-            try:
-                loaded = load_master_key(Path(folder))
-                found.append({"why": why, "content": content, "loads": hexed(loaded)})
-            except Exception as err:
-                found.append({"why": why, "content": content, "raises": type(err).__name__})
-    found[2]["product_bug"] = "any length of hex is accepted; a port should insist on 32 bytes"
-    return found
-
-
-def purpose_key_vectors() -> dict[str, Any]:
-    """purpose_keys.json: derive(purpose), the master key file and the WireGuard key pair."""
-    vault = Vault(MASTER)
-    private, public = mesh.forge_web_keys(vault)
-    return {
-        "how": prose(
-            "Vault.derive(purpose) = HMAC-SHA256(key=master, msg=UTF-8 purpose), 32 raw bytes.",
-            "The master key is 32 random bytes kept as lower-case hex plus a line feed in <data",
-            "dir>/secret.key (mode 0600), created with O_EXCL on first use; reading takes the",
-            "first whitespace-separated word and decodes it as hex. 'fernet' is the one purpose",
-            "that equals the Fernet key's raw bytes (see fernet.json): never use that name for",
-            "anything else. WireGuard: the private key is derive('wireguard mesh') with RFC 7748",
-            "clamping (byte0 &= 248; byte31 = (byte31 & 127) | 64), base64; the public key is",
-            "X25519(private, basepoint), base64.",
-        ),
-        "master_hex": hexed(MASTER),
-        "master_key_file": {"name": KEY_FILE, "content": hexed(MASTER) + "\n"},
-        "purposes": {name: hexed(vault.derive(name)) for name in PURPOSES},
-        "wireguard": {"private_b64": private, "public_b64": public},
-        "reject": key_file_rejects(),
-    }
-
-
 def tampered(value: str) -> str:
     """The cookie with its first payload character changed (the signature stays)."""
     return ("B" if value[0] == "A" else "A") + value[1:]
@@ -343,11 +286,9 @@ def cookie_rejects(vault: Vault, services: Services, flow: oauth.Flow, grant: Gr
         {
             "cookie": "preview",
             "why": "signature is not ASCII",
-            "value": good.rpartition(".")[0] + "." + "é" * 43,
+            "value": good.rpartition(".")[0] + "." + NOT_ASCII,
             "now": now - 60,
             "target": target,
-            "raises": "TypeError",
-            "product_bug": ASCII_BUG,
         },
         {
             "cookie": "oauth_flow",
@@ -364,6 +305,13 @@ def cookie_rejects(vault: Vault, services: Services, flow: oauth.Flow, grant: Gr
             "why": "signed with another purpose's key",
             "value": oauth.seal(other, flow),
         },
+        {
+            "cookie": "oauth_flow",
+            "why": "signature is not ASCII",
+            "value": oauth.seal(oauth.flow_key(services), flow).rpartition(".")[0]
+            + "."
+            + NOT_ASCII,
+        },
         {"cookie": "pending_second_factor", "why": "expired", "value": f"{old}.{sign(other, old)}"},
         {
             "cookie": "pending_second_factor",
@@ -374,6 +322,11 @@ def cookie_rejects(vault: Vault, services: Services, flow: oauth.Flow, grant: Gr
             "cookie": "pending_second_factor",
             "why": "signed with another purpose's key",
             "value": f"{pending}.{sign(vault.derive('oauth-flow'), pending)}",
+        },
+        {
+            "cookie": "pending_second_factor",
+            "why": "signature is not ASCII",
+            "value": f"{pending}.{NOT_ASCII}",
         },
     ]
     return rejects
@@ -408,10 +361,11 @@ def sign_vectors() -> dict[str, Any]:
             "padding, cut to 43 characters (the whole 32-byte digest). Reading a cookie: split",
             "at the LAST '.', recompute the signature of the payload and compare in constant",
             "time, then check the payload and its expiry. Expiry is strict: a cookie is valid",
-            "only while expires > now, so expires == now is refused. The product raises",
-            "TypeError when the signature part is not ASCII (see `product_bug`): a port must",
-            "answer 'no', never crash. Cookies are '<payload>.<signature>'; the payload formats",
-            "are in `cookies`. The keys are the purpose keys of purpose_keys.json.",
+            "only while expires > now, so expires == now is refused. A signature that is not",
+            "ASCII is simply wrong (compare the UTF-8 bytes, or refuse non-ASCII first): the",
+            "answer is 'no', never a crash (SEC-W7). Cookies are '<payload>.<signature>'; the",
+            "payload formats are in `cookies`. The keys are the purpose keys of",
+            "purpose_keys.json.",
         ),
         "cases": cases,
         "cookies": {
@@ -458,25 +412,23 @@ def run_token_vectors() -> dict[str, Any]:
         for chat, generation in [("chat-0001", 1), ("abc", 0), ("a1b2c3d4e5f6", 4096)]
     ]
     parts = cases[0]["token"].split(".")
+    superscript = f"chat-0001.².{sign(key, 'chat-0001.²')}"
     reject = [
         {"why": "signature of another key", "token": run_token(bytes(32), "chat-0001", 1)},
         {"why": "generation changed", "token": f"{parts[0]}.{parts[1]}.2.{parts[3]}"},
         {"why": "wrong prefix", "token": f"fwx.{'.'.join(parts[1:])}"},
         {"why": "too few parts", "token": f"{PREFIX}.chat-0001.{parts[3]}"},
         {"why": "generation not a number", "token": f"{PREFIX}.chat-0001.x.{parts[3]}"},
-        {
-            "why": "signature is not ASCII",
-            "token": f"{PREFIX}.chat-0001.1.{'é' * 43}",
-            "raises": "TypeError",
-            "product_bug": ASCII_BUG,
-        },
+        {"why": "signature is not ASCII", "token": f"{PREFIX}.chat-0001.1.{NOT_ASCII}"},
+        {"why": "generation '²' (a digit, not ASCII), signed", "token": f"{PREFIX}.{superscript}"},
     ]
     return {
         "how": prose(
             "The key is derive('gateway-token'). Token = 'fwg.' + chat_id + '.' + generation +",
             "'.' + sign(key, chat_id + '.' + generation) (decimal generation; chat ids match",
             "^[a-z0-9][a-z0-9-]{0,63}$ and so hold no '.'). Reading: exactly 4 parts split at",
-            "'.', prefix 'fwg', generation all digits, signature equal in constant time. It is",
+            "'.', prefix 'fwg', generation all ASCII digits, signature equal in constant time (as",
+            "bytes: a signature that is not ASCII is refused, not a crash). It is",
             "valid while the chat's stored generation is the same and the chat is working on a",
             "turn; nothing else is stored.",
         ),
@@ -492,7 +444,6 @@ def documents() -> dict[str, Any]:
     return {
         "vectors/fernet.json": fernet_vectors(),
         "vectors/multifernet.json": multifernet_vectors(),
-        "vectors/purpose_keys.json": purpose_key_vectors(),
         "vectors/sign.json": sign_vectors(),
         "vectors/run_token.json": run_token_vectors(),
     }

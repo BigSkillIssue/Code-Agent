@@ -4,14 +4,13 @@ next to `PAYMENTS_RELAY_URL`. Apart from the relay's routes (`billing/relay.py`)
 can make them without importing the web routes.
 """
 
-import hmac
 import secrets
 import time
 
 from forge_web.db.billing_models import AppPayments
 from forge_web.db.engine import Database
 from forge_web.settings import WebSettings
-from forge_web.vault import Vault
+from forge_web.vault import Vault, same_secret
 
 TOKEN_PREFIX = "fpr"
 TOKEN_SECRET = "PAYMENTS_RELAY_TOKEN"
@@ -46,6 +45,6 @@ async def payments_of(db: Database, vault: Vault, authorization: str) -> AppPaym
         return None
     async with db.session() as session:
         row = await session.get(AppPayments, (parts[1], parts[2]))
-    if row is None or not hmac.compare_digest(vault.decrypt(row.token), token):
+    if row is None or not same_secret(vault.decrypt(row.token), token):
         return None
     return row

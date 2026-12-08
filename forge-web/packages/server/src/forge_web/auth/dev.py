@@ -15,6 +15,7 @@ from forge_web.auth.sessions import start_session
 from forge_web.db.engine import Database
 from forge_web.db.models import User
 from forge_web.services import services_of
+from forge_web.vault import same_secret
 
 DEV_EMAIL = "admin@localhost"
 
@@ -39,7 +40,7 @@ def dev_router() -> APIRouter:
     @router.get("/api/auth/dev-login")
     async def dev_login(request: Request, token: str) -> RedirectResponse:
         services = services_of(request)
-        if not services.dev_token or not secrets.compare_digest(token, services.dev_token):
+        if not services.dev_token or not same_secret(services.dev_token, token):
             raise HTTPException(403, "this login link is not valid")
         async with services.db.session() as session:
             user = await session.get(User, services.dev_user_id)

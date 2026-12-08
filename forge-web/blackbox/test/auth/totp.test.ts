@@ -60,7 +60,7 @@ describeOn("open", "two-factor sign-in", (server) => {
     const recovery: string[] = enabled.json().recovery_codes;
     expect(recovery).toHaveLength(10);
     expect(new Set(recovery).size).toBe(10);
-    for (const code of recovery) expect(code).toMatch(/^[a-hjkmnp-z2-9]{4}-[a-hjkmnp-z2-9]{4}$/);
+    for (const code of recovery) expect(code).toMatch(/^[a-hjkmnp-z2-9]{4}(-[a-hjkmnp-z2-9]{4}){4}$/); // ~99 bits
     expect((await browser.get("/api/me")).json().totp_enabled).toBe(true);
     expect((await browser.post("/api/me/totp/setup")).status).toBe(409); // on already
     await browser.post("/api/auth/logout");
@@ -99,6 +99,25 @@ describeOn("open", "two-factor sign-in", (server) => {
     const again = await browser.post("/api/auth/totp/verify", { code: recovery[0]! });
     expect(again.status).toBe(401); // each recovery code works once
     expect((await browser.post("/api/auth/totp/verify", { code: recovery[1]! })).status).toBe(200);
+  });
+
+  test("codes and cookies that are not ASCII are a plain no, never a server error (SEC-W7)", async () => {
+    const account = await confirmedAccount(server, "unicode");
+    const { recovery } = await turnOn(account.browser);
+    const browser = browserOn(server);
+    browser.setCookie("forge_2fa", `someone.${Math.floor(Date.now() / 1000) + 300}.${"é".repeat(43)}`, "/api/auth");
+    const madeUp = await browser.post("/api/auth/totp/verify", { code: "123456" });
+    expect(madeUp.status).toBe(400);
+    expect(madeUp.detail).toBe("sign in with your password or provider first");
+    browser.dropCookie("forge_2fa");
+    expect((await browser.post("/api/auth/login", { email: account.email, password: PASSWORD })).status).toBe(200);
+    const arabic = await browser.post("/api/auth/totp/verify", { code: "٢٨٧٠٨٢" });
+    expect(arabic.status).toBe(401); // six digits, but not ASCII ones
+    expect(arabic.detail).toBe("that code is not right");
+    const spiked = `${recovery[0]!.slice(0, 1)}é${recovery[0]!.slice(1)}`;
+    expect((await browser.post("/api/auth/totp/verify", { code: spiked })).status).toBe(401);
+    const right = await browser.post("/api/auth/totp/verify", { code: recovery[0]! });
+    expect(right.status).toBe(200); // the spiked code was refused, not taken for this one
   });
 
   test("turning it on signs out the other browsers", async () => {

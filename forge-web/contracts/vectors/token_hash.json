@@ -10,7 +10,7 @@
       "sha256_hex": "f9b0078b5df596d2ea19010c001bbd009e651de2c57e8fb7e355f31eb9d3f739"
     }
   ],
-  "how": "Worker, host and join tokens look like '<prefix>_<id>_<secret>' (prefixes fhw host, fmw Mac, fww Windows, fjn one-time join code; id: 16 hex characters; secret: token_urlsafe(32), which may itself contain '_' and '-'). Reading an Authorization header: it must start with 'bearer ' (any case), strip, then split at the first TWO '_' only (the secret keeps its own underscores), expect exactly 3 parts and the right prefix. The database keeps only hex(SHA-256(UTF-8 secret)) of the third part and compares in constant time; a missing id compares against a hash of the empty secret. Browser session tokens (token_urlsafe(32)) are stored as hex(SHA-256(token)) the same way. Recovery codes ('k7mq-x2pd', alphabet abcdefghjkmnpqrstuvwxyz23456789): the stored value is hex(SHA-256) of the code lower-cased, keeping only alphanumeric characters, then encoded to ASCII with every non-ASCII character dropped. Dropping makes 'ké7mq-x2pd' equal 'k7mqx2pd'; the product does this today, a port that wants old codes to keep working must too.",
+  "how": "Worker, host and join tokens look like '<prefix>_<id>_<secret>' (prefixes fhw host, fmw Mac, fww Windows, fjn one-time join code; id: 16 hex characters; secret: token_urlsafe(32), which may itself contain '_' and '-'). Reading an Authorization header: it must start with 'bearer ' (any case), strip, then split at the first TWO '_' only (the secret keeps its own underscores), expect exactly 3 parts and the right prefix. The database keeps only hex(SHA-256(UTF-8 secret)) of the third part and compares in constant time; a missing id compares against a hash of the empty secret. Browser session tokens (token_urlsafe(32)) are stored as hex(SHA-256(token)) the same way. Recovery codes ('k7mq-x2pd-9fhw-c3ta-rv8e': 5 groups of 4 from the alphabet abcdefghjkmnpqrstuvwxyz23456789, about 99 bits; codes made before SEC-W7 have 2 groups and stay valid): remove all whitespace and every dash (Unicode category Pd: '-', U+2011, U+2013 ...); the rest must be non-empty and ASCII, else the code is refused (hash null, never a match); lower-case it; every character must be in the alphabet, else refused; the stored value is hex(SHA-256) of that ASCII text. The ASCII check comes before lower-casing, so no other character can turn into one of the alphabet.",
   "join_code_parse": [
     {
       "code": "fjn_0123456789abcdef_abc_def-ghi",
@@ -42,6 +42,18 @@
   ],
   "recovery_codes": [
     {
+      "hash": "5d9fddf542abbbd140f3b6b143bf413b04150e0f7abac544a887bf0ca47e6710",
+      "input": "k7mq-x2pd-9fhw-c3ta-rv8e"
+    },
+    {
+      "hash": "5d9fddf542abbbd140f3b6b143bf413b04150e0f7abac544a887bf0ca47e6710",
+      "input": "K7MQ X2PD 9FHW C3TA RV8E"
+    },
+    {
+      "hash": "5d9fddf542abbbd140f3b6b143bf413b04150e0f7abac544a887bf0ca47e6710",
+      "input": "k7mqx2pd9fhwc3tarv8e"
+    },
+    {
       "hash": "37db05ac0853b5d5398f3e372792deb6702abf4232e858dd3d93238934f6281a",
       "input": "k7mq-x2pd"
     },
@@ -55,29 +67,51 @@
     },
     {
       "hash": "37db05ac0853b5d5398f3e372792deb6702abf4232e858dd3d93238934f6281a",
-      "input": "k7mq–x2pd"
-    },
-    {
-      "hash": "37db05ac0853b5d5398f3e372792deb6702abf4232e858dd3d93238934f6281a",
-      "input": "ké7mq-x2pd"
-    },
-    {
-      "hash": "37db05ac0853b5d5398f3e372792deb6702abf4232e858dd3d93238934f6281a",
       "input": "K7MQ-X2PD\n"
     },
     {
-      "hash": "de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7",
+      "hash": "37db05ac0853b5d5398f3e372792deb6702abf4232e858dd3d93238934f6281a",
+      "input": "k7mq–x2pd"
+    },
+    {
+      "hash": null,
+      "input": "k7mq−x2pd"
+    },
+    {
+      "hash": null,
+      "input": "ké7mq-x2pd"
+    },
+    {
+      "hash": null,
+      "input": "K7mq-x2pd"
+    },
+    {
+      "hash": null,
       "input": "İ"
     },
     {
-      "hash": "de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7",
+      "hash": null,
+      "input": "k0mq-x2pd"
+    },
+    {
+      "hash": null,
+      "input": "k7mq_x2pd"
+    },
+    {
+      "hash": null,
       "input": "i"
     },
     {
-      "hash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hash": null,
       "input": ""
+    },
+    {
+      "hash": null,
+      "input": " - "
     }
   ],
+  "recovery_count": 10,
+  "recovery_groups": 5,
   "same_as": [
     "forge_web.hosting.hosts.secret_hash",
     "forge_web.apple.workers.secret_hash",

@@ -119,10 +119,9 @@
       "why": "empty"
     },
     {
-      "error": "UnicodeDecodeError",
+      "error": "VaultError",
       "iv_hex": "a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0a0",
       "master_hex": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
-      "product_bug": "Vault.decrypt lets UnicodeDecodeError out instead of VaultError; a port should refuse it as a failed decryption",
       "time": 1700000000,
       "token": "gAAAAABlU_EAoKCgoKCgoKCgoKCgoKCgoIe25NwiX-iUSXdQtB01bnMuSmzcPspQBsM8aJUxKdN2hRmR23F6nKLxONw34cryVQ==",
       "why": "authentic token whose plaintext is not UTF-8"

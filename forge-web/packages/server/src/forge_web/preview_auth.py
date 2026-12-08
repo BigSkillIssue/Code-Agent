@@ -16,7 +16,7 @@ from forge_web.access import project_role
 from forge_web.db.engine import Database
 from forge_web.db.models import AuthSession, User
 from forge_web.settings import WebSettings
-from forge_web.vault import sign
+from forge_web.vault import digits, sign, signed
 
 ENTER_PATH = "/__forge_preview/enter"
 COOKIE_NAME = "__Host-forge_preview"
@@ -162,10 +162,10 @@ class PreviewAccess:
         """The grant in a cookie we signed, if it is unexpired and for this preview."""
         now = time.time() if now is None else now
         payload, _, signature = value.rpartition(".")
-        if not payload or not secrets.compare_digest(sign(self.key, payload), signature):
+        if not payload or not signed(self.key, payload, signature):
             return None
         parts = payload.split(".")
-        if len(parts) != 5 or not parts[3].isdigit() or not parts[4].isdigit():
+        if len(parts) != 5 or not digits(parts[3]) or not digits(parts[4]):
             return None
         grant = Grant(parts[0], parts[1], parts[2], int(parts[3]), float(parts[4]))
         return grant if grant.expires > now and matches(grant, target) else None

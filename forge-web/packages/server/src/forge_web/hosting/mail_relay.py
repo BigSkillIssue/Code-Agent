@@ -7,7 +7,6 @@ The token is made at the first deploy, kept encrypted, and sealed into every rel
 secret `MAIL_RELAY_TOKEN`; the release's `MAIL_RELAY_URL` is `/api/relay/mail` on this server.
 """
 
-import hmac
 import secrets
 import smtplib
 import time
@@ -22,7 +21,7 @@ from forge_web.auth.mail import mail_enabled, send_mail
 from forge_web.db.engine import Database
 from forge_web.db.hosting_models import AppMail, AppMailLog, AppOperator, HostedApp
 from forge_web.settings import WebSettings
-from forge_web.vault import Vault
+from forge_web.vault import Vault, same_secret
 
 if TYPE_CHECKING:  # the services hold the deploys, which use the tokens made here
     from forge_web.services import Services
@@ -74,7 +73,7 @@ async def relay_of(db: Database, vault: Vault, authorization: str) -> AppMail | 
         return None
     async with db.session() as session:
         row = await session.get(AppMail, (parts[1], parts[2]))
-    if row is None or not hmac.compare_digest(vault.decrypt(row.token), token):
+    if row is None or not same_secret(vault.decrypt(row.token), token):
         return None
     return row
 

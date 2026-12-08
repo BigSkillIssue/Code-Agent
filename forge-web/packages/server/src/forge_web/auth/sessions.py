@@ -18,6 +18,7 @@ from sqlalchemy import delete
 
 from forge_web.db.models import AuthSession, User
 from forge_web.services import Services, services_of
+from forge_web.vault import same_secret
 
 SESSION_COOKIE = "forge_session"
 SECURE_SESSION_COOKIE = "__Host-forge_session"
@@ -129,7 +130,7 @@ async def current_user(request: Request) -> User:
     row, user = found
     if request.method in UNSAFE:
         sent = request.headers.get(CSRF_HEADER, "")
-        if not sent or not secrets.compare_digest(sent, row.csrf):
+        if not sent or not same_secret(row.csrf, sent):
             raise HTTPException(403, "missing or wrong CSRF token")
     request.state.session_id = row.id
     return user

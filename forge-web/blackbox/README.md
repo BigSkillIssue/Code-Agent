@@ -96,6 +96,9 @@ confirmation mail, invites, admin reset links, provider sign-in).
 | `test_totp.py::test_rfc_6238_vectors` | `test/totp.test.ts` (the suite's own helper, also against `contracts/vectors/totp.json`) | — |
 | `test_totp.py::test_codes_are_accepted_once_and_near_now` | `totp.test.ts` replayed, three steps old, next step accepted; secret format and `otpauth://` link | the server's clock cannot be set: a code one step ahead is accepted and three steps old refused; one step behind would need waiting for the next step |
 | `test_totp.py::test_recovery_codes` | `totp.test.ts` setting it up … (10 unique codes, format, case and dashes ignored) | — |
+| `test_sec_secret_checks.py::test_codes_over_http` | `totp.test.ts` codes and cookies that are not ASCII …; `setup.test.ts` a wrong setup token … | codes from before SEC-W7 need a database write |
+| `test_sec_secret_checks.py::test_cookies_headers_and_state_over_http` | `csrf-origin.test.ts` changing requests need …; `oauth.test.ts` a state or flow cookie that is not ASCII … | preview cookie, mail and payments relay tokens: their areas (later cards) |
+| `test_sec_secret_checks.py::test_run_tokens_with_non_ascii_text_are_401` | — | the gateway listens on the server's private socket only (later card) |
 | `test_totp.py::test_setting_up_and_signing_in_with_two_factor` | `totp.test.ts` setting it up … | "secret encrypted at rest" needs the database |
 | `test_totp.py::test_turning_it_on_signs_out_other_browsers` | `totp.test.ts` | — |
 | `test_totp.py::test_a_second_factor_cannot_be_skipped` | `totp.test.ts` it cannot be skipped … | — |

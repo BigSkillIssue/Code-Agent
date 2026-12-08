@@ -33,13 +33,14 @@ from forge_web.gateway.tokens import parse_token  # noqa: E402
 from forge_web.hosting import domains, hosts, join, mesh  # noqa: E402
 from forge_web.preview_auth import PreviewAccess, Target  # noqa: E402
 from forge_web.services import Services  # noqa: E402
-from forge_web.vault import Vault, VaultError, load_master_key, sign  # noqa: E402
+from forge_web.vault import MasterKeyError, Vault, VaultError, load_master_key, sign  # noqa: E402
 
 CONTRACTS = ROOT / "contracts"
 PROTOCOL_MD = ROOT / "docs" / "PROTOCOL.md"
 SANDBOX_SRC = ROOT / "packages" / "sandbox" / "src" / "forge_sandbox"
 ERRORS = {"InvalidTag": InvalidTag, "ValueError": ValueError, "TypeError": TypeError,
-          "UnicodeDecodeError": UnicodeDecodeError, "IndexError": IndexError}  # fmt: skip
+          "UnicodeDecodeError": UnicodeDecodeError, "IndexError": IndexError,
+          "MasterKeyError": MasterKeyError}  # fmt: skip
 
 
 def load(name: str) -> Any:
@@ -314,7 +315,9 @@ def test_token_hash_recovery_and_totp_vectors() -> None:
     for case in hashes["recovery_codes"]:
         assert totp.code_hash(case["input"]) == case["hash"]
     by_input = {c["input"]: c["hash"] for c in hashes["recovery_codes"]}
-    assert by_input["ké7mq-x2pd"] == by_input["k7mqx2pd"] == by_input["K7MQ X2PD"]
+    assert by_input["k7mqx2pd"] == by_input["K7MQ X2PD"] is not None  # old codes stay valid
+    assert by_input["ké7mq-x2pd"] is None and by_input["İ"] is None  # SEC-W7: refused
+    assert len(totp.new_recovery_codes()[0].replace("-", "")) == 4 * hashes["recovery_groups"]
     assert hashes["alphabet"] == totp.RECOVERY_ALPHABET
     data = load("vectors/totp.json")
     raw = base64.b32decode(data["secret_base32"])

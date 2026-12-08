@@ -65,7 +65,7 @@ def test_codes_are_accepted_once_and_near_now() -> None:
 def test_recovery_codes() -> None:
     codes = new_recovery_codes()
     assert len(codes) == len(set(codes)) == 10
-    assert all(len(c) == 9 and c[4] == "-" for c in codes)
+    assert all(len(c) == 24 and c[4::5] == "----" for c in codes)  # SEC-W7: 20 characters
     assert code_hash(codes[0].upper().replace("-", " ")) == code_hash(codes[0])
 
 

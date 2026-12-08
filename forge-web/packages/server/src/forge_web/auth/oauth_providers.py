@@ -22,6 +22,7 @@ import httpx
 
 from forge_web.auth import oauth_social as social
 from forge_web.settings import ProviderSettings
+from forge_web.vault import same_secret
 
 log = logging.getLogger(__name__)
 GOOGLE_ISSUERS = ("https://accounts.google.com", "accounts.google.com")
@@ -97,7 +98,7 @@ def claims_problem(claims: dict[str, Any], issuers: tuple[str, ...], client_id: 
         return "the ID token is meant for another app"
     if not isinstance(claims.get("exp"), int | float) or claims["exp"] < now - CLOCK_SKEW:
         return "the ID token has expired"
-    if not secrets.compare_digest(str(claims.get("nonce", "")), nonce):
+    if not same_secret(nonce, str(claims.get("nonce", ""))):
         return "the ID token does not belong to this sign-in"
     if not claims.get("sub"):
         return "the ID token names no user"

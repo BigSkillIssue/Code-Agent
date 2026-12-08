@@ -145,20 +145,28 @@ def argon2_vectors() -> dict[str, Any]:
 
 
 RECOVERY_INPUTS = [
-    "k7mq-x2pd",
+    "k7mq-x2pd-9fhw-c3ta-rv8e",  # the form made today (SEC-W7): 20 characters
+    "K7MQ X2PD 9FHW C3TA RV8E",
+    "k7mqx2pd9fhwc3tarv8e",
+    "k7mq-x2pd",  # the form made before SEC-W7: 8 characters, still accepted
     "K7MQ X2PD",
     "k7mqx2pd",
-    "k7mq–x2pd",  # an en dash is not alphanumeric: dropped like the '-'
-    "ké7mq-x2pd",  # a non-ASCII letter is dropped silently: same hash as k7mqx2pd
     "K7MQ-X2PD\n",
-    "İ",  # Turkish dotted capital I: lower() gives 'i' plus a combining dot, which is dropped
+    "k7mq–x2pd",  # an en dash separates like '-' (any dash, Unicode category Pd)
+    "k7mq\u2212x2pd",  # the minus sign is no dash (category Sm): refused
+    "ké7mq-x2pd",  # a non-ASCII letter: refused (it used to be dropped silently)
+    "\u212a7mq-x2pd",  # the Kelvin sign, which lower() would turn into 'k': refused
+    "İ",  # Turkish dotted capital I: refused before lower() can make 'i' of it
+    "k0mq-x2pd",  # 0 is not in the alphabet
+    "k7mq_x2pd",
     "i",
     "",
+    " - ",
 ]
 
 
 def recovery_vectors() -> list[dict[str, Any]]:
-    """What is stored for recovery codes: their normalised form hashed."""
+    """What is stored for recovery codes: their normalised form hashed, or null (refused)."""
     return [{"input": text, "hash": totp.code_hash(text)} for text in RECOVERY_INPUTS]
 
 
@@ -183,11 +191,14 @@ def token_hash_vectors() -> dict[str, Any]:
             "right prefix. The database keeps only hex(SHA-256(UTF-8 secret)) of the third part",
             "and compares in constant time; a missing id compares against a hash of the empty",
             "secret. Browser session tokens (token_urlsafe(32)) are stored as",
-            "hex(SHA-256(token)) the same way. Recovery codes ('k7mq-x2pd', alphabet",
-            "abcdefghjkmnpqrstuvwxyz23456789): the stored value is hex(SHA-256) of the code",
-            "lower-cased, keeping only alphanumeric characters, then encoded to ASCII with every",
-            "non-ASCII character dropped. Dropping makes 'ké7mq-x2pd' equal 'k7mqx2pd'; the",
-            "product does this today, a port that wants old codes to keep working must too.",
+            "hex(SHA-256(token)) the same way. Recovery codes ('k7mq-x2pd-9fhw-c3ta-rv8e': 5",
+            "groups of 4 from the alphabet abcdefghjkmnpqrstuvwxyz23456789, about 99 bits; codes",
+            "made before SEC-W7 have 2 groups and stay valid): remove all whitespace and every",
+            "dash (Unicode category Pd: '-', U+2011, U+2013 ...); the rest must be non-empty",
+            "and ASCII, else the code is refused (hash null,",
+            "never a match); lower-case it; every character must be in the alphabet, else",
+            "refused; the stored value is hex(SHA-256) of that ASCII text. The ASCII check comes",
+            "before lower-casing, so no other character can turn into one of the alphabet.",
         ),
         "cases": [{"secret": s, "sha256_hex": hosts.secret_hash(s)} for s in secrets_],
         "same_as": [
@@ -199,6 +210,8 @@ def token_hash_vectors() -> dict[str, Any]:
         "join_code_parse": [{"code": t, "parsed": join.parse_code(t)} for t in tokens],
         "recovery_codes": recovery_vectors(),
         "alphabet": totp.RECOVERY_ALPHABET,
+        "recovery_groups": totp.RECOVERY_GROUPS,
+        "recovery_count": 10,
     }
 
 
@@ -246,12 +259,15 @@ def totp_vectors() -> dict[str, Any]:
         verify_entry(secret, first[:5], 59, 0, "five digits"),
         verify_entry(secret, first + "0", 59, 0, "seven digits"),
         verify_entry(secret, "abcdef", 59, 0, "letters"),
-        verify_entry(secret, "٢٨٧٠٨٢", 59, 0, "Arabic-Indic digits"),
+        verify_entry(secret, "٢٨٧٠٨٢", 59, 0, "Arabic-Indic digits (not ASCII)"),
+        verify_entry(
+            secret,
+            "".join(chr(ord(d) + 0xFEE0) for d in first),
+            59,
+            0,
+            "the right code in fullwidth digits (not ASCII)",
+        ),
     ]
-    checks[-1]["product_bug"] = (
-        "str.isdigit() accepts them and compare_digest then raises TypeError; "
-        "a port must answer 'no' (null) without crashing"
-    )
     return {
         "how": prose(
             "HOTP over the 30-second step counter (u64 big endian), HMAC-SHA1 of the raw key,",

@@ -25,6 +25,7 @@ from forge_web.auth.sessions import (
 )
 from forge_web.db.models import User
 from forge_web.services import Services, services_of
+from forge_web.vault import same_secret
 
 EMAIL = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,255}\.[^@\s]{2,}$")
 
@@ -133,7 +134,7 @@ def auth_router() -> APIRouter:
         limited(services.limits.signup_by_ip, client_ip(request))
         if await user_count(services) > 0 or not services.setup_token:
             raise HTTPException(409, "this server is already set up")
-        if not secrets.compare_digest(body.token, services.setup_token):
+        if not same_secret(services.setup_token, body.token):
             raise HTTPException(403, "the setup token is not right")
         email = normal_email(body.email)
         check_password(body.password)

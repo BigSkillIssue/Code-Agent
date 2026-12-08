@@ -15,6 +15,7 @@ from fastapi import APIRouter, HTTPException, Request
 
 from forge_web.billing.events import Events
 from forge_web.services import services_of
+from forge_web.vault import digits, same_secret
 
 TOLERANCE_S = 300.0
 MAX_BODY = 512 * 1024
@@ -25,12 +26,13 @@ def signature_ok(payload: bytes, header: str, secret: str, now: float) -> bool:
     parts = [part.partition("=") for part in header.split(",")]
     stamps = [value for name, _, value in parts if name == "t"]
     signatures = [value for name, _, value in parts if name == "v1"]
-    if len(stamps) != 1 or not stamps[0].isdigit() or not signatures:
+    # isdigit() alone takes '²', which int() refuses: a server error without signing in.
+    if len(stamps) != 1 or not digits(stamps[0]) or not signatures:
         return False
     if abs(now - int(stamps[0])) > TOLERANCE_S:
         return False
     expected = hmac.new(secret.encode(), stamps[0].encode() + b"." + payload, hashlib.sha256)
-    return any(hmac.compare_digest(expected.hexdigest(), given) for given in signatures)
+    return any(same_secret(expected.hexdigest(), given) for given in signatures)
 
 
 def stripe_event(payload: bytes) -> dict[str, Any]:

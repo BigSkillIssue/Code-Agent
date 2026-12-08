@@ -133,6 +133,20 @@ describeOn("open", "provider sign-in", (server) => {
     expect((await browser.get("/api/me")).status).toBe(401);
   });
 
+  test("a state or flow cookie that is not ASCII is refused, never a server error (SEC-W7)", async () => {
+    const browser = browserOn(server);
+    await browser.get("/api/auth/oauth/google/start");
+    const state = await browser.get(`/api/auth/oauth/google/callback?code=abc&state=${encodeURIComponent("stäte")}`);
+    expect(state.status).toBe(302);
+    expect(errorOf(state)).toBe(NOT_VALID);
+    const start = await browser.get("/api/auth/oauth/google/start");
+    const payload = start.cookie("forge_oauth")!.value.split(".")[0]!;
+    browser.setCookie("forge_oauth", `${payload}.${"é".repeat(43)}`, "/api/auth/oauth");
+    const signature = await browser.get(`/api/auth/oauth/google/callback?code=abc&state=${queryOf(start).get("state")}`);
+    expect(signature.status).toBe(302);
+    expect(errorOf(signature)).toBe(NOT_VALID);
+  });
+
   test("Apple: asks for name and email by form post, without PKCE", async () => {
     const start = await browserOn(server).get("/api/auth/oauth/apple/start");
     expect(start.location.startsWith("https://appleid.apple.com/auth/authorize?")).toBe(true);

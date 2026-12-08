@@ -98,11 +98,17 @@
       "code": "٢٨٧٠٨٢",
       "last_step": 0,
       "now": 59,
-      "product_bug": "str.isdigit() accepts them and compare_digest then raises TypeError; a port must answer 'no' (null) without crashing",
-      "raises": "TypeError",
       "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
       "step": null,
-      "why": "Arabic-Indic digits"
+      "why": "Arabic-Indic digits (not ASCII)"
+    },
+    {
+      "code": "２８７０８２",
+      "last_step": 0,
+      "now": 59,
+      "secret": "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",
+      "step": null,
+      "why": "the right code in fullwidth digits (not ASCII)"
     }
   ],
   "window_steps": 1

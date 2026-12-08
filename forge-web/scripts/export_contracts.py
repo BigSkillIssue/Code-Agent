@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import export_auth
 import export_crypto
 import export_frames
+import export_keys
 import export_schemas
 import export_sealed
 from export_common import CONTRACTS, files_of, write_all
@@ -28,6 +29,7 @@ def build() -> dict[str, str]:
         export_schemas.all_documents(),
         export_auth.documents(),
         export_crypto.documents(),
+        export_keys.documents(),
         export_sealed.documents(),
         export_frames.documents(),
     ):

@@ -8,6 +8,7 @@ from pathlib import Path
 
 from forge_web import __version__
 from forge_web.settings import SettingsError, WebSettings, load_settings
+from forge_web.vault import MasterKeyError, load_master_key
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -55,6 +56,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     except SettingsError as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
+    try:
+        return run_command(settings, args)
+    except MasterKeyError as err:  # `serve` and `mesh config` read the key file
+        print(f"error: {err}", file=sys.stderr)
+        return 1
+
+
+def run_command(settings: WebSettings, args: argparse.Namespace) -> int:
+    """Run the chosen subcommand with its settings."""
     if args.command == "serve":
         return serve(settings)
     if args.command == "user":
@@ -104,6 +114,8 @@ def serve(settings: WebSettings) -> int:
     from forge_web.app import create_app
 
     settings.data_dir.mkdir(parents=True, exist_ok=True)
+    # Read before uvicorn starts: in the app's startup a broken key file would only be a traceback.
+    load_master_key(settings.data_dir)
     config = uvicorn.Config(
         create_app(settings),
         host=settings.server.host,

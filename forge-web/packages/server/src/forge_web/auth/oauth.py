@@ -38,7 +38,7 @@ from forge_web.auth.sessions import (
 )
 from forge_web.db.models import Identity, User
 from forge_web.services import Services, services_of
-from forge_web.vault import sign
+from forge_web.vault import same_secret, sign, signed
 
 FLOW_COOKIE = "forge_oauth"
 FLOW_PATH = "/api/auth/oauth"
@@ -75,7 +75,7 @@ def seal(key: bytes, flow: Flow) -> str:
 def unseal(key: bytes, value: str | None) -> Flow | None:
     """The flow from a cookie value, if it is signed by us and not expired."""
     payload, _, signature = (value or "").rpartition(".")
-    if not payload or not secrets.compare_digest(sign(key, payload), signature):
+    if not payload or not signed(key, payload, signature):
         return None
     try:
         data = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
@@ -177,7 +177,7 @@ def flow_routes(router: APIRouter) -> None:
             provider is None
             or flow is None
             or flow.provider != name
-            or not secrets.compare_digest(flow.state, state)
+            or not same_secret(flow.state, state)
         ):
             return failed("this sign-in attempt is not valid any more; please start again")
         if error or not code:

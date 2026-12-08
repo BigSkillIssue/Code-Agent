@@ -5,9 +5,7 @@ master secret, so it survives server restarts without being stored. The gateway 
 while the chat is working on a turn; bumping the generation revokes it.
 """
 
-import hmac
-
-from forge_web.vault import sign
+from forge_web.vault import digits, sign, signed
 
 PREFIX = "fwg"
 TOKEN_ENV = "FW_GATEWAY_TOKEN"  # not FORGE_*: Forge reads those as config overrides
@@ -22,9 +20,9 @@ def run_token(key: bytes, chat_id: str, generation: int) -> str:
 def parse_token(key: bytes, token: str) -> tuple[str, int] | None:
     """(chat id, generation) of a genuine token, else None."""
     parts = token.split(".")
-    if len(parts) != 4 or parts[0] != PREFIX or not parts[2].isdigit():
+    if len(parts) != 4 or parts[0] != PREFIX or not digits(parts[2]):
         return None
     body = f"{parts[1]}.{parts[2]}"
-    if not hmac.compare_digest(sign(key, body), parts[3]):
+    if not signed(key, body, parts[3]):
         return None
     return parts[1], int(parts[2])

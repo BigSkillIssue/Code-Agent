@@ -138,6 +138,13 @@ proxy that only allows the calls in `containers/docker.py` lowers the damage of 
   (`vault.py`, Fernet; the master key is a file in the data folder, readable by the service user
   only and never in the database, so a stolen database backup reveals no secret). None of them ever
   enters a container.
+- The master key file must hold exactly 64 hex characters (32 bytes), as the server writes it;
+  anything else (`00ff` used to pass as a key) stops `forge-web serve` with a clear message
+  (SEC-W7). A stored secret that does not decrypt to text is refused like one made with another key.
+- Secrets that people send — the signatures of cookies, run tokens, CSRF values, the setup token,
+  the OAuth state, relay tokens, webhook signatures — are compared in constant time as bytes
+  (`vault.same_secret`, `vault.signed`), so text that is not ASCII in a cookie, header, query or
+  body is a plain "no", never a server error (SEC-W7).
 - A chat gets a **run token** bound to the user and the chat, sent to the worker in its start message
   (not its environment). It works only while a run that a person started here (a message or an
   answer) goes on, and at most `gateway.run_minutes` after the last one: the sandbox's own word that a
@@ -289,7 +296,13 @@ proxy that only allows the calls in `containers/docker.py` lowers the damage of 
   only ever passes to an owner who accepted; until one has, the last owner cannot step down or leave.
 - `auth.passwords = false` turns off password sign-in, resets and "forgot password" entirely.
 - Two-factor sign-in (TOTP, RFC 6238) with ten one-time recovery codes; codes are claimed with a
-  compare-and-set, so a code works once. Turning it on ends the person's other sessions; an admin who
+  compare-and-set, so a code works once. Recovery codes have 20 characters of a 31-letter alphabet
+  (about 99 bits, `k7mq-x2pd-9fhw-c3ta-rv8e`) and are stored as SHA-256 (SEC-W7: they had 8
+  characters, about 40 bits, which a stolen database gives up to brute force in minutes, as the
+  hash has no salt; codes made before still work, so nobody is locked out — new ones come with
+  turning two-factor off and on). Apart from spaces and dashes, a code with a character outside
+  its alphabet is refused (`ké7mq-x2pd` used to count as `k7mqx2pd`), and authenticator codes are
+  six ASCII digits. Turning it on ends the person's other sessions; an admin who
   turns it off for someone ends all of their sessions. `auth.admin_two_factor` makes it compulsory for
   admins.
 - Rate limits (per IP, per email, per user): sign-in, sign-up, reset mails, provider sign-ins,
@@ -343,6 +356,10 @@ two reviews of the whole code:
    - `/api/preview/allowed-host` said yes for any port of an existing project.
 
 ## Accepted risks
+
+- **No master key rotation yet**: the vault opens secrets made with earlier keys (MultiFernet), but
+  the server builds it from `secret.key` alone and has no command to rotate; after a leaked key,
+  every stored secret must be entered again. An operations gap, not a way in (noted with SEC-W7).
 
 - **Report-form limits behind an edge**: notices forwarded by a host's edge arrive from the host's
   address, so a flood through one host can make the form answer 429 for an hour for all apps on it.

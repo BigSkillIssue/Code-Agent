@@ -53,6 +53,8 @@ describeOn("fresh", "setting up a new server", (server) => {
     const wrong = await browser.post("/api/auth/setup", { token: "nope", email: "a@example.com", password: PASSWORD });
     expect(wrong.status).toBe(403);
     expect(wrong.detail).toBe("the setup token is not right");
+    const notAscii = await browser.post("/api/auth/setup", { token: "é".repeat(32), email: "a@example.com", password: PASSWORD });
+    expect(notAscii.status).toBe(403); // a plain no, never a server error (SEC-W7)
     expect((await browser.get("/api/auth/config")).json().setup_needed).toBe(true);
   });
 

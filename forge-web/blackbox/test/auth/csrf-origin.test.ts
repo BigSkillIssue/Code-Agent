@@ -36,6 +36,9 @@ describeOn("invite", "CSRF and origins for a signed-in browser", (server) => {
     const forged = await browser.post("/api/auth/logout", {}, { csrf: false, headers: { "X-CSRF-Token": "forged" } });
     expect(forged.status).toBe(403);
     expect(forged.detail).toContain("CSRF");
+    const notAscii = await browser.post("/api/auth/logout", {}, { csrf: false, headers: { "X-CSRF-Token": "é".repeat(32) } });
+    expect(notAscii.status).toBe(403); // a plain no, never a server error (SEC-W7)
+    expect(notAscii.detail).toBe("missing or wrong CSRF token");
     const project = await browser.post("/api/projects", { name: "x" }, { csrf: false });
     expect(project.status).toBe(403);
     expect(project.detail).toContain("CSRF");

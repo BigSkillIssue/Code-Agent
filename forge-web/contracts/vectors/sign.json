@@ -85,7 +85,7 @@
     "purpose": "domain-verify",
     "token": "966b4c369df4f466a18a8f65b37c664e"
   },
-  "how": "sign(key, message) = urlsafe_base64(HMAC-SHA256(key, UTF-8 message)) without '=' padding, cut to 43 characters (the whole 32-byte digest). Reading a cookie: split at the LAST '.', recompute the signature of the payload and compare in constant time, then check the payload and its expiry. Expiry is strict: a cookie is valid only while expires > now, so expires == now is refused. The product raises TypeError when the signature part is not ASCII (see `product_bug`): a port must answer 'no', never crash. Cookies are '<payload>.<signature>'; the payload formats are in `cookies`. The keys are the purpose keys of purpose_keys.json.",
+  "how": "sign(key, message) = urlsafe_base64(HMAC-SHA256(key, UTF-8 message)) without '=' padding, cut to 43 characters (the whole 32-byte digest). Reading a cookie: split at the LAST '.', recompute the signature of the payload and compare in constant time, then check the payload and its expiry. Expiry is strict: a cookie is valid only while expires > now, so expires == now is refused. A signature that is not ASCII is simply wrong (compare the UTF-8 bytes, or refuse non-ASCII first): the answer is 'no', never a crash (SEC-W7). Cookies are '<payload>.<signature>'; the payload formats are in `cookies`. The keys are the purpose keys of purpose_keys.json.",
   "reject": [
     {
       "cookie": "preview",
@@ -140,8 +140,6 @@
     {
       "cookie": "preview",
       "now": 1700003540.0,
-      "product_bug": "compare_digest raises TypeError for a non-ASCII signature instead of answering no",
-      "raises": "TypeError",
       "target": {
         "port": 5173,
         "project_id": "project-0001"
@@ -165,6 +163,11 @@
       "why": "signed with another purpose's key"
     },
     {
+      "cookie": "oauth_flow",
+      "value": "eyJwcm92aWRlciI6ICJnaXRodWIiLCAic3RhdGUiOiAic3RhdGUtMDEyMyIsICJ2ZXJpZmllciI6ICJ2ZXJpZmllci0wMTIzIiwgIm5vbmNlIjogIm5vbmNlLTAxMjMiLCAiaW50ZW50IjogImxvZ2luIiwgIm5leHQiOiAiL3Byb2plY3RzIiwgInVzZXJfaWQiOiAidXNlci0wMDAxIiwgImludml0ZSI6ICIiLCAiZXhwaXJlcyI6IDQwMDAwMDAwMDB9.ééééééééééééééééééééééééééééééééééééééééééé",
+      "why": "signature is not ASCII"
+    },
+    {
       "cookie": "pending_second_factor",
       "value": "user-0001.1000.aEeOjMcwXM-EboIW3NAudtULDnJKpnituIEpZyDK9HQ",
       "why": "expired"
@@ -178,6 +181,11 @@
       "cookie": "pending_second_factor",
       "value": "user-0001.4000000000.Dmmh7kbvB0BBm02r6GlMmPXCwFA_C-alYdBiiiSVrrg",
       "why": "signed with another purpose's key"
+    },
+    {
+      "cookie": "pending_second_factor",
+      "value": "user-0001.4000000000.ééééééééééééééééééééééééééééééééééééééééééé",
+      "why": "signature is not ASCII"
     }
   ]
 }

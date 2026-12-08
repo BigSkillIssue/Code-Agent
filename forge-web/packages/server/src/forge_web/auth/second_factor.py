@@ -23,10 +23,17 @@ from forge_web.auth.sessions import (
     is_https,
     start_session,
 )
-from forge_web.auth.totp import code_hash, new_recovery_codes, new_secret, otpauth_uri, verify
+from forge_web.auth.totp import (
+    code_hash,
+    new_recovery_codes,
+    new_secret,
+    otpauth_uri,
+    stored_codes,
+    verify,
+)
 from forge_web.db.models import User
 from forge_web.services import Services, services_of
-from forge_web.vault import sign
+from forge_web.vault import digits, sign, signed
 
 PENDING_COOKIE = "forge_2fa"
 PENDING_PATH = "/api/auth"
@@ -63,10 +70,10 @@ async def finish_sign_in(request: Request, response: Response, user: User) -> bo
 def pending_user(services: Services, value: str | None) -> str | None:
     """The user id of a pending sign-in cookie we signed that has not expired."""
     payload, _, signature = (value or "").rpartition(".")
-    if not payload or not secrets.compare_digest(sign(pending_key(services), payload), signature):
+    if not payload or not signed(pending_key(services), payload, signature):
         return None
     user_id, _, expires = payload.partition(".")
-    return user_id if expires.isdigit() and int(expires) > time.time() else None
+    return user_id if digits(expires) and int(expires) > time.time() else None
 
 
 async def use_code(services: Services, user: User, code: str) -> str | None:
@@ -84,7 +91,7 @@ async def use_code(services: Services, user: User, code: str) -> str | None:
             return "totp" if claimed.rowcount == 1 else None  # type: ignore[attr-defined]
         hashes = user.recovery_codes.split()
         wanted = code_hash(code)
-        if not any(secrets.compare_digest(wanted, h) for h in hashes):
+        if wanted is None or not any(secrets.compare_digest(wanted, h) for h in hashes):
             return None
         left = "\n".join(h for h in hashes if h != wanted)
         claimed = await session.execute(
@@ -159,7 +166,7 @@ def setup_routes(router: APIRouter) -> None:
             row = await session.get(User, user.id)
             assert row is not None
             row.totp_enabled, row.totp_last_step = True, step
-            row.recovery_codes = "\n".join(code_hash(c) for c in codes)
+            row.recovery_codes = stored_codes(codes)
         # Sessions opened before (with the password alone, maybe a stolen one) end now.
         await end_sessions(services, user.id, keep=request.state.session_id)
         await audit(services.db, "totp_enabled", user_id=user.id, ip=client_ip(request))
