@@ -164,6 +164,9 @@ Diese Phase hängt nicht am Kern und kann **parallel zu Phase 2** laufen.
 > Codex-SDK. Der Agent-Kern wird deshalb **nicht** nach TypeScript portiert: U11–U38 und U43 entfallen. Aus Phase 2
 > bleiben U10 (Modelle, fertig) und die App-Fabrik U39–U42, die der TS-Server von Forge Web braucht. Phase 3 und die
 > Phase-4-Karten, die `@forge/core` als Agent einbinden (UW13, UW15, UW22), werden neu geplant, bevor sie beginnen.
+> U40–U42 sind neu zugeschnitten (U40a/b, U41a/b/c): nur der deterministische Teil wird portiert; `app_flow`,
+> `apple_flow`, `release_flow`, `release_review`, `apple_review`, `blueprint`, `app_cli` und Ollama entfallen und bleiben
+> nur als Spezifikation für die Neuplanung. Begründung und Nutzung in Forge Web: `docs/umbau/app-fabrik-zuschnitt.md`.
 
 Pakete: `ts/packages/core` (alles außer lokalen Implementierungen und UI), `ts/packages/local` (Store, Executor,
 Browser, Renderer, TUI), `ts/packages/cli` (`forge`). Die Vorlagen werden während des Umbaus aus `src/forge/templates`
@@ -201,9 +204,11 @@ gelesen und erst beim Entfernen von Python verschoben.
 | U37 | 2g | TS-Porter | CLI: alle Befehle (`run`, `trust`, `sessions`, `resume`, `config`, `mcp`, `ollama`, `browser`, `eval`), Exit-Codes 0/1/2, `--json`; API-Modul (`Forge.open/run/stream`) | `forge --fake run --json` gleich den goldenen Abläufen |
 | U38 | 2g | TS-Porter | Evals und SWE-bench | `forge --fake eval` gleiches Ergebnis wie Python |
 | U39 | 2h | TS-Porter | App-Fabrik I: Vorlagen-Motor (liest die **unveränderten** `.tmpl`), App-Manifest, Android- und Windows-Vorlage (ICO/PNG) | **byte-gleiche** Ausgabe für alle Feature-Kombinationen aus U02 |
-| U40 | 2h | TS-Porter | App-Fabrik II: `app_flow`, `app_dev` (uv, alembic, npm, Postgres per `initdb`/`pg_ctl`), `app_checks` | `fullstack`-Tests über die TS-CLI |
-| U41 | 2h | TS-Porter | Apple: Vorlage, Client, Ablauf, Store-Eintrag, Prüfung, `XcodeBuilder` | `apple`-Tests auf macOS-CI |
-| U42 | 2h | TS-Porter | Veröffentlichung: `release_flow`, `release_review`; Ollama-Einrichtung | `vitest run release ollama` |
+| U40a | 2h | TS-Porter | Unterbau der App-Fabrik: `Executor`-Port, `LocalExecutor` (Prozessbaum beenden inkl. `taskkill`, Prozessgruppen), `write_below` (nofollow), `secret_scan`, `runtime/postgres` (`initdb`/`pg_ctl`) | `vitest run executor nofollow secret-scan postgres`; Executor-Konformität auf 3 OS |
+| U40b | 2h | TS-Porter | `app_checks` (alle Gates, `checks.json`) und `app_dev` (uv, alembic, npm, Postgres, Health-Wait) als Funktionen, ohne CLI | `vitest run app-checks app-dev`; `fullstack`-Gate gegen ein U39-Produkt |
+| U41a | 2h | TS-Porter | Apple-Vorlage und -Client (`apple_template`, `apple_client`, Icons) | **byte-gleich** zu Python für alle Kombinationen aus U02 |
+| U41b | 2h | TS-Porter | `XcodeBuilder`, `build_report`, `AppleConfig` (für den TS-Mac-Worker) | `vitest run xcode-builder`; `apple`-Tests auf macOS-CI |
+| U41c | 2h | TS-Porter | Store-Eintrag-Modelle (`StoreListing`, `LISTING`, `save_listing`), Freigabe-Konstanten und Textfunktionen aus `app_flow`/`apple_flow` | `vitest run apple-listing` |
 | U43 | 2i | TS-Porter | **Auslieferung**: eine Binärdatei je OS (Weg aus U04), WASM-Grammatiken eingebettet, `forge-jail` unter Linux beigelegt, `release.yml` | Binärdatei startet auf 3 OS und besteht `forge --fake eval` |
 
 ### Phase 3 – Gleichstand beweisen und den Kern umschalten (main)
