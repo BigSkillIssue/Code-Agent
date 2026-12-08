@@ -1,0 +1,79 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "app": "shop",
+        "containers": 2,
+        "cpu_percent": -1,
+        "disk_mb": 40,
+        "environment": "production",
+        "memory_mb": 300.25,
+        "net_rx_mb": 1.5,
+        "net_tx_mb": 0.5,
+        "running": 2
+      },
+      "why": "cpu negative"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "containers": 2,
+        "cpu_percent": 12.5,
+        "disk_mb": 40,
+        "environment": "dev",
+        "memory_mb": 300.25,
+        "net_rx_mb": 1.5,
+        "net_tx_mb": 0.5,
+        "running": 2
+      },
+      "why": "environment dev"
+    }
+  ],
+  "model": "AppUsage",
+  "source": "forge_hostworker.wire:AppUsage",
+  "valid": [
+    {
+      "dump": {
+        "app": "shop",
+        "containers": 2,
+        "cpu_percent": 12.5,
+        "disk_mb": 40.0,
+        "environment": "production",
+        "memory_mb": 300.25,
+        "net_rx_mb": 1.5,
+        "net_tx_mb": 0.5,
+        "running": 2
+      },
+      "input": {
+        "app": "shop",
+        "containers": 2,
+        "cpu_percent": 12.5,
+        "disk_mb": 40,
+        "environment": "production",
+        "memory_mb": 300.25,
+        "net_rx_mb": 1.5,
+        "net_tx_mb": 0.5,
+        "running": 2
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "app": "shop",
+        "containers": 0,
+        "cpu_percent": 0.0,
+        "disk_mb": 0.0,
+        "environment": "staging",
+        "memory_mb": 0.0,
+        "net_rx_mb": 0.0,
+        "net_tx_mb": 0.0,
+        "running": 0
+      },
+      "input": {
+        "app": "shop",
+        "environment": "staging"
+      },
+      "why": "defaults"
+    }
+  ]
+}

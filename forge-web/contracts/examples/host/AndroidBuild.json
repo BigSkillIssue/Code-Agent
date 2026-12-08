@@ -1,0 +1,53 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "image": "forge/android-build:35",
+        "version_code": 0,
+        "version_name": "1.2.0"
+      },
+      "why": "version_code 0"
+    },
+    {
+      "input": {
+        "image": "forge/android-build:35",
+        "version_code": 2100000001,
+        "version_name": "1.2.0"
+      },
+      "why": "version_code too high"
+    },
+    {
+      "input": {
+        "image": "forge/android-build:35",
+        "version_code": 7,
+        "version_name": ".1"
+      },
+      "why": "version_name starts with a dot"
+    },
+    {
+      "input": {
+        "image": "Bad",
+        "version_code": 7,
+        "version_name": "1.2.0"
+      },
+      "why": "bad image"
+    }
+  ],
+  "model": "AndroidBuild",
+  "source": "forge_hostworker.wire:AndroidBuild",
+  "valid": [
+    {
+      "dump": {
+        "image": "forge/android-build:35",
+        "version_code": 7,
+        "version_name": "1.2.0"
+      },
+      "input": {
+        "image": "forge/android-build:35",
+        "version_code": 7,
+        "version_name": "1.2.0"
+      },
+      "why": "all fields"
+    }
+  ]
+}

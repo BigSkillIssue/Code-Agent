@@ -1,0 +1,72 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "action": {
+          "direction": "up",
+          "key": "back",
+          "seq": 1,
+          "submit": true,
+          "target": "OK",
+          "text": "hi",
+          "x": 0,
+          "y": 20000
+        }
+      },
+      "why": "an action without kind"
+    }
+  ],
+  "model": "DeviceNext",
+  "source": "forge_hostworker.device_wire:DeviceNext",
+  "valid": [
+    {
+      "dump": {
+        "action": {
+          "direction": "up",
+          "key": "back",
+          "kind": "swipe",
+          "seq": 1,
+          "submit": true,
+          "target": "OK",
+          "text": "hi",
+          "x": 0,
+          "y": 20000
+        },
+        "ended": false
+      },
+      "input": {
+        "action": {
+          "direction": "up",
+          "key": "back",
+          "kind": "swipe",
+          "seq": 1,
+          "submit": true,
+          "target": "OK",
+          "text": "hi",
+          "x": 0,
+          "y": 20000
+        },
+        "ended": false
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "action": null,
+        "ended": false
+      },
+      "input": {},
+      "why": "defaults"
+    },
+    {
+      "dump": {
+        "action": null,
+        "ended": true
+      },
+      "input": {
+        "ended": true
+      },
+      "why": "ended"
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "ok": true,
+        "release": -1
+      },
+      "why": "release negative"
+    },
+    {
+      "input": {
+        "ok": true,
+        "seconds": -0.5
+      },
+      "why": "seconds negative"
+    },
+    {
+      "input": {
+        "ok": null
+      },
+      "why": "ok is null"
+    }
+  ],
+  "model": "JobResult",
+  "source": "forge_hostworker.wire:JobResult",
+  "valid": [
+    {
+      "dump": {
+        "checks": [
+          {
+            "detail": "",
+            "name": "api: tests",
+            "ok": true
+          }
+        ],
+        "error": "unhealthy",
+        "hint": "see the log",
+        "log_tail": "boom\n",
+        "ok": false,
+        "release": 2,
+        "rolled_back": true,
+        "seconds": 12.5,
+        "services": [
+          {
+            "container": "c1",
+            "healthy": false,
+            "name": "api"
+          }
+        ]
+      },
+      "input": {
+        "checks": [
+          {
+            "detail": "",
+            "name": "api: tests",
+            "ok": true
+          }
+        ],
+        "error": "unhealthy",
+        "hint": "see the log",
+        "log_tail": "boom\n",
+        "ok": false,
+        "release": 2,
+        "rolled_back": true,
+        "seconds": 12.5,
+        "services": [
+          {
+            "container": "c1",
+            "healthy": false,
+            "name": "api"
+          }
+        ]
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "checks": [],
+        "error": "",
+        "hint": "",
+        "log_tail": "",
+        "ok": true,
+        "release": 0,
+        "rolled_back": false,
+        "seconds": 0.0,
+        "services": []
+      },
+      "input": {
+        "ok": true
+      },
+      "why": "defaults"
+    }
+  ]
+}

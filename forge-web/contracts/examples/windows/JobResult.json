@@ -1,0 +1,113 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "error": "",
+        "hint": "",
+        "log_tail": "ok\n",
+        "ok": true,
+        "pack_id": "1App",
+        "seconds": 98.5,
+        "signed": true,
+        "size": 10000000,
+        "tests_failed": 0,
+        "tests_passed": 12
+      },
+      "why": "pack_id starts with a digit"
+    },
+    {
+      "input": {
+        "error": "",
+        "hint": "",
+        "log_tail": "ok\n",
+        "ok": true,
+        "pack_id": "ShopApp",
+        "seconds": 98.5,
+        "signed": true,
+        "size": 10000000,
+        "tests_failed": -1,
+        "tests_passed": 12
+      },
+      "why": "tests_failed negative"
+    },
+    {
+      "input": {
+        "error": "",
+        "hint": "",
+        "log_tail": "ok\n",
+        "ok": true,
+        "pack_id": "ShopApp",
+        "seconds": 98.5,
+        "signed": true,
+        "size": -1,
+        "tests_failed": 0,
+        "tests_passed": 12
+      },
+      "why": "size negative"
+    },
+    {
+      "input": {
+        "error": null,
+        "hint": "",
+        "log_tail": "ok\n",
+        "ok": true,
+        "pack_id": "ShopApp",
+        "seconds": 98.5,
+        "signed": true,
+        "size": 10000000,
+        "tests_failed": 0,
+        "tests_passed": 12
+      },
+      "why": "error is null"
+    }
+  ],
+  "model": "JobResult",
+  "source": "forge_winworker.wire:JobResult",
+  "valid": [
+    {
+      "dump": {
+        "error": "",
+        "hint": "",
+        "log_tail": "ok\n",
+        "ok": true,
+        "pack_id": "ShopApp",
+        "seconds": 98.5,
+        "signed": true,
+        "size": 10000000,
+        "tests_failed": 0,
+        "tests_passed": 12
+      },
+      "input": {
+        "error": "",
+        "hint": "",
+        "log_tail": "ok\n",
+        "ok": true,
+        "pack_id": "ShopApp",
+        "seconds": 98.5,
+        "signed": true,
+        "size": 10000000,
+        "tests_failed": 0,
+        "tests_passed": 12
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "error": "",
+        "hint": "",
+        "log_tail": "",
+        "ok": false,
+        "pack_id": "",
+        "seconds": 0.0,
+        "signed": false,
+        "size": 0,
+        "tests_failed": 0,
+        "tests_passed": 0
+      },
+      "input": {
+        "ok": false
+      },
+      "why": "defaults"
+    }
+  ]
+}

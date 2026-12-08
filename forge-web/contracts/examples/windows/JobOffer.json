@@ -1,0 +1,221 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "build": null,
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "a build job without build parameters"
+    },
+    {
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": {
+          "pack_id": "ShopApp",
+          "platform": "x64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "a build job with pack parameters"
+    },
+    {
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "pack",
+        "pack": {
+          "pack_id": "ShopApp",
+          "platform": "x64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "a pack job with build parameters"
+    },
+    {
+      "input": {
+        "build": null,
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "pack",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "a pack job without pack parameters"
+    },
+    {
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "abc",
+        "timeout_s": 3600
+      },
+      "why": "project too short"
+    },
+    {
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 0
+      },
+      "why": "timeout 0"
+    },
+    {
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 21601
+      },
+      "why": "timeout over 6 h"
+    },
+    {
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "sign",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "kind sign"
+    }
+  ],
+  "model": "JobOffer",
+  "source": "forge_winworker.wire:JobOffer",
+  "valid": [
+    {
+      "dump": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600.0
+      },
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "pack": null,
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600.0
+      },
+      "input": {
+        "build": {
+          "pack": false,
+          "platform": "arm64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "build",
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "a build job, pack left out"
+    },
+    {
+      "dump": {
+        "build": null,
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "pack",
+        "pack": {
+          "pack_id": "ShopApp",
+          "platform": "x64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600.0
+      },
+      "input": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "pack",
+        "pack": {
+          "pack_id": "ShopApp",
+          "platform": "x64",
+          "title": "Shop",
+          "version": "1.2.3"
+        },
+        "project": "0123456789abcdef0123456789abcdef",
+        "timeout_s": 3600
+      },
+      "why": "a pack job"
+    }
+  ]
+}

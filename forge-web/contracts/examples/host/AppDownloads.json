@@ -1,0 +1,111 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "app": "shop",
+        "files": [
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          },
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          }
+        ]
+      },
+      "why": "11 files"
+    },
+    {
+      "input": {
+        "app": "shop"
+      },
+      "why": "files missing"
+    }
+  ],
+  "model": "AppDownloads",
+  "source": "forge_hostworker.wire:AppDownloads",
+  "valid": [
+    {
+      "dump": {
+        "app": "shop",
+        "files": [
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          }
+        ]
+      },
+      "input": {
+        "app": "shop",
+        "files": [
+          {
+            "name": "Shop-win-Setup.exe",
+            "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+            "size": 1234
+          }
+        ]
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "app": "shop",
+        "files": []
+      },
+      "input": {
+        "app": "shop",
+        "files": []
+      },
+      "why": "no files"
+    }
+  ]
+}

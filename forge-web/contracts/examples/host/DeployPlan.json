@@ -1,0 +1,829 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "the same service twice"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8000,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "two services on one port"
+    },
+    {
+      "input": {
+        "app": "staging",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "app staging is reserved"
+    },
+    {
+      "input": {
+        "app": "www",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "app www is reserved"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [],
+        "storage_gb": 5
+      },
+      "why": "no services"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 0,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "release 0"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "dev",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "environment dev"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 101
+      },
+      "why": "storage over 100"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 0
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "limits cpus 0"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image_network": "Forge",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "network upper case"
+    }
+  ],
+  "model": "DeployPlan",
+  "source": "forge_hostworker.wire:DeployPlan",
+  "valid": [
+    {
+      "dump": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2.0,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "build": [],
+            "check_build": null,
+            "command": [],
+            "env": {},
+            "health": "/healthz",
+            "image": "runtime/static:1",
+            "migrate": [],
+            "name": "web",
+            "output": "dist",
+            "port": 8080,
+            "root": ".",
+            "route": null,
+            "runtime": "static",
+            "secrets": [],
+            "test": []
+          }
+        ],
+        "storage_gb": 5
+      },
+      "input": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": true,
+        "environment": "staging",
+        "limits": {
+          "cpus": 2,
+          "memory_mb": 1024,
+          "pids": 512
+        },
+        "release": 1,
+        "services": [
+          {
+            "build": [
+              "uv",
+              "sync",
+              "--locked",
+              "--no-dev"
+            ],
+            "check_build": [
+              "uv",
+              "sync",
+              "--locked"
+            ],
+            "command": [
+              "uvicorn",
+              "app.main:create_app",
+              "--factory"
+            ],
+            "env": {
+              "LOG_LEVEL": "info"
+            },
+            "health": "/healthz",
+            "image": "runtime/python:3.12",
+            "migrate": [
+              "alembic",
+              "upgrade",
+              "head"
+            ],
+            "name": "api",
+            "output": "dist",
+            "port": 8000,
+            "root": "server",
+            "route": "/api",
+            "runtime": "python3.12",
+            "secrets": [
+              "MAPS_KEY"
+            ],
+            "test": [
+              "pytest",
+              "-q"
+            ]
+          },
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ],
+        "storage_gb": 5
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "app": "shop",
+        "build_image_network": "forge-build",
+        "database": false,
+        "environment": "production",
+        "limits": {
+          "cpus": 1.0,
+          "memory_mb": 512,
+          "pids": 256
+        },
+        "release": 3,
+        "services": [
+          {
+            "build": [],
+            "check_build": null,
+            "command": [],
+            "env": {},
+            "health": "/healthz",
+            "image": "runtime/static:1",
+            "migrate": [],
+            "name": "web",
+            "output": "dist",
+            "port": 8080,
+            "root": ".",
+            "route": null,
+            "runtime": "static",
+            "secrets": [],
+            "test": []
+          }
+        ],
+        "storage_gb": 0
+      },
+      "input": {
+        "app": "shop",
+        "environment": "production",
+        "release": 3,
+        "services": [
+          {
+            "image": "runtime/static:1",
+            "name": "web",
+            "port": 8080,
+            "runtime": "static"
+          }
+        ]
+      },
+      "why": "defaults"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+        "ok": true
+      },
+      "why": "name over 80"
+    }
+  ],
+  "model": "CheckState",
+  "source": "forge_hostworker.wire:CheckState",
+  "valid": [
+    {
+      "dump": {
+        "detail": "1 failed",
+        "name": "api: tests",
+        "ok": false
+      },
+      "input": {
+        "detail": "1 failed",
+        "name": "api: tests",
+        "ok": false
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "detail": "",
+        "name": "api: tests",
+        "ok": true
+      },
+      "input": {
+        "name": "api: tests",
+        "ok": true
+      },
+      "why": "defaults"
+    }
+  ]
+}

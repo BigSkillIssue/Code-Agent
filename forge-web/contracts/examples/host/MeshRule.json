@@ -1,0 +1,93 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "port_from": 6000,
+        "port_to": 5000,
+        "protocol": "tcp",
+        "source": "10.90.0.2"
+      },
+      "why": "from after to"
+    },
+    {
+      "input": {
+        "port_from": 1,
+        "port_to": 65535,
+        "protocol": "tcp",
+        "source": "192.168.1.2"
+      },
+      "why": "a source outside"
+    },
+    {
+      "input": {
+        "port_from": 1,
+        "port_to": 65535,
+        "protocol": "icmp",
+        "source": "10.90.0.2"
+      },
+      "why": "protocol icmp"
+    },
+    {
+      "input": {
+        "port_from": 0,
+        "port_to": 65535,
+        "protocol": "tcp",
+        "source": "10.90.0.2"
+      },
+      "why": "port 0"
+    },
+    {
+      "input": {
+        "port_from": 1,
+        "port_to": 65536,
+        "protocol": "tcp",
+        "source": "10.90.0.2"
+      },
+      "why": "port 65536"
+    },
+    {
+      "input": {
+        "port_from": 1,
+        "port_to": 65535,
+        "protocol": "tcp",
+        "source": "10.90.0.2",
+        "x": 1
+      },
+      "why": "an unknown field"
+    }
+  ],
+  "model": "MeshRule",
+  "source": "forge_hostworker.mesh_wire:MeshRule",
+  "valid": [
+    {
+      "dump": {
+        "port_from": 1,
+        "port_to": 65535,
+        "protocol": "tcp",
+        "source": "10.90.0.2"
+      },
+      "input": {
+        "port_from": 1,
+        "port_to": 65535,
+        "protocol": "tcp",
+        "source": "10.90.0.2"
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "port_from": 443,
+        "port_to": 443,
+        "protocol": "tcp",
+        "source": "10.90.0.1"
+      },
+      "input": {
+        "port_from": 443,
+        "port_to": 443,
+        "protocol": "tcp",
+        "source": "10.90.0.1"
+      },
+      "why": "from Forge Web"
+    }
+  ]
+}

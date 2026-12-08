@@ -1,0 +1,150 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "com.example.shop",
+        "platform": "ios",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7200
+      },
+      "why": "platform ios"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789ABCDEF0123456789ABCDEF",
+        "start_timeout_s": 7200
+      },
+      "why": "project upper case"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7200
+      },
+      "why": "package without a dot"
+    },
+    {
+      "input": {
+        "app": "-x",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7200
+      },
+      "why": "app starts with a dash"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 0
+      },
+      "why": "start timeout 0"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7201
+      },
+      "why": "start timeout over 2 h"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14401,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7200
+      },
+      "why": "session over 4 h"
+    }
+  ],
+  "model": "DeviceOffer",
+  "source": "forge_hostworker.device_wire:DeviceOffer",
+  "valid": [
+    {
+      "dump": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400.0,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7200.0
+      },
+      "input": {
+        "app": "shop",
+        "build_image": "forge/gradle:8",
+        "device_image": "forge/emulator:35",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 14400,
+        "package": "com.example.shop",
+        "platform": "android",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 7200
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "app": "",
+        "build_image": "",
+        "device_image": "",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "max_s": 1800.0,
+        "package": "",
+        "platform": "windows",
+        "project": "0123456789abcdef0123456789abcdef",
+        "start_timeout_s": 900.0
+      },
+      "input": {
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "platform": "windows",
+        "project": "0123456789abcdef0123456789abcdef"
+      },
+      "why": "defaults"
+    }
+  ]
+}

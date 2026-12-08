@@ -1,0 +1,115 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "free_slots": 0
+      },
+      "why": "no free slot"
+    },
+    {
+      "input": {
+        "free_slots": 9
+      },
+      "why": "9 free slots"
+    },
+    {
+      "input": {
+        "free_slots": 1,
+        "version": "vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv"
+      },
+      "why": "version over 40"
+    },
+    {
+      "input": {
+        "free_slots": 1,
+        "running": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      },
+      "why": "17 running"
+    },
+    {
+      "input": {
+        "free_slots": 1,
+        "running": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      "why": "running is text"
+    },
+    {
+      "input": {
+        "free_slots": 1,
+        "running": [
+          null
+        ]
+      },
+      "why": "a null running job"
+    },
+    {
+      "input": {
+        "free_slots": 1,
+        "version": null
+      },
+      "why": "version is null"
+    }
+  ],
+  "model": "PollRequest",
+  "source": "forge_hostworker.wire:PollRequest",
+  "valid": [
+    {
+      "dump": {
+        "free_slots": 2,
+        "running": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "version": "1.4.0"
+      },
+      "input": {
+        "free_slots": 2,
+        "running": [
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "version": "1.4.0"
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "free_slots": 1,
+        "running": null,
+        "version": ""
+      },
+      "input": {
+        "free_slots": 1
+      },
+      "why": "defaults: running None"
+    },
+    {
+      "dump": {
+        "free_slots": 8,
+        "running": [],
+        "version": ""
+      },
+      "input": {
+        "free_slots": 8,
+        "running": []
+      },
+      "why": "nothing running"
+    }
+  ]
+}

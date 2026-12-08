@@ -1,0 +1,158 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "address": "10.89.0.2"
+      },
+      "why": "address 10.89.0.2"
+    },
+    {
+      "input": {
+        "address": "10.90.0.1"
+      },
+      "why": "address 10.90.0.1"
+    },
+    {
+      "input": {
+        "address": "10.90.0.0"
+      },
+      "why": "address 10.90.0.0"
+    },
+    {
+      "input": {
+        "address": "300.1.1.1"
+      },
+      "why": "address 300.1.1.1"
+    },
+    {
+      "input": {
+        "address": "10.90.0.2/24"
+      },
+      "why": "address 10.90.0.2/24"
+    },
+    {
+      "input": {
+        "x": 1
+      },
+      "why": "an unknown field"
+    },
+    {
+      "input": {
+        "revision": -1
+      },
+      "why": "revision negative"
+    },
+    {
+      "input": {
+        "peers": [
+          {
+            "allowed_ip": "10.90.0.2/32",
+            "endpoint": "198.51.100.4:51820",
+            "keepalive_s": 0,
+            "label": "a1b2",
+            "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM=",
+            "x": 1
+          }
+        ]
+      },
+      "why": "a peer with an unknown field"
+    },
+    {
+      "input": {
+        "rules": [
+          {
+            "port_from": 1,
+            "port_to": 65535,
+            "protocol": "tcp",
+            "source": "10.90.0.2",
+            "x": 1
+          }
+        ]
+      },
+      "why": "a rule with an unknown field"
+    }
+  ],
+  "model": "MeshView",
+  "source": "forge_hostworker.mesh_wire:MeshView",
+  "valid": [
+    {
+      "dump": {
+        "address": "10.90.0.3",
+        "peers": [
+          {
+            "allowed_ip": "10.90.0.1/32",
+            "endpoint": null,
+            "keepalive_s": 25,
+            "label": "forge-web",
+            "public_key": "PDfvqM3gmoB07i2cfs8fAypB51H5Ht4gkaF8IgSye2o="
+          },
+          {
+            "allowed_ip": "10.90.0.2/32",
+            "endpoint": "198.51.100.4:51820",
+            "keepalive_s": 0,
+            "label": "a1b2",
+            "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+          }
+        ],
+        "revision": 3,
+        "rules": [
+          {
+            "port_from": 1,
+            "port_to": 65535,
+            "protocol": "tcp",
+            "source": "10.90.0.2"
+          },
+          {
+            "port_from": 5432,
+            "port_to": 5432,
+            "protocol": "udp",
+            "source": "10.90.0.1"
+          }
+        ]
+      },
+      "input": {
+        "address": "10.90.0.3",
+        "peers": [
+          {
+            "allowed_ip": "10.90.0.1/32",
+            "label": "forge-web",
+            "public_key": "PDfvqM3gmoB07i2cfs8fAypB51H5Ht4gkaF8IgSye2o="
+          },
+          {
+            "allowed_ip": "10.90.0.2/32",
+            "endpoint": "198.51.100.4:51820",
+            "keepalive_s": 0,
+            "label": "a1b2",
+            "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+          }
+        ],
+        "revision": 3,
+        "rules": [
+          {
+            "port_from": 1,
+            "port_to": 65535,
+            "protocol": "tcp",
+            "source": "10.90.0.2"
+          },
+          {
+            "port_from": 5432,
+            "port_to": 5432,
+            "protocol": "udp",
+            "source": "10.90.0.1"
+          }
+        ]
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "address": null,
+        "peers": [],
+        "revision": 0,
+        "rules": []
+      },
+      "input": {},
+      "why": "defaults: not in the network"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "query": ""
+      },
+      "why": "empty query"
+    },
+    {
+      "input": {
+        "query": "x",
+        "timeout_s": 0
+      },
+      "why": "timeout 0"
+    },
+    {
+      "input": {
+        "query": "x",
+        "timeout_s": 121
+      },
+      "why": "timeout over 120"
+    }
+  ],
+  "model": "SqlQuery",
+  "source": "forge_hostworker.wire:SqlQuery",
+  "valid": [
+    {
+      "dump": {
+        "query": "UPDATE t SET x = 1",
+        "timeout_s": 120,
+        "write": true
+      },
+      "input": {
+        "query": "UPDATE t SET x = 1",
+        "timeout_s": 120,
+        "write": true
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "query": "SELECT 1",
+        "timeout_s": 15,
+        "write": false
+      },
+      "input": {
+        "query": "SELECT 1"
+      },
+      "why": "defaults"
+    }
+  ]
+}

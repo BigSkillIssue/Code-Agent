@@ -1,0 +1,568 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12",
+        "secrets": [
+          "sk_live_123"
+        ]
+      },
+      "why": "secrets hold values"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "env": {
+          "PORT": "1"
+        },
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "env sets PORT"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "root": "../x",
+        "runtime": "python3.12"
+      },
+      "why": "root ../x"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "root": "/etc",
+        "runtime": "python3.12"
+      },
+      "why": "root /etc"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "Bad Image",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "bad image"
+    },
+    {
+      "input": {
+        "command": [],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "python without command"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "ruby"
+      },
+      "why": "runtime ruby"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "health": "healthz",
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "health without slash"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "root": "C:/x",
+        "runtime": "python3.12"
+      },
+      "why": "root with a drive"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "root": "a\\..\\b",
+        "runtime": "python3.12"
+      },
+      "why": "root with backslashes"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "output": "\\dist",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "output absolute"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "env": {
+          "log_level": "info"
+        },
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "env name lower case"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12",
+        "secrets": [
+          "HOME"
+        ]
+      },
+      "why": "secret named HOME"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "route": "api",
+        "runtime": "python3.12"
+      },
+      "why": "route without slash"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 1023,
+        "runtime": "python3.12"
+      },
+      "why": "port under 1024"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "Api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "name upper case"
+    },
+    {
+      "input": {
+        "build": null,
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "build is null"
+    },
+    {
+      "input": {
+        "command": [
+          null
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "a null command word"
+    },
+    {
+      "input": {
+        "build": [
+          null
+        ],
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "a null build word"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "env": {
+          "A": null
+        },
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "a null setting"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12",
+        "secrets": [
+          null
+        ]
+      },
+      "why": "a null secret name"
+    },
+    {
+      "input": {
+        "check_build": [
+          "uv",
+          null
+        ],
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "a null check_build word"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12",
+        "test": [
+          null
+        ]
+      },
+      "why": "a null test word"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "migrate": [
+          null
+        ],
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "a null migrate word"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "health": null,
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "health is null"
+    },
+    {
+      "input": {
+        "command": [
+          "x"
+        ],
+        "env": {
+          "K0": "v",
+          "K1": "v",
+          "K10": "v",
+          "K11": "v",
+          "K12": "v",
+          "K13": "v",
+          "K14": "v",
+          "K15": "v",
+          "K16": "v",
+          "K17": "v",
+          "K18": "v",
+          "K19": "v",
+          "K2": "v",
+          "K20": "v",
+          "K21": "v",
+          "K22": "v",
+          "K23": "v",
+          "K24": "v",
+          "K25": "v",
+          "K26": "v",
+          "K27": "v",
+          "K28": "v",
+          "K29": "v",
+          "K3": "v",
+          "K30": "v",
+          "K31": "v",
+          "K32": "v",
+          "K33": "v",
+          "K34": "v",
+          "K35": "v",
+          "K36": "v",
+          "K37": "v",
+          "K38": "v",
+          "K39": "v",
+          "K4": "v",
+          "K40": "v",
+          "K41": "v",
+          "K42": "v",
+          "K43": "v",
+          "K44": "v",
+          "K45": "v",
+          "K46": "v",
+          "K47": "v",
+          "K48": "v",
+          "K49": "v",
+          "K5": "v",
+          "K50": "v",
+          "K51": "v",
+          "K52": "v",
+          "K53": "v",
+          "K54": "v",
+          "K55": "v",
+          "K56": "v",
+          "K57": "v",
+          "K58": "v",
+          "K59": "v",
+          "K6": "v",
+          "K60": "v",
+          "K61": "v",
+          "K62": "v",
+          "K63": "v",
+          "K64": "v",
+          "K7": "v",
+          "K8": "v",
+          "K9": "v"
+        },
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "env with 65 names"
+    }
+  ],
+  "model": "ServicePlan",
+  "source": "forge_hostworker.wire:ServicePlan",
+  "valid": [
+    {
+      "dump": {
+        "build": [
+          "uv",
+          "sync",
+          "--locked",
+          "--no-dev"
+        ],
+        "check_build": [
+          "uv",
+          "sync",
+          "--locked"
+        ],
+        "command": [
+          "uvicorn",
+          "app.main:create_app",
+          "--factory"
+        ],
+        "env": {
+          "LOG_LEVEL": "info"
+        },
+        "health": "/healthz",
+        "image": "runtime/python:3.12",
+        "migrate": [
+          "alembic",
+          "upgrade",
+          "head"
+        ],
+        "name": "api",
+        "output": "dist",
+        "port": 8000,
+        "root": "server",
+        "route": "/api",
+        "runtime": "python3.12",
+        "secrets": [
+          "MAPS_KEY"
+        ],
+        "test": [
+          "pytest",
+          "-q"
+        ]
+      },
+      "input": {
+        "build": [
+          "uv",
+          "sync",
+          "--locked",
+          "--no-dev"
+        ],
+        "check_build": [
+          "uv",
+          "sync",
+          "--locked"
+        ],
+        "command": [
+          "uvicorn",
+          "app.main:create_app",
+          "--factory"
+        ],
+        "env": {
+          "LOG_LEVEL": "info"
+        },
+        "health": "/healthz",
+        "image": "runtime/python:3.12",
+        "migrate": [
+          "alembic",
+          "upgrade",
+          "head"
+        ],
+        "name": "api",
+        "output": "dist",
+        "port": 8000,
+        "root": "server",
+        "route": "/api",
+        "runtime": "python3.12",
+        "secrets": [
+          "MAPS_KEY"
+        ],
+        "test": [
+          "pytest",
+          "-q"
+        ]
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "build": [],
+        "check_build": null,
+        "command": [],
+        "env": {},
+        "health": "/healthz",
+        "image": "runtime/static:1",
+        "migrate": [],
+        "name": "web",
+        "output": "dist",
+        "port": 8080,
+        "root": ".",
+        "route": null,
+        "runtime": "static",
+        "secrets": [],
+        "test": []
+      },
+      "input": {
+        "image": "runtime/static:1",
+        "name": "web",
+        "port": 8080,
+        "runtime": "static"
+      },
+      "why": "static without command"
+    },
+    {
+      "dump": {
+        "build": [],
+        "check_build": [],
+        "command": [
+          "x"
+        ],
+        "env": {},
+        "health": "/healthz",
+        "image": "runtime/python:3.12",
+        "migrate": [],
+        "name": "api",
+        "output": "dist",
+        "port": 8000,
+        "root": ".",
+        "route": null,
+        "runtime": "python3.12",
+        "secrets": [],
+        "test": []
+      },
+      "input": {
+        "check_build": [],
+        "command": [
+          "x"
+        ],
+        "image": "runtime/python:3.12",
+        "name": "api",
+        "port": 8000,
+        "runtime": "python3.12"
+      },
+      "why": "check_build empty, not None"
+    }
+  ]
+}

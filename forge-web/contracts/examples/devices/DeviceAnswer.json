@@ -1,0 +1,121 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "error": "",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/jpeg",
+        "ok": true,
+        "seq": -1,
+        "text": "done",
+        "width": 1080
+      },
+      "why": "seq negative"
+    },
+    {
+      "input": {
+        "error": "",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/gif",
+        "ok": true,
+        "seq": 3,
+        "text": "done",
+        "width": 1080
+      },
+      "why": "media type gif"
+    },
+    {
+      "input": {
+        "error": "",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/jpeg",
+        "ok": true,
+        "seq": 3,
+        "text": "done",
+        "width": 20001
+      },
+      "why": "width over 20000"
+    },
+    {
+      "input": {
+        "error": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/jpeg",
+        "ok": true,
+        "seq": 3,
+        "text": "done",
+        "width": 1080
+      },
+      "why": "error over 2000"
+    },
+    {
+      "input": {
+        "error": "",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/jpeg",
+        "ok": true,
+        "seq": 3,
+        "text": "done",
+        "width": null
+      },
+      "why": "width is null"
+    }
+  ],
+  "model": "DeviceAnswer",
+  "source": "forge_hostworker.device_wire:DeviceAnswer",
+  "valid": [
+    {
+      "dump": {
+        "error": "",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/jpeg",
+        "ok": true,
+        "seq": 3,
+        "text": "done",
+        "width": 1080
+      },
+      "input": {
+        "error": "",
+        "height": 20000,
+        "hint": "",
+        "image_b64": "/9gganBlZw==",
+        "media_type": "image/jpeg",
+        "ok": true,
+        "seq": 3,
+        "text": "done",
+        "width": 1080
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "error": "",
+        "height": 0,
+        "hint": "",
+        "image_b64": "",
+        "media_type": "image/png",
+        "ok": true,
+        "seq": 0,
+        "text": "",
+        "width": 0
+      },
+      "input": {
+        "ok": true,
+        "seq": 0
+      },
+      "why": "defaults: the app started"
+    }
+  ]
+}

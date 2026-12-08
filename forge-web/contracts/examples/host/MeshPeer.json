@@ -1,0 +1,171 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "x\nPostUp = rm -rf /",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "label with a line break"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "Forge Web",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "label Forge Web"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "short"
+      },
+      "why": "short key"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM=\n"
+      },
+      "why": "key with a line break"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.91.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "outside the network"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.0/24",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "a whole network"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.0/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "the network address"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.255/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "the broadcast address"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.07/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "a leading zero"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "evil.example.com\n:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "endpoint with a line break"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "203.0.113.4",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "endpoint without port"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 3601,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "keepalive over 3600"
+    },
+    {
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM=",
+        "x": 1
+      },
+      "why": "an unknown field"
+    }
+  ],
+  "model": "MeshPeer",
+  "source": "forge_hostworker.mesh_wire:MeshPeer",
+  "valid": [
+    {
+      "dump": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "input": {
+        "allowed_ip": "10.90.0.2/32",
+        "endpoint": "198.51.100.4:51820",
+        "keepalive_s": 0,
+        "label": "a1b2",
+        "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "allowed_ip": "10.90.0.1/32",
+        "endpoint": null,
+        "keepalive_s": 25,
+        "label": "forge-web",
+        "public_key": "PDfvqM3gmoB07i2cfs8fAypB51H5Ht4gkaF8IgSye2o="
+      },
+      "input": {
+        "allowed_ip": "10.90.0.1/32",
+        "label": "forge-web",
+        "public_key": "PDfvqM3gmoB07i2cfs8fAypB51H5Ht4gkaF8IgSye2o="
+      },
+      "why": "defaults"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "job": {
+          "build": null,
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "build",
+          "pack": null,
+          "project": "0123456789abcdef0123456789abcdef",
+          "timeout_s": 3600
+        }
+      },
+      "why": "a job without parameters"
+    }
+  ],
+  "model": "PollAnswer",
+  "source": "forge_winworker.wire:PollAnswer",
+  "valid": [
+    {
+      "dump": {
+        "job": {
+          "build": {
+            "pack": false,
+            "platform": "arm64",
+            "title": "Shop",
+            "version": "1.2.3"
+          },
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "build",
+          "pack": null,
+          "project": "0123456789abcdef0123456789abcdef",
+          "timeout_s": 3600.0
+        }
+      },
+      "input": {
+        "job": {
+          "build": {
+            "pack": false,
+            "platform": "arm64",
+            "title": "Shop",
+            "version": "1.2.3"
+          },
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "build",
+          "pack": null,
+          "project": "0123456789abcdef0123456789abcdef",
+          "timeout_s": 3600
+        }
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "job": null
+      },
+      "input": {},
+      "why": "defaults"
+    }
+  ]
+}

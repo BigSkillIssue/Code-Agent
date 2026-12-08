@@ -1,0 +1,69 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "extra": 1,
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "p-0123",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 4096
+      },
+      "why": "an unknown field"
+    },
+    {
+      "input": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "p-0123",
+        "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "size": 4096
+      },
+      "why": "sha256 upper case"
+    },
+    {
+      "input": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "p-0123",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 53687091201
+      },
+      "why": "size over 50 GiB"
+    },
+    {
+      "input": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "-x",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 4096
+      },
+      "why": "owner starts with a dash"
+    },
+    {
+      "input": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "p-0123",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 4096
+      },
+      "why": "short id"
+    }
+  ],
+  "model": "BlobRef",
+  "source": "forge_hostworker.blob_wire:BlobRef",
+  "valid": [
+    {
+      "dump": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "p-0123",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 4096
+      },
+      "input": {
+        "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "owner": "p-0123",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 4096
+      },
+      "why": "all fields"
+    }
+  ]
+}

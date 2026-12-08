@@ -1,0 +1,108 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "Shop",
+        "version": "1.2"
+      },
+      "why": "version 1.2"
+    },
+    {
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "Shop",
+        "version": "123456.1.1"
+      },
+      "why": "version part over 5 digits"
+    },
+    {
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "a \"b\"",
+        "version": "1.2.3"
+      },
+      "why": "title with a quote"
+    },
+    {
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "",
+        "version": "1.2.3"
+      },
+      "why": "empty title"
+    },
+    {
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "a\tb",
+        "version": "1.2.3"
+      },
+      "why": "title with a tab"
+    },
+    {
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "version": "1.2.3"
+      },
+      "why": "title over 100"
+    },
+    {
+      "input": {
+        "pack": false,
+        "platform": "x86",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "platform x86"
+    },
+    {
+      "input": {
+        "pack": null,
+        "platform": "arm64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "pack is null"
+    }
+  ],
+  "model": "BuildParams",
+  "source": "forge_winworker.wire:BuildParams",
+  "valid": [
+    {
+      "dump": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "input": {
+        "pack": false,
+        "platform": "arm64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "pack": true,
+        "platform": "x64",
+        "title": "Shop’s app",
+        "version": "0.1.0"
+      },
+      "input": {
+        "title": "Shop’s app",
+        "version": "0.1.0"
+      },
+      "why": "defaults"
+    }
+  ]
+}

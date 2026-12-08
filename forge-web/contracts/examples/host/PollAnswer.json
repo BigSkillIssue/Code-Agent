@@ -1,0 +1,145 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "mesh_revision": -1
+      },
+      "why": "mesh_revision negative"
+    },
+    {
+      "input": {
+        "roles": [
+          "apps",
+          "db",
+          "ai",
+          "storage",
+          "apps"
+        ]
+      },
+      "why": "five roles"
+    },
+    {
+      "input": {
+        "roles": "apps"
+      },
+      "why": "roles is text"
+    },
+    {
+      "input": {
+        "job": {
+          "app": "shop",
+          "environment": "staging",
+          "kind": "stop"
+        }
+      },
+      "why": "a job without id"
+    }
+  ],
+  "model": "PollAnswer",
+  "source": "forge_hostworker.wire:PollAnswer",
+  "valid": [
+    {
+      "dump": {
+        "job": {
+          "android": null,
+          "app": "shop",
+          "blob": null,
+          "domains": [],
+          "environment": "staging",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "stop",
+          "plan": null,
+          "sql": null,
+          "timeout_s": 1800.0
+        },
+        "mesh_revision": 7,
+        "roles": [
+          "apps",
+          "storage"
+        ]
+      },
+      "input": {
+        "job": {
+          "app": "shop",
+          "environment": "staging",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "kind": "stop"
+        },
+        "mesh_revision": 7,
+        "roles": [
+          "apps",
+          "storage"
+        ]
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "job": null,
+        "mesh_revision": 0,
+        "roles": [
+          "apps"
+        ]
+      },
+      "input": {},
+      "why": "defaults"
+    },
+    {
+      "dump": {
+        "job": null,
+        "mesh_revision": 0,
+        "roles": [
+          "apps"
+        ]
+      },
+      "input": {
+        "job": null
+      },
+      "why": "an older server"
+    },
+    {
+      "dump": {
+        "job": null,
+        "mesh_revision": 0,
+        "roles": [
+          "storage"
+        ]
+      },
+      "input": {
+        "job": null,
+        "roles": [
+          "storage",
+          "future"
+        ]
+      },
+      "why": "an unknown role is left out"
+    },
+    {
+      "dump": {
+        "job": null,
+        "mesh_revision": 0,
+        "roles": []
+      },
+      "input": {
+        "roles": []
+      },
+      "why": "no roles"
+    },
+    {
+      "dump": {
+        "job": null,
+        "mesh_revision": 0,
+        "roles": [
+          "db"
+        ]
+      },
+      "input": {
+        "roles": [
+          "db",
+          null
+        ]
+      },
+      "why": "a null role is left out"
+    }
+  ]
+}

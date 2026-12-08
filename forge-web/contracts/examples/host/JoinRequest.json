@@ -1,0 +1,203 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "not base64!"
+      },
+      "why": "wg key not base64"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eA=="
+      },
+      "why": "wg key of 31 bytes"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "key of 33 bytes"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "FI3pxaekTRnlbNmuGlVL9nhHr7DFj24S+imsfd/KmUA",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "key without padding"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "FI3pxaekTRnlbNmuGlVL\n9nhHr7DFj24S+imsfd/KmUA="
+      },
+      "why": "key with a line break"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "203.0.113.7",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "endpoint without port"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "203.0.113.7:0",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "endpoint port 0"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "203.0.113.7:70000",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "endpoint port 70000"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[not-an-ip]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "endpoint [not-an-ip]"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "bad host:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "endpoint with a space"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "evil.example.com\n:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "endpoint with a line break"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[198.51.100.4]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "IPv4 in brackets"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "2001:db8::1:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "IPv6 without brackets"
+    },
+    {
+      "input": {
+        "code": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "code over 200"
+    },
+    {
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "name": "x",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "an unknown field"
+    }
+  ],
+  "model": "JoinRequest",
+  "source": "forge_hostworker.wire:JoinRequest",
+  "valid": [
+    {
+      "dump": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "[2001:db8::1]:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": null,
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "defaults"
+    },
+    {
+      "dump": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "198.51.100.4:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "198.51.100.4:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "an IPv4 endpoint"
+    },
+    {
+      "dump": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "node.example.com:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "input": {
+        "code": "fjn_cccccccccccccccccccccccccccccccccccccccc",
+        "endpoint": "node.example.com:51820",
+        "public_key": "2iUIwU4Fl68ECvEoGZZ6hyI8XRbHftx4Lcd64/SDqtQ=",
+        "wg_public_key": "mdOCxeOQxNVCPwanqyfoyGPRLiUtcRZ2PbXpNTVBmRA="
+      },
+      "why": "a named endpoint"
+    }
+  ]
+}

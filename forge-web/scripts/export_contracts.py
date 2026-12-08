@@ -1,4 +1,5 @@
-"""Write `contracts/`: JSON Schemas of the wire models, the method table and the test vectors.
+"""Write `contracts/`: JSON Schemas of the wire models, their examples, the method table and the
+test vectors.
 
     uv run python scripts/export_contracts.py            # write the files
     uv run python scripts/export_contracts.py --check    # fail if the files on disk are stale
@@ -19,6 +20,7 @@ import export_frames
 import export_keys
 import export_schemas
 import export_sealed
+import export_wire_examples
 from export_common import CONTRACTS, files_of, write_all
 
 
@@ -32,6 +34,7 @@ def build() -> dict[str, str]:
         export_keys.documents(),
         export_sealed.documents(),
         export_frames.documents(),
+        export_wire_examples.documents(),
     ):
         overlap = documents.keys() & part.keys()
         if overlap:

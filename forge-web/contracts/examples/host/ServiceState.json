@@ -1,0 +1,29 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "container": "c",
+        "healthy": true,
+        "name": "1api"
+      },
+      "why": "bad name"
+    }
+  ],
+  "model": "ServiceState",
+  "source": "forge_hostworker.wire:ServiceState",
+  "valid": [
+    {
+      "dump": {
+        "container": "shop-api-1",
+        "healthy": true,
+        "name": "api"
+      },
+      "input": {
+        "container": "shop-api-1",
+        "healthy": true,
+        "name": "api"
+      },
+      "why": "all fields"
+    }
+  ]
+}

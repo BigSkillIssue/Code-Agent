@@ -1,0 +1,48 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "free_slots": 0
+      },
+      "why": "no free slot"
+    },
+    {
+      "input": {
+        "free_slots": 9
+      },
+      "why": "9 free slots"
+    },
+    {
+      "input": {
+        "free_slots": 1,
+        "version": null
+      },
+      "why": "version is null"
+    }
+  ],
+  "model": "PollRequest",
+  "source": "forge_winworker.wire:PollRequest",
+  "valid": [
+    {
+      "dump": {
+        "free_slots": 2,
+        "version": "0.9.1"
+      },
+      "input": {
+        "free_slots": 2,
+        "version": "0.9.1"
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "free_slots": 1,
+        "version": ""
+      },
+      "input": {
+        "free_slots": 1
+      },
+      "why": "defaults"
+    }
+  ]
+}

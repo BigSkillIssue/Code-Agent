@@ -1,0 +1,57 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "apps": [
+          {
+            "app": "Bad",
+            "files": []
+          }
+        ]
+      },
+      "why": "a bad app"
+    }
+  ],
+  "model": "DownloadsList",
+  "source": "forge_hostworker.wire:DownloadsList",
+  "valid": [
+    {
+      "dump": {
+        "apps": [
+          {
+            "app": "shop",
+            "files": [
+              {
+                "name": "Shop-win-Setup.exe",
+                "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "size": 1234
+              }
+            ]
+          }
+        ]
+      },
+      "input": {
+        "apps": [
+          {
+            "app": "shop",
+            "files": [
+              {
+                "name": "Shop-win-Setup.exe",
+                "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+                "size": 1234
+              }
+            ]
+          }
+        ]
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "apps": []
+      },
+      "input": {},
+      "why": "defaults"
+    }
+  ]
+}

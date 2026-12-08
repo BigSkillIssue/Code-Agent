@@ -1,0 +1,59 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "session": {
+          "app": "shop",
+          "build_image": "forge/gradle:8",
+          "device_image": "forge/emulator:35",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "max_s": 14400,
+          "package": "com.example.shop",
+          "platform": "android",
+          "start_timeout_s": 7200
+        }
+      },
+      "why": "a session without project"
+    }
+  ],
+  "model": "DevicePoll",
+  "source": "forge_hostworker.device_wire:DevicePoll",
+  "valid": [
+    {
+      "dump": {
+        "session": {
+          "app": "shop",
+          "build_image": "forge/gradle:8",
+          "device_image": "forge/emulator:35",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "max_s": 14400.0,
+          "package": "com.example.shop",
+          "platform": "android",
+          "project": "0123456789abcdef0123456789abcdef",
+          "start_timeout_s": 7200.0
+        }
+      },
+      "input": {
+        "session": {
+          "app": "shop",
+          "build_image": "forge/gradle:8",
+          "device_image": "forge/emulator:35",
+          "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "max_s": 14400,
+          "package": "com.example.shop",
+          "platform": "android",
+          "project": "0123456789abcdef0123456789abcdef",
+          "start_timeout_s": 7200
+        }
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "session": null
+      },
+      "input": {},
+      "why": "defaults"
+    }
+  ]
+}

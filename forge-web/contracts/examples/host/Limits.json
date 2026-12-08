@@ -1,0 +1,54 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "cpus": 0
+      },
+      "why": "cpus 0"
+    },
+    {
+      "input": {
+        "cpus": 16.5
+      },
+      "why": "cpus over 16"
+    },
+    {
+      "input": {
+        "memory_mb": 63
+      },
+      "why": "memory under 64"
+    },
+    {
+      "input": {
+        "pids": 4097
+      },
+      "why": "pids over 4096"
+    }
+  ],
+  "model": "Limits",
+  "source": "forge_hostworker.wire:Limits",
+  "valid": [
+    {
+      "dump": {
+        "cpus": 2.5,
+        "memory_mb": 1024,
+        "pids": 512
+      },
+      "input": {
+        "cpus": 2.5,
+        "memory_mb": 1024,
+        "pids": 512
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "cpus": 1.0,
+        "memory_mb": 512,
+        "pids": 256
+      },
+      "input": {},
+      "why": "defaults"
+    }
+  ]
+}

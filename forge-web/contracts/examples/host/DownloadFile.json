@@ -1,0 +1,45 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "name": "Shop-win-Setup.exe",
+        "sha256": "abababababababababababababababababababababababababababababababab",
+        "size": 1234
+      },
+      "why": "sha256 lower case"
+    },
+    {
+      "input": {
+        "name": ".x",
+        "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "size": 1234
+      },
+      "why": "hidden name"
+    },
+    {
+      "input": {
+        "name": "Shop-win-Setup.exe",
+        "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "size": -1
+      },
+      "why": "size negative"
+    }
+  ],
+  "model": "DownloadFile",
+  "source": "forge_hostworker.wire:DownloadFile",
+  "valid": [
+    {
+      "dump": {
+        "name": "Shop-win-Setup.exe",
+        "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "size": 1234
+      },
+      "input": {
+        "name": "Shop-win-Setup.exe",
+        "sha256": "ABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABABAB",
+        "size": 1234
+      },
+      "why": "all fields"
+    }
+  ]
+}

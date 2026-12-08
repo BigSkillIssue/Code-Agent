@@ -1,0 +1,75 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "disk_free_gb": -1
+      },
+      "why": "disk negative"
+    },
+    {
+      "input": {
+        "apps": [
+          {
+            "app": "X",
+            "containers": 2,
+            "cpu_percent": 12.5,
+            "disk_mb": 40,
+            "environment": "production",
+            "memory_mb": 300.25,
+            "net_rx_mb": 1.5,
+            "net_tx_mb": 0.5,
+            "running": 2
+          }
+        ]
+      },
+      "why": "a bad app"
+    }
+  ],
+  "model": "HostUsage",
+  "source": "forge_hostworker.wire:HostUsage",
+  "valid": [
+    {
+      "dump": {
+        "apps": [
+          {
+            "app": "shop",
+            "containers": 2,
+            "cpu_percent": 12.5,
+            "disk_mb": 40.0,
+            "environment": "production",
+            "memory_mb": 300.25,
+            "net_rx_mb": 1.5,
+            "net_tx_mb": 0.5,
+            "running": 2
+          }
+        ],
+        "disk_free_gb": 12.75
+      },
+      "input": {
+        "apps": [
+          {
+            "app": "shop",
+            "containers": 2,
+            "cpu_percent": 12.5,
+            "disk_mb": 40,
+            "environment": "production",
+            "memory_mb": 300.25,
+            "net_rx_mb": 1.5,
+            "net_tx_mb": 0.5,
+            "running": 2
+          }
+        ],
+        "disk_free_gb": 12.75
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "apps": [],
+        "disk_free_gb": 0.0
+      },
+      "input": {},
+      "why": "defaults"
+    }
+  ]
+}

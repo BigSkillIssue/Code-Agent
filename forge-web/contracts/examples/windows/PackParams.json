@@ -1,0 +1,55 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "pack_id": "1App",
+        "platform": "x64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "pack_id starts with a digit"
+    },
+    {
+      "input": {
+        "pack_id": "a-b",
+        "platform": "x64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "pack_id with a dash"
+    }
+  ],
+  "model": "PackParams",
+  "source": "forge_winworker.wire:PackParams",
+  "valid": [
+    {
+      "dump": {
+        "pack_id": "ShopApp",
+        "platform": "x64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "input": {
+        "pack_id": "ShopApp",
+        "platform": "x64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "pack_id": "ShopApp",
+        "platform": "x64",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "input": {
+        "pack_id": "ShopApp",
+        "title": "Shop",
+        "version": "1.2.3"
+      },
+      "why": "defaults"
+    }
+  ]
+}

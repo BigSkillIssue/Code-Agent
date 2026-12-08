@@ -1,0 +1,72 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "host_id": "0123456789abcdef",
+        "name": "n",
+        "roles": [],
+        "token": "t"
+      },
+      "why": "no roles"
+    },
+    {
+      "input": {
+        "host_id": "0123456789abcdef",
+        "name": "n",
+        "roles": [
+          "gpu"
+        ],
+        "token": "t"
+      },
+      "why": "role gpu"
+    },
+    {
+      "input": {
+        "host_id": "0123456789abcdef",
+        "name": "n",
+        "roles": [
+          "db",
+          null
+        ],
+        "token": "t"
+      },
+      "why": "a null role"
+    },
+    {
+      "input": {
+        "host_id": "0123",
+        "name": "n",
+        "roles": [
+          "db"
+        ],
+        "token": "t"
+      },
+      "why": "short host_id"
+    }
+  ],
+  "model": "JoinAnswer",
+  "source": "forge_hostworker.wire:JoinAnswer",
+  "valid": [
+    {
+      "dump": {
+        "host_id": "0123456789abcdef",
+        "name": "db-1",
+        "roles": [
+          "db",
+          "ai"
+        ],
+        "token": "fhw_tttttttttttttttttttttttttttttttttttttttt"
+      },
+      "input": {
+        "host_id": "0123456789abcdef",
+        "name": "db-1",
+        "roles": [
+          "db",
+          "ai"
+        ],
+        "token": "fhw_tttttttttttttttttttttttttttttttttttttttt"
+      },
+      "why": "all fields"
+    }
+  ]
+}

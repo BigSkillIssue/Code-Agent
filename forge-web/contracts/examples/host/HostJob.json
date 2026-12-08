@@ -1,0 +1,693 @@
+{
+  "invalid": [
+    {
+      "input": {
+        "android": null,
+        "app": "other",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "release",
+        "plan": {
+          "app": "shop",
+          "build_image_network": "forge-build",
+          "database": true,
+          "environment": "staging",
+          "limits": {
+            "cpus": 2,
+            "memory_mb": 1024,
+            "pids": 512
+          },
+          "release": 1,
+          "services": [
+            {
+              "build": [
+                "uv",
+                "sync",
+                "--locked",
+                "--no-dev"
+              ],
+              "check_build": [
+                "uv",
+                "sync",
+                "--locked"
+              ],
+              "command": [
+                "uvicorn",
+                "app.main:create_app",
+                "--factory"
+              ],
+              "env": {
+                "LOG_LEVEL": "info"
+              },
+              "health": "/healthz",
+              "image": "runtime/python:3.12",
+              "migrate": [
+                "alembic",
+                "upgrade",
+                "head"
+              ],
+              "name": "api",
+              "output": "dist",
+              "port": 8000,
+              "root": "server",
+              "route": "/api",
+              "runtime": "python3.12",
+              "secrets": [
+                "MAPS_KEY"
+              ],
+              "test": [
+                "pytest",
+                "-q"
+              ]
+            },
+            {
+              "image": "runtime/static:1",
+              "name": "web",
+              "port": 8080,
+              "runtime": "static"
+            }
+          ],
+          "storage_gb": 5
+        },
+        "sql": null,
+        "timeout_s": 600.5
+      },
+      "why": "the plan of another app"
+    },
+    {
+      "input": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "production",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "release",
+        "plan": {
+          "app": "shop",
+          "build_image_network": "forge-build",
+          "database": true,
+          "environment": "staging",
+          "limits": {
+            "cpus": 2,
+            "memory_mb": 1024,
+            "pids": 512
+          },
+          "release": 1,
+          "services": [
+            {
+              "build": [
+                "uv",
+                "sync",
+                "--locked",
+                "--no-dev"
+              ],
+              "check_build": [
+                "uv",
+                "sync",
+                "--locked"
+              ],
+              "command": [
+                "uvicorn",
+                "app.main:create_app",
+                "--factory"
+              ],
+              "env": {
+                "LOG_LEVEL": "info"
+              },
+              "health": "/healthz",
+              "image": "runtime/python:3.12",
+              "migrate": [
+                "alembic",
+                "upgrade",
+                "head"
+              ],
+              "name": "api",
+              "output": "dist",
+              "port": 8000,
+              "root": "server",
+              "route": "/api",
+              "runtime": "python3.12",
+              "secrets": [
+                "MAPS_KEY"
+              ],
+              "test": [
+                "pytest",
+                "-q"
+              ]
+            },
+            {
+              "image": "runtime/static:1",
+              "name": "web",
+              "port": 8080,
+              "runtime": "static"
+            }
+          ],
+          "storage_gb": 5
+        },
+        "sql": null,
+        "timeout_s": 600.5
+      },
+      "why": "the plan of another environment"
+    },
+    {
+      "input": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop",
+        "plan": {
+          "app": "shop",
+          "build_image_network": "forge-build",
+          "database": true,
+          "environment": "staging",
+          "limits": {
+            "cpus": 2,
+            "memory_mb": 1024,
+            "pids": 512
+          },
+          "release": 1,
+          "services": [
+            {
+              "build": [
+                "uv",
+                "sync",
+                "--locked",
+                "--no-dev"
+              ],
+              "check_build": [
+                "uv",
+                "sync",
+                "--locked"
+              ],
+              "command": [
+                "uvicorn",
+                "app.main:create_app",
+                "--factory"
+              ],
+              "env": {
+                "LOG_LEVEL": "info"
+              },
+              "health": "/healthz",
+              "image": "runtime/python:3.12",
+              "migrate": [
+                "alembic",
+                "upgrade",
+                "head"
+              ],
+              "name": "api",
+              "output": "dist",
+              "port": 8000,
+              "root": "server",
+              "route": "/api",
+              "runtime": "python3.12",
+              "secrets": [
+                "MAPS_KEY"
+              ],
+              "test": [
+                "pytest",
+                "-q"
+              ]
+            },
+            {
+              "image": "runtime/static:1",
+              "name": "web",
+              "port": 8080,
+              "runtime": "static"
+            }
+          ],
+          "storage_gb": 5
+        },
+        "sql": null,
+        "timeout_s": 600.5
+      },
+      "why": "a stop job with a plan"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "release"
+      },
+      "why": "a release job without a plan"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "android"
+      },
+      "why": "an android job without a build"
+    },
+    {
+      "input": {
+        "android": {
+          "image": "forge/android-build:35",
+          "version_code": 7,
+          "version_name": "1.2.0"
+        },
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop"
+      },
+      "why": "a stop job with an android build"
+    },
+    {
+      "input": {
+        "app": "blobs",
+        "blob": null,
+        "environment": "production",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "blob_put"
+      },
+      "why": "a blob job without a blob"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "blob": {
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "owner": "p-0123",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 4096
+        },
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop"
+      },
+      "why": "a stop job with a blob"
+    },
+    {
+      "input": {
+        "app": "www",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop"
+      },
+      "why": "app www is reserved"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "domains": [
+          "bad_x.com"
+        ],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "domains"
+      },
+      "why": "a domain with an underscore"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "domains": [
+          "Example.com"
+        ],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "domains"
+      },
+      "why": "a domain in upper case"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "domains": [
+          null
+        ],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "domains"
+      },
+      "why": "a null domain"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop",
+        "timeout_s": 0
+      },
+      "why": "timeout 0"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop",
+        "timeout_s": 21601
+      },
+      "why": "timeout over 6 h"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "explode"
+      },
+      "why": "kind explode"
+    },
+    {
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "kind": "stop"
+      },
+      "why": "id upper case"
+    },
+    {
+      "input": {
+        "app": "blobs",
+        "blob": {
+          "extra": 1,
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "owner": "p-0123",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 4096
+        },
+        "environment": "production",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "blob_put"
+      },
+      "why": "a blob with an unknown field"
+    }
+  ],
+  "model": "HostJob",
+  "source": "forge_hostworker.wire:HostJob",
+  "valid": [
+    {
+      "dump": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "release",
+        "plan": {
+          "app": "shop",
+          "build_image_network": "forge-build",
+          "database": true,
+          "environment": "staging",
+          "limits": {
+            "cpus": 2.0,
+            "memory_mb": 1024,
+            "pids": 512
+          },
+          "release": 1,
+          "services": [
+            {
+              "build": [
+                "uv",
+                "sync",
+                "--locked",
+                "--no-dev"
+              ],
+              "check_build": [
+                "uv",
+                "sync",
+                "--locked"
+              ],
+              "command": [
+                "uvicorn",
+                "app.main:create_app",
+                "--factory"
+              ],
+              "env": {
+                "LOG_LEVEL": "info"
+              },
+              "health": "/healthz",
+              "image": "runtime/python:3.12",
+              "migrate": [
+                "alembic",
+                "upgrade",
+                "head"
+              ],
+              "name": "api",
+              "output": "dist",
+              "port": 8000,
+              "root": "server",
+              "route": "/api",
+              "runtime": "python3.12",
+              "secrets": [
+                "MAPS_KEY"
+              ],
+              "test": [
+                "pytest",
+                "-q"
+              ]
+            },
+            {
+              "build": [],
+              "check_build": null,
+              "command": [],
+              "env": {},
+              "health": "/healthz",
+              "image": "runtime/static:1",
+              "migrate": [],
+              "name": "web",
+              "output": "dist",
+              "port": 8080,
+              "root": ".",
+              "route": null,
+              "runtime": "static",
+              "secrets": [],
+              "test": []
+            }
+          ],
+          "storage_gb": 5
+        },
+        "sql": null,
+        "timeout_s": 600.5
+      },
+      "input": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "release",
+        "plan": {
+          "app": "shop",
+          "build_image_network": "forge-build",
+          "database": true,
+          "environment": "staging",
+          "limits": {
+            "cpus": 2,
+            "memory_mb": 1024,
+            "pids": 512
+          },
+          "release": 1,
+          "services": [
+            {
+              "build": [
+                "uv",
+                "sync",
+                "--locked",
+                "--no-dev"
+              ],
+              "check_build": [
+                "uv",
+                "sync",
+                "--locked"
+              ],
+              "command": [
+                "uvicorn",
+                "app.main:create_app",
+                "--factory"
+              ],
+              "env": {
+                "LOG_LEVEL": "info"
+              },
+              "health": "/healthz",
+              "image": "runtime/python:3.12",
+              "migrate": [
+                "alembic",
+                "upgrade",
+                "head"
+              ],
+              "name": "api",
+              "output": "dist",
+              "port": 8000,
+              "root": "server",
+              "route": "/api",
+              "runtime": "python3.12",
+              "secrets": [
+                "MAPS_KEY"
+              ],
+              "test": [
+                "pytest",
+                "-q"
+              ]
+            },
+            {
+              "image": "runtime/static:1",
+              "name": "web",
+              "port": 8080,
+              "runtime": "static"
+            }
+          ],
+          "storage_gb": 5
+        },
+        "sql": null,
+        "timeout_s": 600.5
+      },
+      "why": "all fields"
+    },
+    {
+      "dump": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop",
+        "plan": null,
+        "sql": null,
+        "timeout_s": 1800.0
+      },
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "stop"
+      },
+      "why": "a stop job"
+    },
+    {
+      "dump": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [
+          "shop.example.com",
+          "xn--bcher-kva.example",
+          "a.io"
+        ],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "domains",
+        "plan": null,
+        "sql": null,
+        "timeout_s": 1800.0
+      },
+      "input": {
+        "app": "shop",
+        "domains": [
+          "shop.example.com",
+          "xn--bcher-kva.example",
+          "a.io"
+        ],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "domains"
+      },
+      "why": "a domains job"
+    },
+    {
+      "dump": {
+        "android": {
+          "image": "forge/android-build:35",
+          "version_code": 7,
+          "version_name": "1.2.0"
+        },
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "android",
+        "plan": null,
+        "sql": null,
+        "timeout_s": 1800.0
+      },
+      "input": {
+        "android": {
+          "image": "forge/android-build:35",
+          "version_code": 7,
+          "version_name": "1.2.0"
+        },
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "android"
+      },
+      "why": "an android job"
+    },
+    {
+      "dump": {
+        "android": null,
+        "app": "shop",
+        "blob": null,
+        "domains": [],
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "sql",
+        "plan": null,
+        "sql": {
+          "query": "SELECT 1",
+          "timeout_s": 15,
+          "write": false
+        },
+        "timeout_s": 1800.0
+      },
+      "input": {
+        "app": "shop",
+        "environment": "staging",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "sql",
+        "sql": {
+          "query": "SELECT 1"
+        }
+      },
+      "why": "a sql job"
+    },
+    {
+      "dump": {
+        "android": null,
+        "app": "blobs",
+        "blob": {
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "owner": "p-0123",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 4096
+        },
+        "domains": [],
+        "environment": "production",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "blob_put",
+        "plan": null,
+        "sql": null,
+        "timeout_s": 1800.0
+      },
+      "input": {
+        "app": "blobs",
+        "blob": {
+          "id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "owner": "p-0123",
+          "sha256": "abababababababababababababababababababababababababababababababab",
+          "size": 4096
+        },
+        "environment": "production",
+        "id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "kind": "blob_put"
+      },
+      "why": "a blob job"
+    }
+  ]
+}
