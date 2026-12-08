@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "GuidelineFinding": {
+      "description": "The Apple reviewer's judgement of one guideline area (S59).",
+      "properties": {
+        "area": {
+          "enum": [
+            "safety",
+            "performance",
+            "business",
+            "design",
+            "legal",
+            "hig"
+          ],
+          "title": "Area",
+          "type": "string"
+        },
+        "fix": {
+          "default": "",
+          "title": "Fix",
+          "type": "string"
+        },
+        "guideline": {
+          "default": "",
+          "title": "Guideline",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "concern",
+            "violation"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "area",
+        "status",
+        "reason"
+      ],
+      "title": "GuidelineFinding",
+      "type": "object"
+    }
+  },
+  "description": "The Apple reviewer's verdict on the request, the plan or the finished app (S59), or on\nits App Store listing (S61).",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "error": {
+      "default": "",
+      "title": "Error",
+      "type": "string"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/GuidelineFinding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "kind": {
+      "const": "guideline_review",
+      "default": "guideline_review",
+      "title": "Kind",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "sources": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "stage": {
+      "enum": [
+        "prompt",
+        "plan",
+        "product",
+        "listing"
+      ],
+      "title": "Stage",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    },
+    "verdict": {
+      "enum": [
+        "ok",
+        "concern",
+        "violation"
+      ],
+      "title": "Verdict",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "session_id",
+    "stage",
+    "summary",
+    "ts",
+    "verdict"
+  ],
+  "title": "GuidelineReview",
+  "type": "object"
+}

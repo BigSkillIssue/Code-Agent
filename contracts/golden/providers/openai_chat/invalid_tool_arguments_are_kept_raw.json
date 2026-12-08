@@ -1,0 +1,116 @@
+{
+  "api": "openai_chat",
+  "case": "invalid_tool_arguments_are_kept_raw",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "hi",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "Unparsable arguments become {_raw_arguments}.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "messages": [
+            {
+              "content": "be brief",
+              "role": "system"
+            },
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ],
+          "model": "m",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/chat/completions"
+      },
+      "response": {
+        "body_lines": [
+          "data: {\"choices\": [{\"index\": 0, \"delta\": {\"tool_calls\": [{\"index\": 0, \"id\": \"c\", \"function\": {\"name\": \"x\", \"arguments\": \"{oops\"}}]}, \"finish_reason\": null}]}",
+          "",
+          "data: [DONE]",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": null,
+    "items": [
+      {
+        "delta": "",
+        "done": {
+          "parts": [],
+          "reasoning": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "arguments": {
+                "_raw_arguments": "{oops"
+              },
+              "id": "c",
+              "name": "x"
+            }
+          ],
+          "tool_result": null
+        },
+        "tool_call": null,
+        "usage": {
+          "cached_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    ]
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "chat"
+  },
+  "sleeps": []
+}

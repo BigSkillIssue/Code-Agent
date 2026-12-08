@@ -1,0 +1,23 @@
+{
+  "name": "@forge/cli",
+  "version": "0.1.0-ts",
+  "private": true,
+  "description": "The forge command line.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "forge": "./dist/src/main.js"
+  },
+  "exports": {
+    ".": {
+      "@forge/source": "./src/index.ts",
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "dependencies": {
+    "@forge/local": "0.1.0-ts"
+  }
+}

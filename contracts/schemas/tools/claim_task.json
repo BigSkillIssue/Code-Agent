@@ -1,0 +1,17 @@
+{
+  "description": "Take a ready task so no other agent works on it.",
+  "name": "claim_task",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "task_id": {
+        "description": "Step id, e.g. 's3'.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "task_id"
+    ],
+    "type": "object"
+  }
+}

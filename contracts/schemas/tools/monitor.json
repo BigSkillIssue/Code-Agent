@@ -1,0 +1,32 @@
+{
+  "description": "Run a command in the background and receive each new output line as a message.",
+  "name": "monitor",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "command": {
+        "description": "Command whose output to watch, e.g. a log tail or a watch-mode test run.",
+        "type": "string"
+      },
+      "description": {
+        "description": "Up to 80 chars naming what is watched, e.g. 'dev server errors'.",
+        "type": "string"
+      },
+      "filter": {
+        "default": "",
+        "description": "Regular expression: only matching lines are sent (empty: every line).",
+        "type": "string"
+      },
+      "timeout_s": {
+        "default": 600,
+        "description": "Seconds until the command is stopped (max 3600).",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "command",
+      "description"
+    ],
+    "type": "object"
+  }
+}

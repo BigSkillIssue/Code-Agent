@@ -1,0 +1,17 @@
+# Tally
+
+A SwiftUI app for iPhone, iPad, Mac and Apple Watch, made with `forge apple new`.
+
+- `project.yml` describes the Xcode project (XcodeGen). `xcodegen generate` writes
+  `Tally.xcodeproj` from it; change the YAML, never the generated project.
+- `Shared/` holds the code and assets of every platform; use `#if os(watchOS)` where they differ.
+  The Watch app ships inside the iPhone app.
+- `Tests/` holds the unit tests; they run on iPhone and Mac.
+- `Shared/PrivacyInfo.xcprivacy` declares the data the app collects and the APIs it uses
+  (nothing yet); keep it true when the app grows.
+- The bundle id is `com.example.tally`. Use your own (reverse domain) before uploading to Apple.
+- The app icon in `Shared/Assets.xcassets/AppIcon.appiconset` is a placeholder.
+
+Build and test on a Mac with Xcode and XcodeGen (`brew install xcodegen`), for example
+`xcodegen generate && xcodebuild -scheme Tally_iOS -destination "generic/platform=iOS Simulator"
+build`, or let Forge do it: its `apple_build` and `apple_screenshot` tools work here.

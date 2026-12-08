@@ -1,0 +1,1 @@
+Review the finished app before it is sent to Apple. Read its project.yml, the Info.plist keys and entitlements there, its privacy manifest and its source code, and look at every screenshot. Judge what the app does now, not what it was meant to do. The builds and tests:

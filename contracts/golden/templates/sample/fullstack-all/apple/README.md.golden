@@ -1,0 +1,31 @@
+# TallyNotes
+
+A SwiftUI app for iPhone, iPad, Mac and Apple Watch, made with `forge apple new`.
+
+- `project.yml` describes the Xcode project (XcodeGen). `xcodegen generate` writes
+  `TallyNotes.xcodeproj` from it; change the YAML, never the generated project.
+- `Shared/` holds the code and assets of every platform; use `#if os(watchOS)` where they differ.
+  The Watch app ships inside the iPhone app.
+- `Tests/` holds the unit tests; they run on iPhone and Mac.
+- `Shared/PrivacyInfo.xcprivacy` declares the data the app collects and the APIs it uses
+  (nothing yet); keep it true when the app grows.
+- The bundle id is `com.example.tallynotes`. Use your own (reverse domain) before uploading to Apple.
+- The app icon in `Shared/Assets.xcassets/AppIcon.appiconset` is a placeholder.
+
+Build and test on a Mac with Xcode and XcodeGen (`brew install xcodegen`), for example
+`xcodegen generate && xcodebuild -scheme TallyNotes_iOS -destination "generic/platform=iOS Simulator"
+build`, or let Forge do it: its `apple_build` and `apple_screenshot` tools work here.
+
+## The server's API
+
+`APIServer.swift` says where the product's server runs (staging, then production). The client of
+its API is generated from `../server/openapi.json` into `Shared/API` by Apple's
+swift-openapi-generator: run `sh generate-api.sh` on a Mac after every change of the snapshot,
+build, and commit both. The generator runs as a command, not as an Xcode plug-in, so Xcode never
+has to be told to trust a plug-in.
+
+## In-app purchases
+
+The app sells digital goods with StoreKit 2 (`Shared/Store.swift`), as Apple requires (App Store
+Review Guideline 3.1.1); its API client has no web checkout. Create the products named in
+`Store.productIDs` in App Store Connect before the first review.

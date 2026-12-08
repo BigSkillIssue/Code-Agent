@@ -1,0 +1,621 @@
+{
+  "check": {
+    "command": "{python} -c \"import pathlib; from winpaths import read_lines; pathlib.Path('crlf.txt').write_bytes(b'a\\r\\nb\\r\\n'); pathlib.Path('lf.txt').write_bytes(b'a\\nb'); assert read_lines('crlf.txt') == ['a', 'b'], read_lines('crlf.txt'); assert read_lines('lf.txt') == ['a', 'b']\"",
+    "exit_code": 0,
+    "output": ""
+  },
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"read_l",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ines breaks on f",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "iles with Window",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s line endings (",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "CRLF) and return",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s an empty last ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "line for files e",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "nding in a newli",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ne; it must retu",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rn the lines wit",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "hout line ending",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s for LF and CRL",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "F files.\", \"cont",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ext\": \"\", \"requi",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rements\": [\"read",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "_lines breaks on",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " files with Wind",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ows line endings",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " (CRLF) and retu",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rns an empty las",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "t line for files",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " ending in a new",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "line; it must re",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "turn the lines w",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ithout line endi",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ngs for LF and C",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "RLF files.\"], \"a",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "cceptance_criter",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ia\": [\"{python} ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "-c \\\"import path",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "lib; from winpat",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "hs import read_l",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ines; pathlib.Pa",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "th('crlf.txt').w",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rite_bytes(b'a\\\\",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "r\\\\nb\\\\r\\\\n'); p",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "athlib.Path('lf.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "txt').write_byte",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s(b'a\\\\nb'); ass",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ert read_lines('",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "crlf.txt') == ['",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "a', 'b'], read_l",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ines('crlf.txt')",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "; assert read_li",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "nes('lf.txt') ==",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " ['a', 'b']\\\"\"],",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \"size\": \"trivia",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "l\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"read_lines breaks on files with Windows line endings (CRLF) and returns an empty last line for files ending in a newline; it must return the lines without line endings for LF and CRLF files.\", \"context\": \"\", \"requirements\": [\"read_lines breaks on files with Windows line endings (CRLF) and returns an empty last line for files ending in a newline; it must return the lines without line endings for LF and CRLF files.\"], \"acceptance_criteria\": [\"{python} -c \\\"import pathlib; from winpaths import read_lines; pathlib.Path('crlf.txt').write_bytes(b'a\\\\r\\\\nb\\\\r\\\\n'); pathlib.Path('lf.txt').write_bytes(b'a\\\\nb'); assert read_lines('crlf.txt') == ['a', 'b'], read_lines('crlf.txt'); assert read_lines('lf.txt') == ['a', 'b']\\\"\"], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 188
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Looking at the c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ode.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Looking at the code.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "winpaths.py"
+            },
+            "id": "call_0",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 5
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "winpaths.py"
+        },
+        "id": "call_0",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: winpaths.py (17 lines, 463 B)\n     1\t\"\"\"Path helpers that must behave the same on Windows and POSIX.\"\"\"\n     2\t\n     3\t\n     4\tdef join_parts(*parts: str) -> str:\n     5\t    \"\"\"Join path parts with '/'.\"\"\"\n     6\t    return \"/\".join(parts)\n     7\t\n     8\t\n     9\tdef read_lines(path: str) -> list[str]:\n    10\t    \"\"\"The lines of a text file.\"\"\"\n    11\t    with open(path, encoding=\"utf-8\", newline=\"\") as handle:\n    12\t        return handle.read().split(\"\\n\")\n    13\t\n    14\t\n    15\tdef is_hidden(name: str) -> bool:\n    16\t    \"\"\"True for files a file browser hides.\"\"\"\n    17\t    return name.startswith(\".\")"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Making the chang",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Making the change.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "new": "        return handle.read().splitlines()",
+              "old": "        return handle.read().split(\"\\n\")",
+              "path": "winpaths.py"
+            },
+            "id": "call_0",
+            "name": "edit_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "new": "        return handle.read().splitlines()",
+          "old": "        return handle.read().split(\"\\n\")",
+          "path": "winpaths.py"
+        },
+        "id": "call_0",
+        "name": "edit_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "edited winpaths.py: 1 replacement at line 12\n     9\tdef read_lines(path: str) -> list[str]:\n    10\t    \"\"\"The lines of a text file.\"\"\"\n    11\t    with open(path, encoding=\"utf-8\", newline=\"\") as handle:\n    12\t        return handle.read().splitlines()\n    13\t\n    14\t\n    15\tdef is_hidden(name: str) -> bool:"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Done.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 1
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Done.\nFiles changed: winpaths.py\nCost: $0.0000 (0 in, 198 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [
+    {
+      "path": "winpaths.py",
+      "sha256": "f726f8ac2bda816bae417b582ae88205595d5bcdcc964c24ffaed6ae7a6f92df",
+      "status": "modified"
+    }
+  ],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "read_lines breaks on files with Windows line endings (CRLF) and returns an empty last line for files ending in a newline; it must return the lines without line endings for LF and CRLF files."
+    ],
+    "category": "windows",
+    "prompt": "read_lines breaks on files with Windows line endings (CRLF) and returns an empty last line for files ending in a newline; it must return the lines without line endings for LF and CRLF files.",
+    "repo": "evals/repos/winpaths",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"read_lines breaks on files with Windows line endings (CRLF) and returns an empty last line for files ending in a newline; it must return the lines without line endings for LF and CRLF files.\", \"context\": \"\", \"requirements\": [\"read_lines breaks on files with Windows line endings (CRLF) and returns an empty last line for files ending in a newline; it must return the lines without line endings for LF and CRLF files.\"], \"acceptance_criteria\": [\"{python} -c \\\"import pathlib; from winpaths import read_lines; pathlib.Path('crlf.txt').write_bytes(b'a\\\\r\\\\nb\\\\r\\\\n'); pathlib.Path('lf.txt').write_bytes(b'a\\\\nb'); assert read_lines('crlf.txt') == ['a', 'b'], read_lines('crlf.txt'); assert read_lines('lf.txt') == ['a', 'b']\\\"\"], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "text": "Looking at the code.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "path": "winpaths.py"
+              },
+              "name": "read_file"
+            }
+          ]
+        },
+        {
+          "text": "Making the change.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "new": "        return handle.read().splitlines()",
+                "old": "        return handle.read().split(\"\\n\")",
+                "path": "winpaths.py"
+              },
+              "name": "edit_file"
+            }
+          ]
+        },
+        {
+          "text": "Done."
+        }
+      ]
+    }
+  },
+  "name": "windows-crlf",
+  "passed": true
+}

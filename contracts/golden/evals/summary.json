@@ -1,0 +1,172 @@
+{
+  "passed": 33,
+  "table": "task                   result  cost      time\nadd-divide             pass    $0.0000   0.0s\nadd-title-case         pass    $0.0000   0.0s\nbug-blank-lines        pass    $0.0000   0.0s\nbug-errors-level       pass    $0.0000   0.0s\nbug-low-stock-zero     pass    $0.0000   0.0s\nbug-negative-price     pass    $0.0000   0.0s\nfeature-average        pass    $0.0000   0.0s\nfeature-level-case     pass    $0.0000   0.0s\nfeature-power          pass    $0.0000   0.0s\nfeature-restock        pass    $0.0000   0.0s\nfeature-since          pass    $0.0000   0.0s\nfeature-truncate       pass    $0.0000   0.0s\nfix-add                pass    $0.0000   0.0s\nfix-slugify            pass    $0.0000   0.0s\nfix-total              pass    $0.0000   0.0s\nitem-repr              pass    $0.0000   0.0s\nlarge-discount-codes   pass    $0.0000   0.0s\nlarge-receipt          pass    $0.0000   0.0s\nlarge-remove-update    pass    $0.0000   0.0s\nlarge-stock            pass    $0.0000   0.0s\nlarge-tax              pass    $0.0000   0.0s\nlow-stock-constant     pass    $0.0000   0.0s\nmulti-file-categories  pass    $0.0000   0.0s\nmulti-file-report      pass    $0.0000   0.0s\nrefactor-line-total    pass    $0.0000   0.0s\nrefactor-word-count    pass    $0.0000   0.0s\nremove-item            pass    $0.0000   0.0s\nrename-multiply        pass    $0.0000   0.0s\ntypo-docstring         pass    $0.0000   0.0s\nwindows-crlf           pass    $0.0000   0.0s\nwindows-hidden         pass    $0.0000   0.0s\nwindows-join           pass    $0.0000   0.0s\nwindows-to-posix       pass    $0.0000   0.0s\npassed 33/33, cost $0.0000, time 0.0s",
+  "tasks": [
+    {
+      "category": "feature",
+      "name": "add-divide",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "add-title-case",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "bug-blank-lines",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "bug-errors-level",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "bug-low-stock-zero",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "bug-negative-price",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "feature-average",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "feature-level-case",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "feature-power",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "feature-restock",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "feature-since",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "feature-truncate",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "fix-add",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "fix-slugify",
+      "passed": true
+    },
+    {
+      "category": "bug",
+      "name": "fix-total",
+      "passed": true
+    },
+    {
+      "category": "feature",
+      "name": "item-repr",
+      "passed": true
+    },
+    {
+      "category": "large",
+      "name": "large-discount-codes",
+      "passed": true
+    },
+    {
+      "category": "large",
+      "name": "large-receipt",
+      "passed": true
+    },
+    {
+      "category": "large",
+      "name": "large-remove-update",
+      "passed": true
+    },
+    {
+      "category": "large",
+      "name": "large-stock",
+      "passed": true
+    },
+    {
+      "category": "large",
+      "name": "large-tax",
+      "passed": true
+    },
+    {
+      "category": "refactor",
+      "name": "low-stock-constant",
+      "passed": true
+    },
+    {
+      "category": "multi-file",
+      "name": "multi-file-categories",
+      "passed": true
+    },
+    {
+      "category": "multi-file",
+      "name": "multi-file-report",
+      "passed": true
+    },
+    {
+      "category": "refactor",
+      "name": "refactor-line-total",
+      "passed": true
+    },
+    {
+      "category": "refactor",
+      "name": "refactor-word-count",
+      "passed": true
+    },
+    {
+      "category": "multi-file",
+      "name": "remove-item",
+      "passed": true
+    },
+    {
+      "category": "refactor",
+      "name": "rename-multiply",
+      "passed": true
+    },
+    {
+      "category": "trivial",
+      "name": "typo-docstring",
+      "passed": true
+    },
+    {
+      "category": "windows",
+      "name": "windows-crlf",
+      "passed": true
+    },
+    {
+      "category": "windows",
+      "name": "windows-hidden",
+      "passed": true
+    },
+    {
+      "category": "windows",
+      "name": "windows-join",
+      "passed": true
+    },
+    {
+      "category": "windows",
+      "name": "windows-to-posix",
+      "passed": true
+    }
+  ],
+  "total": 33
+}

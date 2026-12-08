@@ -1,0 +1,2 @@
+Review this plan for an Apple app before it is built. Judge whether the app as planned keeps the guidelines, and whether the plan includes what they require (for example usage strings, a privacy manifest or account deletion). Read the project's files where the plan refers to them. The task and the plan:
+Example material for the reviewer.

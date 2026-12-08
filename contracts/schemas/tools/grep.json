@@ -1,0 +1,81 @@
+{
+  "description": "Search file contents with a regular expression.",
+  "name": "grep",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "case_insensitive": {
+        "default": false,
+        "description": "Ignore case.",
+        "type": "boolean"
+      },
+      "context": {
+        "default": 0,
+        "description": "Lines of context around matches in content mode (0-10).",
+        "type": "integer"
+      },
+      "glob": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only files matching this glob, e.g. '*.tsx'."
+      },
+      "head_limit": {
+        "default": 200,
+        "description": "Maximum result lines (max 2000).",
+        "type": "integer"
+      },
+      "mode": {
+        "default": "files",
+        "description": "What to return.",
+        "enum": [
+          "files",
+          "content",
+          "count"
+        ],
+        "type": "string"
+      },
+      "multiline": {
+        "default": false,
+        "description": "Let patterns span lines.",
+        "type": "boolean"
+      },
+      "offset": {
+        "default": 0,
+        "description": "Skip this many result lines (for paging).",
+        "type": "integer"
+      },
+      "path": {
+        "default": ".",
+        "description": "File or folder to search.",
+        "type": "string"
+      },
+      "pattern": {
+        "description": "Regular expression (ripgrep / Rust regex syntax).",
+        "type": "string"
+      },
+      "type": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only files of this type, e.g. 'py', 'js', 'rust'."
+      }
+    },
+    "required": [
+      "pattern"
+    ],
+    "type": "object"
+  }
+}

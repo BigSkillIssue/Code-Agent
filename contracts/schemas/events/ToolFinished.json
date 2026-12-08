@@ -1,0 +1,119 @@
+{
+  "$defs": {
+    "ImagePart": {
+      "description": "An image inside a message, base64 encoded.",
+      "properties": {
+        "data_b64": {
+          "title": "Data B64",
+          "type": "string"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        },
+        "type": {
+          "const": "image",
+          "default": "image",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data_b64",
+        "media_type",
+        "type"
+      ],
+      "title": "ImagePart",
+      "type": "object"
+    },
+    "ToolResult": {
+      "description": "What a tool returned, as the model will see it.",
+      "properties": {
+        "call_id": {
+          "title": "Call Id",
+          "type": "string"
+        },
+        "code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code"
+        },
+        "images": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ImagePart"
+          },
+          "title": "Images",
+          "type": "array"
+        },
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "spill_path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Spill Path"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "call_id",
+        "ok",
+        "text"
+      ],
+      "title": "ToolResult",
+      "type": "object"
+    }
+  },
+  "description": "A tool call finished.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "tool_finished",
+      "default": "tool_finished",
+      "title": "Kind",
+      "type": "string"
+    },
+    "result": {
+      "$ref": "#/$defs/ToolResult"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "result",
+    "session_id",
+    "ts"
+  ],
+  "title": "ToolFinished",
+  "type": "object"
+}

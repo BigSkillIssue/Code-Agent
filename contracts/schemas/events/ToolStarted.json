@@ -1,0 +1,62 @@
+{
+  "$defs": {
+    "ToolCall": {
+      "description": "A model's request to run one tool.",
+      "properties": {
+        "arguments": {
+          "additionalProperties": true,
+          "title": "Arguments",
+          "type": "object"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "arguments"
+      ],
+      "title": "ToolCall",
+      "type": "object"
+    }
+  },
+  "description": "A tool call is about to run.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "call": {
+      "$ref": "#/$defs/ToolCall"
+    },
+    "kind": {
+      "const": "tool_started",
+      "default": "tool_started",
+      "title": "Kind",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "call",
+    "kind",
+    "session_id",
+    "ts"
+  ],
+  "title": "ToolStarted",
+  "type": "object"
+}

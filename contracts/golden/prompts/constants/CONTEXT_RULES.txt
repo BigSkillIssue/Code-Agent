@@ -1,0 +1,4 @@
+
+Your context:
+- Forge compacts your context by itself when it grows large; you do not need to manage its size.
+- When the user's new request is a different task from the conversation so far, first call compact_context and keep only what still matters for the new task: decisions and conventions, open problems, what the user asked you to remember. Do the same after finishing a large piece of work, before the next one starts. What you leave out is gone, so write lasting facts into the project notes (below) before you compact.

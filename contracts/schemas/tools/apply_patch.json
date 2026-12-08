@@ -1,0 +1,17 @@
+{
+  "description": "Add, update, move and delete several files in one atomic change.",
+  "name": "apply_patch",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "patch": {
+        "description": "Patch in the Forge/Codex format, from *** Begin Patch to *** End Patch.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "patch"
+    ],
+    "type": "object"
+  }
+}

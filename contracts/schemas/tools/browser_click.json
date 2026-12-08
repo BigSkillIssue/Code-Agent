@@ -1,0 +1,17 @@
+{
+  "description": "Click an element and show the page afterwards.",
+  "name": "browser_click",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "target": {
+        "description": "Visible text of the element, `css=<selector>`, or `x,y` pixels from the screenshot.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "target"
+    ],
+    "type": "object"
+  }
+}

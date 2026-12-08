@@ -64,6 +64,32 @@ implement, gate + verify, PROGRESS.md, one commit, push, check CI. Report in Ger
    OpenAPI; Apple Swift/SwiftUI (vorhanden); Android Kotlin + Jetpack Compose; Windows .NET 10 LTS +
    WinUI 3 (Download von der Produkt-Website, S73). **Android vor Windows** (baut unter Linux, billiger).
 
+## Sprachen von Forge selbst (Entscheidung 2026-12-05, Umstieg noch nicht begonnen)
+
+Gilt für Forge und Forge Web, nicht für die erzeugten Produkte (dafür Grundentscheidung 6). Regel: **Was den Kern
+als Bibliothek nutzt, ist TypeScript; was nur über ein Wire-Protokoll mit dem Server spricht, ist Go; Rust nur
+gezielt.**
+
+| Teil | Sprache | Warum |
+| --- | --- | --- |
+| Kern (`src/forge`) | **TypeScript** auf Node.js 24/26 LTS (strict) | einzige Sprache mit allen Bibliotheken erstklassig: offizielle SDKs von OpenAI, Anthropic, Google; MCP-Referenz-SDK; Playwright im Original; Vercel AI SDK statt LiteLLM; Ink statt Textual; eine Datei per Node SEA oder `bun build --compile` |
+| Forge Web Server (`packages/server`) | **TypeScript** (Node.js) | nutzt den Kern direkt; teilt die API-Typen mit der Web-UI |
+| Web-UI (`frontend`) | **TypeScript** + React (bleibt) | ist es schon |
+| Sandbox (`packages/sandbox`) | **TypeScript** | führt den Agenten aus, also den Kern |
+| Mac-Worker (`packages/macworker`) | **TypeScript** | nutzt heute `XcodeBuilder` und `ports` des Kerns; so bleibt der Xcode-Code an einer Stelle |
+| Host-Worker, Windows-Worker | **Go** | nutzen den Kern nicht; kleine statische Binärdatei, Cross-Compiling, Docker-/containerd-Bibliotheken sind Go |
+| Engstellen, Isolation | **Rust** (als Node-Addon über napi-rs oder eigene Binärdatei) | nur wo Messung oder Sicherheit es verlangt: z. B. `repo_map`, Suche, Patch, eine eigene Sandbox-Isolation (seccomp, Namespaces) |
+
+Ersatz der heutigen Python-Bausteine: Pydantic → zod, httpx → `fetch`/undici, pytest → vitest, respx → msw,
+ruff → Biome, mypy → `tsc --strict`, markdownify → turndown, SQLAlchemy → Kysely, FastAPI → Fastify.
+
+**Der vollständige Umbauplan mit Karten (U.., UW..) und den Subagent-Rollen steht in `docs/UMBAU.md`.**
+
+Reihenfolge beim Umstieg: erst Host- und Windows-Worker (Go, unabhängig vom Kern), dann Kern, Sandbox, Mac-Worker
+und Server gemeinsam, weil sie den Kern importieren. Vorher den Speicher pro Sandbox messen: Er ist der stärkste
+Grund für den Umstieg. Bis Umstiegs-Karten geschrieben und freigegeben sind, gelten `AGENTS.md` (Python, feste
+Abhängigkeiten) und die laufenden Karten unverändert.
+
 ## Architektur in einem Bild
 
 ```

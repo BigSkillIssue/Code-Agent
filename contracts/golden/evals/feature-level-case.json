@@ -1,0 +1,509 @@
+{
+  "check": {
+    "command": "{python} -c \"from logparse import parse_line, count_levels; assert parse_line('2026-01-01 10:00:00 error x').level == 'ERROR'; assert count_levels(['2026-01-01 10:00:00 Warn a', '2026-01-01 10:00:00 WARN b']) == {'WARN': 2}\"",
+    "exit_code": 0,
+    "output": ""
+  },
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"parse_",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "line must accept",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " levels in any c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ase ('error', 'W",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "arn') and store ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "them in upper ca",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "se.\", \"context\":",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \"\", \"requiremen",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ts\": [\"parse_lin",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e must accept le",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "vels in any case",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " ('error', 'Warn",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "') and store the",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "m in upper case.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\"], \"acceptance_",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "criteria\": [\"{py",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "thon} -c \\\"from ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "logparse import ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "parse_line, coun",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "t_levels; assert",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " parse_line('202",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "6-01-01 10:00:00",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " error x').level",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " == 'ERROR'; ass",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ert count_levels",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "(['2026-01-01 10",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": ":00:00 Warn a', ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "'2026-01-01 10:0",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "0:00 WARN b']) =",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "= {'WARN': 2}\\\"\"",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "], \"size\": \"triv",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ial\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"parse_line must accept levels in any case ('error', 'Warn') and store them in upper case.\", \"context\": \"\", \"requirements\": [\"parse_line must accept levels in any case ('error', 'Warn') and store them in upper case.\"], \"acceptance_criteria\": [\"{python} -c \\\"from logparse import parse_line, count_levels; assert parse_line('2026-01-01 10:00:00 error x').level == 'ERROR'; assert count_levels(['2026-01-01 10:00:00 Warn a', '2026-01-01 10:00:00 WARN b']) == {'WARN': 2}\\\"\"], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 125
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Looking at the c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ode.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Looking at the code.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "logparse.py"
+            },
+            "id": "call_0",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 5
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "logparse.py"
+        },
+        "id": "call_0",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: logparse.py (33 lines, 848 B)\n     1\t\"\"\"Parse simple log lines like '2026-10-05 12:00:01 ERROR disk full'.\"\"\"\n     2\t\n     3\tfrom dataclasses import dataclass\n     4\t\n     5\t\n     6\t@dataclass\n     7\tclass Entry:\n     8\t    \"\"\"One parsed log line.\"\"\"\n     9\t\n    10\t    date: str\n    11\t    time: str\n    12\t    level: str\n    13\t    message: str\n    14\t\n    15\t\n    16\tdef parse_line(line: str) -> Entry:\n    17\t    \"\"\"Split a line into date, time, level and message.\"\"\"\n    18\t    date, time, level, message = line.split(\" \", 3)\n    19\t    return Entry(date, time, level, message)\n    20\t\n    21\t\n    22\tdef count_levels(lines: list[str]) -> dict[str, int]:\n    23\t    \"\"\"How many lines there are per level.\"\"\"\n    24\t    counts: dict[str, int] = {}\n    25\t    for line in lines:\n    26\t        entry = parse_line(line)\n    27\t        counts[entry.level] = counts.get(entry.level, 0) + 1\n    28\t    return counts\n    29\t\n    30\t\n    31\tdef errors(lines: list[str]) -> list[str]:\n    32\t    \"\"\"The messages of ERROR lines.\"\"\"\n    33\t    return [parse_line(line).message for line in lines if \"ERROR\" in line]"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Making the chang",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Making the change.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "new": "    return Entry(date, time, level.upper(), message)",
+              "old": "    return Entry(date, time, level, message)",
+              "path": "logparse.py"
+            },
+            "id": "call_0",
+            "name": "edit_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "new": "    return Entry(date, time, level.upper(), message)",
+          "old": "    return Entry(date, time, level, message)",
+          "path": "logparse.py"
+        },
+        "id": "call_0",
+        "name": "edit_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "edited logparse.py: 1 replacement at line 19\n    16\tdef parse_line(line: str) -> Entry:\n    17\t    \"\"\"Split a line into date, time, level and message.\"\"\"\n    18\t    date, time, level, message = line.split(\" \", 3)\n    19\t    return Entry(date, time, level.upper(), message)\n    20\t\n    21\t\n    22\tdef count_levels(lines: list[str]) -> dict[str, int]:"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Done.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 1
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Done.\nFiles changed: logparse.py\nCost: $0.0000 (0 in, 135 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [
+    {
+      "path": "logparse.py",
+      "sha256": "51713ba02dacc5bad100b0cce4e6e200299e5c0b08ef92a4003c193b565b5e37",
+      "status": "modified"
+    }
+  ],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "parse_line must accept levels in any case ('error', 'Warn') and store them in upper case."
+    ],
+    "category": "feature",
+    "prompt": "parse_line must accept levels in any case ('error', 'Warn') and store them in upper case.",
+    "repo": "evals/repos/logparse",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"parse_line must accept levels in any case ('error', 'Warn') and store them in upper case.\", \"context\": \"\", \"requirements\": [\"parse_line must accept levels in any case ('error', 'Warn') and store them in upper case.\"], \"acceptance_criteria\": [\"{python} -c \\\"from logparse import parse_line, count_levels; assert parse_line('2026-01-01 10:00:00 error x').level == 'ERROR'; assert count_levels(['2026-01-01 10:00:00 Warn a', '2026-01-01 10:00:00 WARN b']) == {'WARN': 2}\\\"\"], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "text": "Looking at the code.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "path": "logparse.py"
+              },
+              "name": "read_file"
+            }
+          ]
+        },
+        {
+          "text": "Making the change.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "new": "    return Entry(date, time, level.upper(), message)",
+                "old": "    return Entry(date, time, level, message)",
+                "path": "logparse.py"
+              },
+              "name": "edit_file"
+            }
+          ]
+        },
+        {
+          "text": "Done."
+        }
+      ]
+    }
+  },
+  "name": "feature-level-case",
+  "passed": true
+}

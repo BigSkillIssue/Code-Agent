@@ -1,0 +1,33 @@
+{
+  "description": "A compiler, linker or build-system message.",
+  "properties": {
+    "file": {
+      "default": "",
+      "title": "File",
+      "type": "string"
+    },
+    "line": {
+      "default": 0,
+      "title": "Line",
+      "type": "integer"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "error",
+        "warning"
+      ],
+      "title": "Severity",
+      "type": "string"
+    }
+  },
+  "required": [
+    "severity",
+    "message"
+  ],
+  "title": "AppleIssue",
+  "type": "object"
+}

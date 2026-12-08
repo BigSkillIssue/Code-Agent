@@ -1,0 +1,39 @@
+{
+  "description": "Read a text file with line numbers; images and PDFs are supported where possible.",
+  "name": "read_file",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "default": 2000,
+        "description": "Maximum number of lines (max 5000).",
+        "type": "integer"
+      },
+      "offset": {
+        "default": 1,
+        "description": "First line to return, 1-based.",
+        "type": "integer"
+      },
+      "pages": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "PDF only: page range like '1-5' (max 20 pages)."
+      },
+      "path": {
+        "description": "File to read, relative to the current directory or absolute.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "path"
+    ],
+    "type": "object"
+  }
+}

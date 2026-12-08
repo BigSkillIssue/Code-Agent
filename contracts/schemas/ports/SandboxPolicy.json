@@ -1,0 +1,30 @@
+{
+  "description": "What a command may touch.",
+  "properties": {
+    "mode": {
+      "default": "workspace-write",
+      "enum": [
+        "read-only",
+        "workspace-write",
+        "full-access"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "network": {
+      "default": false,
+      "title": "Network",
+      "type": "boolean"
+    },
+    "writable_roots": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Writable Roots",
+      "type": "array"
+    }
+  },
+  "title": "SandboxPolicy",
+  "type": "object"
+}

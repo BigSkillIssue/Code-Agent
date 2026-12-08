@@ -1,0 +1,96 @@
+{
+  "$defs": {
+    "Usage": {
+      "description": "Token counts and cost of one or more model calls.",
+      "properties": {
+        "cached_tokens": {
+          "default": 0,
+          "title": "Cached Tokens",
+          "type": "integer"
+        },
+        "cost_usd": {
+          "default": 0.0,
+          "title": "Cost Usd",
+          "type": "number"
+        },
+        "input_tokens": {
+          "default": 0,
+          "title": "Input Tokens",
+          "type": "integer"
+        },
+        "output_tokens": {
+          "default": 0,
+          "title": "Output Tokens",
+          "type": "integer"
+        }
+      },
+      "title": "Usage",
+      "type": "object"
+    }
+  },
+  "description": "What the user reads at the end of a task.",
+  "properties": {
+    "apple_summary": {
+      "default": "",
+      "title": "Apple Summary",
+      "type": "string"
+    },
+    "assumptions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Assumptions",
+      "type": "array"
+    },
+    "files_changed": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Files Changed",
+      "type": "array"
+    },
+    "host_summary": {
+      "default": "",
+      "title": "Host Summary",
+      "type": "string"
+    },
+    "manual_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Manual Checks",
+      "type": "array"
+    },
+    "ok": {
+      "title": "Ok",
+      "type": "boolean"
+    },
+    "ready_for_apple": {
+      "default": false,
+      "title": "Ready For Apple",
+      "type": "boolean"
+    },
+    "ready_to_host": {
+      "default": false,
+      "title": "Ready To Host",
+      "type": "boolean"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "usage": {
+      "$ref": "#/$defs/Usage"
+    }
+  },
+  "required": [
+    "ok",
+    "summary",
+    "files_changed",
+    "assumptions",
+    "manual_checks",
+    "usage"
+  ],
+  "title": "Report",
+  "type": "object"
+}

@@ -1,0 +1,278 @@
+{
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"Count ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "to three\", \"cont",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ext\": \"\", \"requi",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "rements\": [], \"c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "onstraints\": [],",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \"acceptance_cri",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "teria\": [\"1 2 3 ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "is printed\"], \"a",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ssumptions\": [],",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \"open_questions",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\": [], \"size\": \"",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "trivial\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"Count to three\", \"context\": \"\", \"requirements\": [], \"constraints\": [], \"acceptance_criteria\": [\"1 2 3 is printed\"], \"assumptions\": [], \"open_questions\": [], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 46
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "command": "for i in 1 2 3; do echo $i; sleep 1; done"
+            },
+            "id": "call_0",
+            "name": "bash"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 1
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "command": "for i in 1 2 3; do echo $i; sleep 1; done"
+        },
+        "id": "call_0",
+        "name": "bash"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "call_id": "call_0",
+      "kind": "tool_output",
+      "session_id": "S1",
+      "text": "1\n",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "call_id": "call_0",
+      "kind": "tool_output",
+      "session_id": "S1",
+      "text": "2\n",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "call_id": "call_0",
+      "kind": "tool_output",
+      "session_id": "S1",
+      "text": "3\n",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "exit_code: 0\nduration: 0.0s\n--- stdout ---\n1\n2\n3"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Counted to three",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": ".",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Counted to three.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Counted to three.\nCost: $0.0000 (0 in, 51 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "Count to three"
+    ],
+    "prompt": "Count to three",
+    "repo": "<seed>",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"Count to three\", \"context\": \"\", \"requirements\": [], \"constraints\": [], \"acceptance_criteria\": [\"1 2 3 is printed\"], \"assumptions\": [], \"open_questions\": [], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "tool_calls": [
+            {
+              "arguments": {
+                "command": "for i in 1 2 3; do echo $i; sleep 1; done"
+              },
+              "name": "bash"
+            }
+          ]
+        },
+        {
+          "text": "Counted to three."
+        }
+      ]
+    },
+    "script_file": "tests/fixtures/fake/live_output.json"
+  },
+  "name": "live_output"
+}

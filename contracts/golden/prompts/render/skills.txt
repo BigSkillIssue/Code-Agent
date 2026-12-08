@@ -1,0 +1,5 @@
+Skills: instructions for specific kinds of work. When your task matches a skill, read its file with read_file first and follow it.
+Skills: instructions for specific kinds of work. When your task matches a skill, read its file with read_file first and follow it.
+- review: Review a diff (.forge/skills/review/SKILL.md)
+- deploy: Ship it (deploy.md)
+

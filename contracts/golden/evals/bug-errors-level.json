@@ -1,0 +1,516 @@
+{
+  "check": {
+    "command": "{python} -c \"from logparse import errors; lines = ['2026-01-01 10:00:00 INFO no ERROR here', '2026-01-01 10:00:01 ERROR boom']; assert errors(lines) == ['boom'], errors(lines)\"",
+    "exit_code": 0,
+    "output": ""
+  },
+  "events": [
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "{\"goal\": \"errors",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "() also returns ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "INFO lines that ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "merely mention E",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "RROR in their me",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ssage; it must o",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "nly return lines",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " whose level is ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ERROR.\", \"contex",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "t\": \"\", \"require",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ments\": [\"errors",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "() also returns ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "INFO lines that ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "merely mention E",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "RROR in their me",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ssage; it must o",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "nly return lines",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " whose level is ",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ERROR.\"], \"accep",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "tance_criteria\":",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " [\"{python} -c \\",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "\"from logparse i",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "mport errors; li",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "nes = ['2026-01-",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "01 10:00:00 INFO",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " no ERROR here',",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " '2026-01-01 10:",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "00:01 ERROR boom",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "']; assert error",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "s(lines) == ['bo",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "om'], errors(lin",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "es)\\\"\"], \"size\":",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": " \"trivial\"}",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "{\"goal\": \"errors() also returns INFO lines that merely mention ERROR in their message; it must only return lines whose level is ERROR.\", \"context\": \"\", \"requirements\": [\"errors() also returns INFO lines that merely mention ERROR in their message; it must only return lines whose level is ERROR.\"], \"acceptance_criteria\": [\"{python} -c \\\"from logparse import errors; lines = ['2026-01-01 10:00:00 INFO no ERROR here', '2026-01-01 10:00:01 ERROR boom']; assert errors(lines) == ['boom'], errors(lines)\\\"\"], \"size\": \"trivial\"}",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 130
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Looking at the c",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "ode.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Looking at the code.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "path": "logparse.py"
+            },
+            "id": "call_0",
+            "name": "read_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 5
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "path": "logparse.py"
+        },
+        "id": "call_0",
+        "name": "read_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "file: logparse.py (33 lines, 848 B)\n     1\t\"\"\"Parse simple log lines like '2026-10-05 12:00:01 ERROR disk full'.\"\"\"\n     2\t\n     3\tfrom dataclasses import dataclass\n     4\t\n     5\t\n     6\t@dataclass\n     7\tclass Entry:\n     8\t    \"\"\"One parsed log line.\"\"\"\n     9\t\n    10\t    date: str\n    11\t    time: str\n    12\t    level: str\n    13\t    message: str\n    14\t\n    15\t\n    16\tdef parse_line(line: str) -> Entry:\n    17\t    \"\"\"Split a line into date, time, level and message.\"\"\"\n    18\t    date, time, level, message = line.split(\" \", 3)\n    19\t    return Entry(date, time, level, message)\n    20\t\n    21\t\n    22\tdef count_levels(lines: list[str]) -> dict[str, int]:\n    23\t    \"\"\"How many lines there are per level.\"\"\"\n    24\t    counts: dict[str, int] = {}\n    25\t    for line in lines:\n    26\t        entry = parse_line(line)\n    27\t        counts[entry.level] = counts.get(entry.level, 0) + 1\n    28\t    return counts\n    29\t\n    30\t\n    31\tdef errors(lines: list[str]) -> list[str]:\n    32\t    \"\"\"The messages of ERROR lines.\"\"\"\n    33\t    return [parse_line(line).message for line in lines if \"ERROR\" in line]"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Making the chang",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "e.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Making the change.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {
+              "new": "    entries = [parse_line(line) for line in lines]\n    return [entry.message for entry in entries if entry.level == \"ERROR\"]",
+              "old": "    return [parse_line(line).message for line in lines if \"ERROR\" in line]",
+              "path": "logparse.py"
+            },
+            "id": "call_0",
+            "name": "edit_file"
+          }
+        ],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 4
+      }
+    },
+    {
+      "agent_id": "main",
+      "call": {
+        "arguments": {
+          "new": "    entries = [parse_line(line) for line in lines]\n    return [entry.message for entry in entries if entry.level == \"ERROR\"]",
+          "old": "    return [parse_line(line).message for line in lines if \"ERROR\" in line]",
+          "path": "logparse.py"
+        },
+        "id": "call_0",
+        "name": "edit_file"
+      },
+      "kind": "tool_started",
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "tool_finished",
+      "result": {
+        "call_id": "call_0",
+        "code": null,
+        "images": [],
+        "ok": true,
+        "spill_path": null,
+        "text": "edited logparse.py: 1 replacement at line 33\n    30\t\n    31\tdef errors(lines: list[str]) -> list[str]:\n    32\t    \"\"\"The messages of ERROR lines.\"\"\"\n    33\t    entries = [parse_line(line) for line in lines]\n    34\t    return [entry.message for entry in entries if entry.level == \"ERROR\"]"
+      },
+      "session_id": "S1",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_delta",
+      "session_id": "S1",
+      "text": "Done.",
+      "ts": 0
+    },
+    {
+      "agent_id": "main",
+      "kind": "model_done",
+      "message": {
+        "parts": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      "session_id": "S1",
+      "ts": 0,
+      "usage": {
+        "cached_tokens": 0,
+        "cost_usd": 0.0,
+        "input_tokens": 0,
+        "output_tokens": 1
+      }
+    },
+    {
+      "agent_id": "main",
+      "kind": "session_done",
+      "ok": true,
+      "report": "Done.\nFiles changed: logparse.py\nCost: $0.0000 (0 in, 140 out tokens)",
+      "session_id": "S1",
+      "ts": 0
+    }
+  ],
+  "exit_code": 0,
+  "files_changed": [
+    {
+      "path": "logparse.py",
+      "sha256": "9135f27a0c85c9bcf31433ca3d2024cb60b1a765190b042fbe8f69a6e1e2fef9",
+      "status": "modified"
+    }
+  ],
+  "input": {
+    "args": [
+      "--fake",
+      "<script>",
+      "-C",
+      "<repo>",
+      "run",
+      "--json",
+      "--yes",
+      "errors() also returns INFO lines that merely mention ERROR in their message; it must only return lines whose level is ERROR."
+    ],
+    "category": "bug",
+    "prompt": "errors() also returns INFO lines that merely mention ERROR in their message; it must only return lines whose level is ERROR.",
+    "repo": "evals/repos/logparse",
+    "script": {
+      "roles": {
+        "refiner": [
+          {
+            "text": "{\"goal\": \"errors() also returns INFO lines that merely mention ERROR in their message; it must only return lines whose level is ERROR.\", \"context\": \"\", \"requirements\": [\"errors() also returns INFO lines that merely mention ERROR in their message; it must only return lines whose level is ERROR.\"], \"acceptance_criteria\": [\"{python} -c \\\"from logparse import errors; lines = ['2026-01-01 10:00:00 INFO no ERROR here', '2026-01-01 10:00:01 ERROR boom']; assert errors(lines) == ['boom'], errors(lines)\\\"\"], \"size\": \"trivial\"}"
+          }
+        ]
+      },
+      "turns": [
+        {
+          "text": "Looking at the code.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "path": "logparse.py"
+              },
+              "name": "read_file"
+            }
+          ]
+        },
+        {
+          "text": "Making the change.",
+          "tool_calls": [
+            {
+              "arguments": {
+                "new": "    entries = [parse_line(line) for line in lines]\n    return [entry.message for entry in entries if entry.level == \"ERROR\"]",
+                "old": "    return [parse_line(line).message for line in lines if \"ERROR\" in line]",
+                "path": "logparse.py"
+              },
+              "name": "edit_file"
+            }
+          ]
+        },
+        {
+          "text": "Done."
+        }
+      ]
+    }
+  },
+  "name": "bug-errors-level",
+  "passed": true
+}

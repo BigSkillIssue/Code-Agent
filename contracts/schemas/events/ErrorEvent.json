@@ -1,0 +1,36 @@
+{
+  "description": "Something went wrong that the user should see.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "error",
+      "default": "error",
+      "title": "Kind",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "message",
+    "session_id",
+    "ts"
+  ],
+  "title": "ErrorEvent",
+  "type": "object"
+}

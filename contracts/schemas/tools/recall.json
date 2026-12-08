@@ -1,0 +1,22 @@
+{
+  "description": "Search earlier sessions of this project: messages, summaries and plans.",
+  "name": "recall",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "limit": {
+        "default": 5,
+        "description": "Number of results (1-20).",
+        "type": "integer"
+      },
+      "query": {
+        "description": "Words to search for in past sessions of this project.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "type": "object"
+  }
+}

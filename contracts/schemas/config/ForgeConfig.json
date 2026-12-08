@@ -1,0 +1,692 @@
+{
+  "$defs": {
+    "AppConfig": {
+      "additionalProperties": false,
+      "description": "Full-stack products made with `forge app new` (S65, S67b).",
+      "properties": {
+        "review": {
+          "default": false,
+          "title": "Review",
+          "type": "boolean"
+        }
+      },
+      "title": "AppConfig",
+      "type": "object"
+    },
+    "AppleConfig": {
+      "additionalProperties": false,
+      "description": "Building Apple apps: Xcode on this Mac, or the remote Mac a server provides.",
+      "properties": {
+        "devices": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Devices",
+          "type": "object"
+        },
+        "listing": {
+          "default": true,
+          "title": "Listing",
+          "type": "boolean"
+        },
+        "max_screenshots": {
+          "default": 40,
+          "title": "Max Screenshots",
+          "type": "integer"
+        },
+        "review": {
+          "default": false,
+          "title": "Review",
+          "type": "boolean"
+        },
+        "timeout_s": {
+          "default": 1800,
+          "title": "Timeout S",
+          "type": "number"
+        }
+      },
+      "title": "AppleConfig",
+      "type": "object"
+    },
+    "ApprovalConfig": {
+      "additionalProperties": false,
+      "description": "When Forge asks the user before acting.",
+      "properties": {
+        "policy": {
+          "default": "on-request",
+          "enum": [
+            "on-request",
+            "always",
+            "never"
+          ],
+          "title": "Policy",
+          "type": "string"
+        }
+      },
+      "title": "ApprovalConfig",
+      "type": "object"
+    },
+    "BrowserConfig": {
+      "additionalProperties": false,
+      "description": "The browser the browser agent drives (Playwright), and the agents testing the product.",
+      "properties": {
+        "agents": {
+          "default": true,
+          "title": "Agents",
+          "type": "boolean"
+        },
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel"
+        },
+        "executable": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executable"
+        },
+        "headless": {
+          "default": true,
+          "title": "Headless",
+          "type": "boolean"
+        },
+        "loopback": {
+          "default": true,
+          "title": "Loopback",
+          "type": "boolean"
+        },
+        "max_screenshots": {
+          "default": 60,
+          "title": "Max Screenshots",
+          "type": "integer"
+        },
+        "timeout_s": {
+          "default": 30,
+          "title": "Timeout S",
+          "type": "number"
+        },
+        "viewport_height": {
+          "default": 800,
+          "title": "Viewport Height",
+          "type": "integer"
+        },
+        "viewport_width": {
+          "default": 1280,
+          "title": "Viewport Width",
+          "type": "integer"
+        }
+      },
+      "title": "BrowserConfig",
+      "type": "object"
+    },
+    "HookConfig": {
+      "additionalProperties": false,
+      "description": "A shell hook; `match` is a regex on tool names (empty = every tool).",
+      "properties": {
+        "command": {
+          "title": "Command",
+          "type": "string"
+        },
+        "match": {
+          "default": "",
+          "title": "Match",
+          "type": "string"
+        }
+      },
+      "required": [
+        "command"
+      ],
+      "title": "HookConfig",
+      "type": "object"
+    },
+    "LimitsConfig": {
+      "additionalProperties": false,
+      "description": "Hard limits per step and per session.",
+      "properties": {
+        "compact_at": {
+          "default": 0.7,
+          "title": "Compact At",
+          "type": "number"
+        },
+        "max_clarify_rounds": {
+          "default": 3,
+          "title": "Max Clarify Rounds",
+          "type": "integer"
+        },
+        "max_cost_usd": {
+          "default": 5.0,
+          "title": "Max Cost Usd",
+          "type": "number"
+        },
+        "max_parallel_agents": {
+          "default": 4,
+          "title": "Max Parallel Agents",
+          "type": "integer"
+        },
+        "max_step_attempts": {
+          "default": 3,
+          "title": "Max Step Attempts",
+          "type": "integer"
+        },
+        "max_turns_per_step": {
+          "default": 40,
+          "title": "Max Turns Per Step",
+          "type": "integer"
+        },
+        "max_web_searches": {
+          "default": 200,
+          "title": "Max Web Searches",
+          "type": "integer"
+        },
+        "mcp_defer_threshold": {
+          "default": 40,
+          "title": "Mcp Defer Threshold",
+          "type": "integer"
+        },
+        "reset_at": {
+          "default": 0.9,
+          "title": "Reset At",
+          "type": "number"
+        }
+      },
+      "title": "LimitsConfig",
+      "type": "object"
+    },
+    "McpServerConfig": {
+      "additionalProperties": false,
+      "description": "An MCP server: a local command (stdio) or a URL (HTTP).",
+      "properties": {
+        "command": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "env_keys": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Keys",
+          "type": "array"
+        },
+        "headers_env": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Headers Env",
+          "type": "object"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "title": "McpServerConfig",
+      "type": "object"
+    },
+    "ModelOverride": {
+      "additionalProperties": false,
+      "description": "Capability overrides for one `provider/model`; unset fields keep the catalog value.",
+      "properties": {
+        "context_window": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Context Window"
+        },
+        "cost_in": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost In"
+        },
+        "cost_out": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cost Out"
+        },
+        "max_output": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Output"
+        },
+        "parallel_tools": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parallel Tools"
+        },
+        "prompt_cache": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt Cache"
+        },
+        "reasoning": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reasoning"
+        },
+        "tools": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tools"
+        },
+        "vision": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Vision"
+        },
+        "web_search": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Web Search"
+        }
+      },
+      "title": "ModelOverride",
+      "type": "object"
+    },
+    "PermissionsConfig": {
+      "additionalProperties": false,
+      "description": "Fine-grained `tool(specifier)` rules.",
+      "properties": {
+        "allow": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Allow",
+          "type": "array"
+        },
+        "ask": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Ask",
+          "type": "array"
+        },
+        "deny": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Deny",
+          "type": "array"
+        }
+      },
+      "title": "PermissionsConfig",
+      "type": "object"
+    },
+    "ProviderConfig": {
+      "additionalProperties": false,
+      "description": "One API endpoint Forge can talk to.",
+      "properties": {
+        "api_key_env": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Key Env"
+        },
+        "base_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Url"
+        },
+        "headers": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "title": "Headers",
+          "type": "object"
+        },
+        "kind": {
+          "default": "openai_compat",
+          "enum": [
+            "openai_compat",
+            "anthropic",
+            "google",
+            "litellm"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "wire": {
+          "default": "chat",
+          "enum": [
+            "chat",
+            "responses"
+          ],
+          "title": "Wire",
+          "type": "string"
+        }
+      },
+      "title": "ProviderConfig",
+      "type": "object"
+    },
+    "ReleaseConfig": {
+      "additionalProperties": false,
+      "description": "The release review of full-stack products before they are hosted (S66).",
+      "properties": {
+        "rulebook_files": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Rulebook Files",
+          "type": "array"
+        }
+      },
+      "title": "ReleaseConfig",
+      "type": "object"
+    },
+    "SandboxConfig": {
+      "additionalProperties": false,
+      "description": "Where commands may write and whether they may use the network.",
+      "properties": {
+        "env_passthrough": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Env Passthrough",
+          "type": "array"
+        },
+        "mode": {
+          "default": "workspace-write",
+          "enum": [
+            "read-only",
+            "workspace-write",
+            "full-access"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "network": {
+          "default": false,
+          "title": "Network",
+          "type": "boolean"
+        },
+        "writable_roots": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Writable Roots",
+          "type": "array"
+        }
+      },
+      "title": "SandboxConfig",
+      "type": "object"
+    },
+    "WebConfig": {
+      "additionalProperties": false,
+      "description": "Web search backend selection.",
+      "properties": {
+        "fallback_backend": {
+          "anyOf": [
+            {
+              "enum": [
+                "brave",
+                "tavily",
+                "searxng"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fallback Backend"
+        },
+        "search_api_key_env": {
+          "default": "",
+          "title": "Search Api Key Env",
+          "type": "string"
+        },
+        "search_backend": {
+          "default": "native",
+          "enum": [
+            "native",
+            "brave",
+            "tavily",
+            "searxng"
+          ],
+          "title": "Search Backend",
+          "type": "string"
+        }
+      },
+      "title": "WebConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "The complete Forge configuration (docs/CONTRACTS.md, Config schema).",
+  "properties": {
+    "app": {
+      "$ref": "#/$defs/AppConfig"
+    },
+    "apple": {
+      "$ref": "#/$defs/AppleConfig"
+    },
+    "approval": {
+      "$ref": "#/$defs/ApprovalConfig"
+    },
+    "browser": {
+      "$ref": "#/$defs/BrowserConfig"
+    },
+    "effort": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Effort",
+      "type": "string"
+    },
+    "hooks": {
+      "additionalProperties": {
+        "items": {
+          "$ref": "#/$defs/HookConfig"
+        },
+        "type": "array"
+      },
+      "default": {},
+      "propertyNames": {
+        "enum": [
+          "session_start",
+          "prompt_submit",
+          "pre_tool",
+          "post_tool",
+          "step_done",
+          "pre_compact",
+          "stop",
+          "subagent_stop"
+        ]
+      },
+      "title": "Hooks",
+      "type": "object"
+    },
+    "limits": {
+      "$ref": "#/$defs/LimitsConfig"
+    },
+    "mcp_servers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/McpServerConfig"
+      },
+      "default": {},
+      "title": "Mcp Servers",
+      "type": "object"
+    },
+    "models": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ModelOverride"
+      },
+      "default": {},
+      "title": "Models",
+      "type": "object"
+    },
+    "permissions": {
+      "$ref": "#/$defs/PermissionsConfig"
+    },
+    "profile": {
+      "default": "default",
+      "title": "Profile",
+      "type": "string"
+    },
+    "profiles": {
+      "additionalProperties": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "default": {},
+      "title": "Profiles",
+      "type": "object"
+    },
+    "providers": {
+      "additionalProperties": {
+        "$ref": "#/$defs/ProviderConfig"
+      },
+      "default": {},
+      "title": "Providers",
+      "type": "object"
+    },
+    "release": {
+      "$ref": "#/$defs/ReleaseConfig"
+    },
+    "roles": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "Roles",
+      "type": "object"
+    },
+    "sandbox": {
+      "$ref": "#/$defs/SandboxConfig"
+    },
+    "web": {
+      "$ref": "#/$defs/WebConfig"
+    }
+  },
+  "title": "ForgeConfig",
+  "type": "object"
+}

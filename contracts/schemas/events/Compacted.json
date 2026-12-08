@@ -1,0 +1,46 @@
+{
+  "description": "The context was compressed.",
+  "properties": {
+    "agent_id": {
+      "default": "main",
+      "title": "Agent Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "compacted",
+      "default": "compacted",
+      "title": "Kind",
+      "type": "string"
+    },
+    "level": {
+      "title": "Level",
+      "type": "integer"
+    },
+    "session_id": {
+      "title": "Session Id",
+      "type": "string"
+    },
+    "tokens_after": {
+      "title": "Tokens After",
+      "type": "integer"
+    },
+    "tokens_before": {
+      "title": "Tokens Before",
+      "type": "integer"
+    },
+    "ts": {
+      "title": "Ts",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "level",
+    "session_id",
+    "tokens_after",
+    "tokens_before",
+    "ts"
+  ],
+  "title": "Compacted",
+  "type": "object"
+}

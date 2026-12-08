@@ -1,0 +1,31 @@
+using Microsoft.Kiota.Abstractions.Authentication;
+using Microsoft.Kiota.Http.HttpClientLibrary;
+using TallyNotes.Core.Api;
+
+namespace TallyNotes.Core;
+
+/// <summary>Where the product's server and website run, and a client of its API. Every release is
+/// tested against staging first; the release build talks to production.</summary>
+public static class Server
+{
+    public static readonly Uri Staging = new("https://tally-notes.staging.apps.example.com");
+    public static readonly Uri Production = new("https://tally-notes.apps.example.com");
+
+    /// <summary>Where the website offers the app's installer, its ZIP and its updates.</summary>
+    public static readonly Uri Downloads = new("https://tally-notes.apps.example.com/downloads/windows");
+
+    /// <summary>The website's plans and prices, where people buy.</summary>
+    public static readonly Uri Pricing = new("https://tally-notes.apps.example.com/pricing");
+
+    /// <summary>A client of the server at <paramref name="baseUrl"/>; it keeps the session
+    /// cookie the server sets at sign-in.</summary>
+    public static ApiClient Client(Uri baseUrl, HttpMessageHandler? handler = null)
+    {
+        var http = new HttpClient(handler ?? new HttpClientHandler { CookieContainer = new() });
+        var adapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: http)
+        {
+            BaseUrl = baseUrl.ToString().TrimEnd('/'),
+        };
+        return new ApiClient(adapter);
+    }
+}

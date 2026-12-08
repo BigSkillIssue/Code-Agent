@@ -1,0 +1,40 @@
+{
+  "description": "Build the app, run it on a simulated device (or the Mac) and show a screenshot.",
+  "name": "apple_screenshot",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "dark": {
+        "default": false,
+        "description": "Dark mode instead of light mode.",
+        "type": "boolean"
+      },
+      "device": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Simulator, e.g. `iPhone 16`; empty: the usual one."
+      },
+      "platform": {
+        "description": "Where the app runs: ios (iPhone), ipados (iPad), macos (Mac) or watchos (Apple Watch).",
+        "enum": [
+          "ios",
+          "ipados",
+          "macos",
+          "watchos"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "platform"
+    ],
+    "type": "object"
+  }
+}

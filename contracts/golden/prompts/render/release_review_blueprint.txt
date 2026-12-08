@@ -1,0 +1,2 @@
+The product's blueprint, which the plan must follow (also in docs/architecture.md):
+Example material for the reviewer.

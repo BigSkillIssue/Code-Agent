@@ -1,0 +1,19 @@
+{
+  "description": "The reviewer's answer to a `review:` check.",
+  "properties": {
+    "pass": {
+      "title": "Pass",
+      "type": "boolean"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "pass",
+    "reason"
+  ],
+  "title": "Verdict",
+  "type": "object"
+}

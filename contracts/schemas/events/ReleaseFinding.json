@@ -1,0 +1,39 @@
+{
+  "description": "The release reviewer's judgement of one rulebook area (S66).",
+  "properties": {
+    "area": {
+      "title": "Area",
+      "type": "string"
+    },
+    "fix": {
+      "default": "",
+      "title": "Fix",
+      "type": "string"
+    },
+    "reason": {
+      "title": "Reason",
+      "type": "string"
+    },
+    "rule": {
+      "default": "",
+      "title": "Rule",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "ok",
+        "concern",
+        "violation"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "area",
+    "status",
+    "reason"
+  ],
+  "title": "ReleaseFinding",
+  "type": "object"
+}

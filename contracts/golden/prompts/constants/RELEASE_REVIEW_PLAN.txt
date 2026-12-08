@@ -1,0 +1,1 @@
+Review this plan for a product before it is built. Judge whether the product as planned keeps the rulebooks, and whether the plan includes what they require. Read the project's files where the plan refers to them. The task and the plan:

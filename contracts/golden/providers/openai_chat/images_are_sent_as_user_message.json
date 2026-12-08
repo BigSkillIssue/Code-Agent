@@ -1,0 +1,202 @@
+{
+  "api": "openai_chat",
+  "case": "images_are_sent_as_user_message",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "look",
+            "type": "text"
+          },
+          {
+            "data_b64": "iVBORw0KGgo=",
+            "media_type": "image/png",
+            "type": "image"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      },
+      {
+        "parts": [],
+        "reasoning": null,
+        "role": "assistant",
+        "tool_calls": [
+          {
+            "arguments": {},
+            "id": "c2",
+            "name": "shot"
+          }
+        ],
+        "tool_result": null
+      },
+      {
+        "parts": [],
+        "reasoning": null,
+        "role": "tool",
+        "tool_calls": [],
+        "tool_result": {
+          "call_id": "c2",
+          "code": null,
+          "images": [
+            {
+              "data_b64": "iVBORw0KGgo=",
+              "media_type": "image/png",
+              "type": "image"
+            }
+          ],
+          "ok": true,
+          "spill_path": null,
+          "text": "shot"
+        }
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "User image parts, and tool-result images following as a user message.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "messages": [
+            {
+              "content": "be brief",
+              "role": "system"
+            },
+            {
+              "content": [
+                {
+                  "text": "look",
+                  "type": "text"
+                },
+                {
+                  "image_url": {
+                    "url": "data:image/png;base64,iVBORw0KGgo="
+                  },
+                  "type": "image_url"
+                }
+              ],
+              "role": "user"
+            },
+            {
+              "content": null,
+              "role": "assistant",
+              "tool_calls": [
+                {
+                  "function": {
+                    "arguments": "{}",
+                    "name": "shot"
+                  },
+                  "id": "c2",
+                  "type": "function"
+                }
+              ]
+            },
+            {
+              "content": "shot",
+              "role": "tool",
+              "tool_call_id": "c2"
+            },
+            {
+              "content": [
+                {
+                  "text": "Images returned by the tool calls above:",
+                  "type": "text"
+                },
+                {
+                  "image_url": {
+                    "url": "data:image/png;base64,iVBORw0KGgo="
+                  },
+                  "type": "image_url"
+                }
+              ],
+              "role": "user"
+            }
+          ],
+          "model": "m",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/chat/completions"
+      },
+      "response": {
+        "body_lines": [
+          "data: {\"choices\": [{\"index\": 0, \"delta\": {\"content\": \"ok\"}, \"finish_reason\": \"stop\"}]}",
+          "",
+          "data: [DONE]",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": null,
+    "items": [
+      {
+        "delta": "ok",
+        "done": null,
+        "tool_call": null,
+        "usage": null
+      },
+      {
+        "delta": "",
+        "done": {
+          "parts": [
+            {
+              "text": "ok",
+              "type": "text"
+            }
+          ],
+          "reasoning": null,
+          "role": "assistant",
+          "tool_calls": [],
+          "tool_result": null
+        },
+        "tool_call": null,
+        "usage": {
+          "cached_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    ]
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "chat"
+  },
+  "sleeps": []
+}

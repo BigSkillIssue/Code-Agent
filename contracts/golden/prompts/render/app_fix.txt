@@ -1,0 +1,2 @@
+The checks of the finished product found problems. Fix them in the project, then run app_check until it passes. The problems:
+Example material for the reviewer.

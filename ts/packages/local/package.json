@@ -1,0 +1,20 @@
+{
+  "name": "@forge/local",
+  "version": "0.1.0-ts",
+  "private": true,
+  "description": "Forge local implementations of the core ports: store, executor, browser, renderers, TUI.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "@forge/source": "./src/index.ts",
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  },
+  "dependencies": {
+    "@forge/core": "0.1.0-ts"
+  }
+}

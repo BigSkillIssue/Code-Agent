@@ -1,0 +1,17 @@
+{
+  "description": "Drop the conversation and your context so far, keeping only `keep`. Use it when the user's new request is a different task, or after a large piece of work.",
+  "name": "compact_context",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "keep": {
+        "description": "What still matters from everything so far: decisions, conventions, open problems, what the user asked you to remember (at most 8000 characters).",
+        "type": "string"
+      }
+    },
+    "required": [
+      "keep"
+    ],
+    "type": "object"
+  }
+}

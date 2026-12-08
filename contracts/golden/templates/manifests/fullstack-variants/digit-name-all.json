@@ -1,0 +1,1053 @@
+{
+  "files": [
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": ".github/workflows/ci.yml",
+      "sha256": "01da626eda201f317bc82c03021ba3e34287f8dd650e8c16649c9f21811f5f8e",
+      "size": 1275
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": ".gitignore",
+      "sha256": "627f3f193edd9b210ccb1fd389a2fbe3947af765e20369bdfbd62fc74625c646",
+      "size": 152
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "README.md",
+      "sha256": "8e6a3b758e4462cdfbe49279bf0d416a3c27a7142efcc81fae83f588ac0fefb5",
+      "size": 5426
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/.gitattributes",
+      "sha256": "c1572515e64265763c9fa0376d24d8ebd400436c228e261bc85602bfc1327fcc",
+      "size": 104
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/.gitignore",
+      "sha256": "38787246dae37ba83a33824187390a7530509928ea09dda683ad5a0bcbcafd96",
+      "size": 91
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/README.md",
+      "sha256": "48e7224e59fc53ea95350ca0825ff989d5b58b88439e2ce22bedb52c59dc0aeb",
+      "size": 1199
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/build.gradle.kts",
+      "sha256": "dbf80de5deb6fbe0ce3a49a15ae7469cff2ca4b1b83256b34839afd3cb7e307a",
+      "size": 3060
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/main/AndroidManifest.xml",
+      "sha256": "a03877db3a655262c41cb00d4a49b056337f0dcea4a71ecbbe599aee327dc634",
+      "size": 730
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/main/java/com/example/app9lives/AccountForm.kt",
+      "sha256": "32d997707ce58e3e92408a1302faa437956cc8694281abc9c06dd49dd512fc79",
+      "size": 451
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/main/java/com/example/app9lives/MainActivity.kt",
+      "sha256": "3f5c5bd254e10fda1a67e18a71362d210028b1883137a00c317312a18e9a1fe4",
+      "size": 3314
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/main/java/com/example/app9lives/Server.kt",
+      "sha256": "3e0b43fbc055088b699dc1962498cb3d1172830996653e3aa92be260928d08d6",
+      "size": 1186
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/main/java/com/example/app9lives/Store.kt",
+      "sha256": "e17b76849715c9fc05c795348f69a365add77a94ae2a0c2fa24142e34d8b9f07",
+      "size": 4097
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/main/res/values/strings.xml",
+      "sha256": "03d64e487f18522d9db5e221a3a14e4f03c965b92aa0a21301aa1ae6bded2681",
+      "size": 114
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/app/src/test/java/com/example/app9lives/AccountFormTest.kt",
+      "sha256": "6cbf4607e16ef03b160f431babdd846bf653ceb9be361b659c211f8e7289a28a",
+      "size": 594
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/build.gradle.kts",
+      "sha256": "25075f1bf382967aefa36c797cdc5c041f9659aac20107e392d7568f9f1bcbf3",
+      "size": 224
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/gradle.properties",
+      "sha256": "782f39e29894758ffbc7acb255e39a6b644d7a22d695ab89aceb6d7ea0ecebb3",
+      "size": 133
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/gradle/libs.versions.toml",
+      "sha256": "b6fff51b7230f4bb10ef162d14c9cf7629476918b19e211ac6f13913d5ffdad7",
+      "size": 1796
+    },
+    {
+      "binary": true,
+      "crlf": false,
+      "executable": false,
+      "path": "android/gradle/wrapper/gradle-wrapper.jar",
+      "sha256": "7d3a4ac4de1c32b59bc6a4eb8ecb8e612ccd0cf1ae1e99f66902da64df296172",
+      "size": 43764
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "3256e6a4bacbb04787b346d74b418734b03246092a15703cf2acd926c4b00e90",
+      "size": 340
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": true,
+      "path": "android/gradlew",
+      "sha256": "b187b4c52e749f5760afdd6fadc31b2a98ad35fb249bf0dff03b72650f320409",
+      "size": 8733
+    },
+    {
+      "binary": false,
+      "crlf": true,
+      "executable": false,
+      "path": "android/gradlew.bat",
+      "sha256": "1d297e00bd21de3ace22b4d7f2de1f9dfa858883d66bbf7c1ccbecccec8f4f3b",
+      "size": 2937
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "android/settings.gradle.kts",
+      "sha256": "07cb50d018104dd145a3e1d42776beabf839a17ac8b225c017d021f084c5cec9",
+      "size": 325
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/.gitignore",
+      "sha256": "d18052a2cc5b878cd420cdcf720403315abc99835a4bb84b7dcee79babb431f5",
+      "size": 105
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/APIGenerator/Package.swift",
+      "sha256": "98e6fc90f847d1177950edc0d86f8625fb9098cb2746382183f9b56ecc80a51d",
+      "size": 436
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/APIGenerator/Sources/APIGenerator/Empty.swift",
+      "sha256": "2af7391a32cd88843c9ec27344ea8c24526f0dcfec7d525167a6145a5c177e6a",
+      "size": 87
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/README.md",
+      "sha256": "51feb2f0ee7e3d9a9a7b323a364bcb9729c951111715d227c61067edbc0c0b9c",
+      "size": 1757
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/APIServer.swift",
+      "sha256": "3c9edac53e2654ab4917d26d72046dc1fcf8fb3dca019bd6b9ab9ce6777bbfe8",
+      "size": 463
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/Contents.json",
+      "sha256": "909192d50eb9376acfc1206fe19d7e79b5c106677cf4ecff4a6bd7d08ae2e33e",
+      "size": 1465
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "e427769c1fa321a68f0f217e140a134f8cb2ceaa6cdb8d348fcd4e5b9fc2faeb",
+      "bytes_size": 5852,
+      "content_sha256": "cbd5c46432bcb8b20d32ac00085592b39e2eb891621e0261a6b4ae0ce4d5bde7",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "7b1453b5fc0abd5ab899d6aaa45d3af2baf10cef13fb0c0113ad4d3846e7e8c0",
+      "bytes_size": 757,
+      "content_sha256": "26bbc4c133d9c260ada938d65765ffadfd5a7f08291d24c99f98dfd7948f0a22",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-128.png"
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "0361c953ff91407591dbe5eb872656b390d342e482a15a638bf3bc774a771c3e",
+      "bytes_size": 162,
+      "content_sha256": "0ee8e9ac3be908ba94c7b3280a59530891c294b6ad9021baa172a7b9b5228170",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-16.png"
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "de39a26091b5f587600b02a7fc99cc236ecebd4ba1a485fd6f25521a4e64622d",
+      "bytes_size": 1388,
+      "content_sha256": "cdaa3d4e624f8ecee1a540437b4990aaa8b33c6b1e98b1c2dbc029009b023257",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-256.png"
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "2fc8e4871cfa768f93994215d6a2fab8e9a93c871cdf7c69d2f224f9f0842a2c",
+      "bytes_size": 251,
+      "content_sha256": "225cb8e55659057d3eb673dcb25f370f52f03789471db2c91583439c739bfc20",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-32.png"
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "34dbc62a97fc26b57931eab55e6ccc488c8040393ba2a187fded4e5afb876693",
+      "bytes_size": 2531,
+      "content_sha256": "79488924f9df9e0ab9b138e5baa3ed93c2491f86784d8bc5be7efac728a4de59",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-512.png"
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "c3fccbe112cb70b9030433addf6855cd5b1594fd2d0ef2d59b4fead365ed47f6",
+      "bytes_size": 405,
+      "content_sha256": "1d3b3ce720284b6268a4cdefdd2257e90d720f5dca6038fbc0944b9e68d7eb39",
+      "crlf": true,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/AppIcon.appiconset/icon-64.png"
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/Assets.xcassets/Contents.json",
+      "sha256": "f5fb0e1f3a8142892ed092efb5955c1c2cc537003a89ad7bbdb9dade7fe8985f",
+      "size": 60
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/ContentView.swift",
+      "sha256": "e5b6fb7e0b339dbe5946538a7df04d6a189dee1b1f8cd90b0d4fadb2d675c543",
+      "size": 950
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/Counter.swift",
+      "sha256": "5e9ac245ff86600279fcdc13d80d081711d2e439b47bb6675e6425bf9a2f8c92",
+      "size": 272
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/NineLives2App.swift",
+      "sha256": "a83acf021e7e727b199ac503b7768adc3bc4cd6b553cdb6f0fc1abde1cc79753",
+      "size": 143
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/PrivacyInfo.xcprivacy",
+      "sha256": "74b0cd72fc23c1ef302f22ee2753f61817cdc5af0ff7a7f2d0632b524fb8acea",
+      "size": 373
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Shared/Store.swift",
+      "sha256": "eb4e3d797d76e0c101235c5ffccc43ba59711925fa9f6c740e1058c3e9bb0ceb",
+      "size": 1501
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/Tests/CounterTests.swift",
+      "sha256": "b0858fbeb27e7c7f46c0804e6f5d3bc1289cea657b0941b639a53609f1e42c03",
+      "size": 422
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": true,
+      "path": "apple/generate-api.sh",
+      "sha256": "92001e9bf4f17261191f73be3a6b111be9aa9340d3646dfa10e9f7416dc1c2af",
+      "size": 495
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/macOS/NineLives2.entitlements",
+      "sha256": "b043dea477bbd5da1552ef2f436a0cb644b884bb2568a9f831bd4ee362f9e99b",
+      "size": 295
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/openapi-generator-config.yaml",
+      "sha256": "59bb17b5cbc2b9d1cfc50fa08013cf86454ab5049150940408990757af0e85c3",
+      "size": 435
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "apple/project.yml",
+      "sha256": "ad2b095f59d52fe2f8b8f5160ecd0a03a65173f83d390271b4f4ef90151b9303",
+      "size": 3675
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "docker-compose.yml",
+      "sha256": "4a0fef5e10a13b14381572e02b509bf0717312b53955b2fb0a5cf2e5ef5f0741",
+      "size": 975
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "docs/migrations.md",
+      "sha256": "ec4ec4b25f258d0070b482504cf3a25727246e05301efcb043eaab90f9e45486",
+      "size": 1686
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "docs/runbook.md",
+      "sha256": "69369d72dfc48e05bcd725c4dbbe79b91b913fedb03d2e1bcf50166cb73fce98",
+      "size": 2864
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "forge.app.toml",
+      "sha256": "da7c157ae86af2c57847380c21326d5bc40a38f90412cad282f98a8557b44149",
+      "size": 1208
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/.python-version",
+      "sha256": "7b55f8e67b5623c4bef3fa691288da9437d79d3aba156de48d481db32ac7d16d",
+      "size": 5
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/Dockerfile",
+      "sha256": "ca2600e9ab85e261db522c62c214a57e55929f930e97954d9e15d6e3b0492392",
+      "size": 749
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/alembic.ini",
+      "sha256": "ae64bcb6a6ec995e274d7103b6d2d4b8fdf0940f4585fdf710eedcfa25f005a3",
+      "size": 689
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/__init__.py",
+      "sha256": "5d87a2732cdf81a72b693830cc1fda94f813ea6bf012f3a72ba820d8ac048e71",
+      "size": 34
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/account.py",
+      "sha256": "9c6dc1ecc40bdbba2c3b0c22d3c42274366c02d3a6450cc56cc3389d51bcebfd",
+      "size": 3059
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/auth.py",
+      "sha256": "3bf238969ff91eb7d64b606907ec9fb08b3b570f0ea48db964da6bfe5f531aa0",
+      "size": 5954
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/csrf.py",
+      "sha256": "17394656afdb77e5e2a17d946a014129691f223ef063944d53a151eba30b1c17",
+      "size": 1816
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/db.py",
+      "sha256": "8019de08c491c6648558b66c310acd67f44a25500526928a526348888c1945e5",
+      "size": 1080
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/mail.py",
+      "sha256": "797b8d144ec0592da14e4b1afacd5dcc88f7a7f0fbd7fd0a31c5883ebcced430",
+      "size": 1689
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/main.py",
+      "sha256": "e3c6ef9ea2e144ba80342becf130c03a08958a33325ec074a182b74ccfc72e51",
+      "size": 2316
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/models.py",
+      "sha256": "94d5874e7867f69663dd18aa5df6c5df2dae407319c4b454508a1fde16655dbd",
+      "size": 4631
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/moderation.py",
+      "sha256": "53192c5cc9cd97d463208b74fff0de996fde1c81f5b3782bdee9e1fe7b00539c",
+      "size": 6040
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/openapi_snapshot.py",
+      "sha256": "cfb1bd5531b3ab6c2a602e2ad7aa1ee846f1271e431a45f7fab8a26628c8dc4b",
+      "size": 992
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/payments.py",
+      "sha256": "8e732593ee811c7260f8afc294254b081b552c05b73d042b1b0c789ab0206261",
+      "size": 14447
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/ratelimit.py",
+      "sha256": "e3ce1f5f6d905dbfee6859353c99c74ae35d84eef8c5a464651f6b02cd7d8939",
+      "size": 2453
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/security.py",
+      "sha256": "96ea1492e2abd0d4687b85541d56d245429d50f14316ea8a26a4f1f7f593d3a0",
+      "size": 1316
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/sessions.py",
+      "sha256": "56cf6dc806465bf5d4b084390e87d69b97b46deaaae8a887483ee6d0a74f870d",
+      "size": 2398
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/settings.py",
+      "sha256": "db78e5d9e9ac2e6c67d12dcf27eae8e0d952ceed75ae14effa3696137dc641ba",
+      "size": 1870
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/app/storage.py",
+      "sha256": "2771928e8ba0a37b73a833a29e4dbf3da5766a5c424b5c311dd04c9b69833d0e",
+      "size": 1566
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/migrations/env.py",
+      "sha256": "1511f5a8944767c29351c61c8cae8810a5fda3db1eb4e6ee18deb643a7e8c472",
+      "size": 745
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/migrations/script.py.mako",
+      "sha256": "a364643332dd851f1d690dbc0c3bcbc8a00c86808c488ef7229d52089bff49d7",
+      "size": 551
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/migrations/versions/0001_initial_schema.py",
+      "sha256": "d784a61545c9cb339fe3b8b848747f71696e493bb7e7752085be345c0d8b7fda",
+      "size": 5004
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/migrations/versions/0002_payments.py",
+      "sha256": "b7856e6c0d53eb0be76ecddc0547571b2909388214896a96a995c6c0772130db",
+      "size": 1773
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/openapi.json",
+      "sha256": "2702748415611373f6b860f808dfe5388051bf93c35cd1d101f231ff8ae9c6f0",
+      "size": 28023
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/pyproject.toml",
+      "sha256": "f300b21b833dc37a9c50470708abfea281d476be9dec3006a7fca03e14a57c42",
+      "size": 614
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/conftest.py",
+      "sha256": "0e816642245f671c3c0e659ce25eaa278631350a6a0292cf5fedc447248d9300",
+      "size": 3851
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/fake_relay.py",
+      "sha256": "95a193ad0b9010a1f83b5b1f6f8cb927825d8c6de23f23598d53611b94945136",
+      "size": 3179
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/test_account.py",
+      "sha256": "e0beac31423fb1577a69ec180c2794fe2d159c8cbbd79ed977dd3c3c188fa2aa",
+      "size": 2011
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/test_auth.py",
+      "sha256": "151521d7683afc2b19b740924a5b8c4eb3878ad3be6fca62076c2f24057bbc4d",
+      "size": 6643
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/test_csrf.py",
+      "sha256": "dc63fb4873ed4379c71520a7a5b65f4746a73e3102ef67a3687e0d15e59f87f8",
+      "size": 1885
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/test_moderation.py",
+      "sha256": "9e83ff1ffa4b7a47ecebc2f04668ebf4eaffb3343dd08bab58ac587381125f0e",
+      "size": 4572
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/test_payments.py",
+      "sha256": "3e30d97a7b9c51a030c131cbd15d75bad1bfbe3242943479cb19b1ee4e21d095",
+      "size": 7670
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/tests/test_platform.py",
+      "sha256": "c3d1c9abdb21740f2e5f7b19e0cb9e4bbaa8902690f7b9a97f23573740062aef",
+      "size": 3590
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "server/uv.lock",
+      "sha256": "2117f26a96a198d92fa153f0a60d428df8aef54edd0f972e4424c162c29dd764",
+      "size": 160126
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/index.html",
+      "sha256": "eabaacab9039b64e20a8f1556318a0c329546ca5b3ede065268dc86f7eb189ba",
+      "size": 299
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/package-lock.json",
+      "sha256": "72a11e4c61801119298ab15c2018c4a0e8e171ade3399dff37b657026a4bdf36",
+      "size": 116766
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/package.json",
+      "sha256": "53b1098975512109e86abddc622f86bce739609801783244ce406894aad0dfe1",
+      "size": 832
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/App.test.tsx",
+      "sha256": "a082a6066aae75a375e87c90ab5c9459e1482217abe5865cd8fe7ddd30b6c5a0",
+      "size": 3694
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/App.tsx",
+      "sha256": "df1c11d769f36575ea462e0112f76878b8149983a7242013c06079e4f11d3d6a",
+      "size": 1128
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/api/client.ts",
+      "sha256": "4eb3f922c753a929fd34b4150e46f41736aa919437757ebd78ee99ee0286b0d8",
+      "size": 830
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/api/schema.d.ts",
+      "sha256": "8c8381aace99e6812d59bca646a7bc229cf8538262d19b155e59d4e5254ce40e",
+      "size": 29284
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/app.ts",
+      "sha256": "2dc4db0ee68b8d3b6475d08e3205f70e4aa246c20b5739250c89edf4f92cb7cb",
+      "size": 84
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/auth.tsx",
+      "sha256": "01cc18decd7367b91c1de55320f14ea1f5c95f76ea98ffb9772a500ae966d5e7",
+      "size": 1213
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/components/Layout.tsx",
+      "sha256": "5dcf1198dbdcd4b9584093fbd127a57a8de63b2d3134c166e02aa98b45770a9c",
+      "size": 1234
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/main.tsx",
+      "sha256": "4b662fdef0d7864610bc832de124967832f07d1786554e94775d59812aede4dd",
+      "size": 329
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/Account.tsx",
+      "sha256": "28c3d38d2a757893ed9a00c408199988060d532fb84495309110c70552ddb0b3",
+      "size": 2003
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/Home.tsx",
+      "sha256": "e1e7004e6059f4cb7eef76e43f78f587fdde3dc6a9f6cf3fce167eb8ffa9d08e",
+      "size": 571
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/Password.tsx",
+      "sha256": "7c7985f6710a02a15c95cd38268e891f213a1a279987d6ae6321b633b41ebabe",
+      "size": 2005
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/Payments.test.tsx",
+      "sha256": "d900ca6a88c7221da14b3bc782b995ba6a5997db050754236d2a975b35063f23",
+      "size": 2918
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/Pricing.tsx",
+      "sha256": "7119ac1a9ddf92389c29dec6c7bd2c49694ab891f3d225e9e2a64bbbc54207a7",
+      "size": 2258
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/Purchases.tsx",
+      "sha256": "040e0b97ecdc3458154f84acec6c17164a722270fda88681846bfe886bfbf946",
+      "size": 2515
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/pages/SignIn.tsx",
+      "sha256": "f56726f2bef6d3f53fc494693f3bdb696829403fb9b69304bcda86cb091c21a9",
+      "size": 2564
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/styles.css",
+      "sha256": "babf56c2c65cd42e5fb4c24dd8211fd3f5ac6f318db5b252f12f013c38ff3301",
+      "size": 915
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/test/api.ts",
+      "sha256": "f0f708e8e96de450925edbb65deb74a20baf225fdb6aec96a578b5aec45754ef",
+      "size": 1076
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/src/test/setup.ts",
+      "sha256": "8c139572375e0d5c91f2be41081ebb5d1a7850bc9d36c8c2f1bf3980ccea4f5b",
+      "size": 151
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/tsconfig.json",
+      "sha256": "6a7d712d8650fea5eddd49a5546f492848180271a51b817e8a00b7f1ba63fbe0",
+      "size": 360
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "web/vite.config.ts",
+      "sha256": "6e3a7340a69276a9f38249e56d99021812ab67e205b5ea5a4e41cb0889e80ecd",
+      "size": 509
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/.config/dotnet-tools.json",
+      "sha256": "f656f1eae6ec6eab97e34563db96372cb19b5b8f3dfe17eba59ab5017f6d6030",
+      "size": 279
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/.gitignore",
+      "sha256": "7b154ecbe2cd59537e43b2cd2d2ac1d49970901880073f2771f0f9047e480aef",
+      "size": 103
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App.slnx",
+      "sha256": "a4e8c9d54a915814379202656e420c5f928ffd0ca9dc68b455a8895de87711b4",
+      "size": 234
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/App.csproj",
+      "sha256": "a6711437713f54a310afc041760415c03e1ba0da8b0de0c3f0140797ef5e374c",
+      "size": 1671
+    },
+    {
+      "binary": true,
+      "bytes_sha256": "06dbbec3d2f6175660d7a7ffa4d6d5ebb369d3edac369dd63bf4b1936b1b69a6",
+      "bytes_size": 1036,
+      "content_sha256": "b184aebe09f20b23f25df7fa0676cf12fdfb793a563f12e83dadc0ca465bc76b",
+      "crlf": true,
+      "executable": false,
+      "path": "windows/App/App.ico"
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/App.xaml",
+      "sha256": "e88067652a017b78b1e222a874ee3b9010766a1bf486347c23e2e6e14ff1ee93",
+      "size": 530
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/App.xaml.cs",
+      "sha256": "2fcb3884ee5ddeb055042543d9b8de1d47307f67ab3ae31d197c57305452d72e",
+      "size": 370
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/MainWindow.xaml",
+      "sha256": "f5b41f47fa876f2348d1d19b85ad6668f8aa6bc7b0e67d604559c00f025a8f30",
+      "size": 981
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/MainWindow.xaml.cs",
+      "sha256": "1e0d9e80f262e6365939110bd5d8372d880d6355cd32f820bbbf0c13a1ce362a",
+      "size": 2996
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/Program.cs",
+      "sha256": "8f956d567c7c5d8ddd560c0cb9f0656bc37a0ecea2ea065fc00eeb10fcc85830",
+      "size": 735
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/Properties/PublishProfiles/win-ARM64.pubxml",
+      "sha256": "b77b2620d79545de7824a230cb07e72599409f6b3b9dbfb3deaa20d560ff7064",
+      "size": 511
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/Properties/PublishProfiles/win-x64.pubxml",
+      "sha256": "dbeed4fa205f5373c2d563700f5bc1d034404d70c0051176da99be0b6aa73e3b",
+      "size": 507
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/Updates.cs",
+      "sha256": "9e34452177e892d34ee7869f38e57e0a63c31feb0d6048bda4dae966b8fc917d",
+      "size": 1118
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/App/app.manifest",
+      "sha256": "82cac95b783c1f5b10a051f4347b75958dafc15bcb07e892845daeeb777a7ad6",
+      "size": 641
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/Core/Account.cs",
+      "sha256": "438b89ff45edb6a845aa098469eaaa9335c18f33f540fe74146de82df5c7103b",
+      "size": 880
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/Core/Core.csproj",
+      "sha256": "df587a2f45084c20c254007a0e5d9a4804829d9d614a8b215ec69bdb24f897fe",
+      "size": 1577
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/Core/Server.cs",
+      "sha256": "85446608eb39f1ecfe26b6ac476838dcc02b2bbc32cf186a091a7a9cba021795",
+      "size": 1472
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/Directory.Build.props",
+      "sha256": "ff2020712433dfc3d93819753110230aefdae4279a1c19034bdd477e56f6479c",
+      "size": 229
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/README.md",
+      "sha256": "ee3056b7b96f7d1ce5ec34af35bb0bd198796c4027945c3d6856bfb26b7a44ca",
+      "size": 1788
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/Tests/AccountTests.cs",
+      "sha256": "f0c4e6b79d407dd91657ef5e19f60ef2c6d2f065d109a449b7478e4bfaea6234",
+      "size": 2359
+    },
+    {
+      "binary": false,
+      "crlf": false,
+      "executable": false,
+      "path": "windows/Tests/Tests.csproj",
+      "sha256": "d2377a249f9805c90f6d1f474715754c4d203c8bbc1bfe6dd3e1da9f612cbcf6",
+      "size": 673
+    }
+  ],
+  "inputs": {
+    "apps_domain": "apps.example.com",
+    "features": [
+      "payments",
+      "apple",
+      "android",
+      "windows",
+      "digital_goods"
+    ],
+    "name": "9-lives",
+    "title": "Nine Lives 2"
+  },
+  "reachable_from_cli_flags": true,
+  "totals": {
+    "bytes_without_images": 576245,
+    "files": 128
+  }
+}

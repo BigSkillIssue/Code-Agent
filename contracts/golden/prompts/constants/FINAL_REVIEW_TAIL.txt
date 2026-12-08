@@ -1,0 +1,6 @@
+
+Task specification:
+{spec}
+
+Complete diff:
+{diff}

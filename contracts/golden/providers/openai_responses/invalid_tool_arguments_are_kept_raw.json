@@ -1,0 +1,133 @@
+{
+  "api": "openai_responses",
+  "case": "invalid_tool_arguments_are_kept_raw",
+  "chat_request": {
+    "json_schema": null,
+    "max_output": null,
+    "messages": [
+      {
+        "parts": [
+          {
+            "text": "hi",
+            "type": "text"
+          }
+        ],
+        "reasoning": null,
+        "role": "user",
+        "tool_calls": [],
+        "tool_result": null
+      }
+    ],
+    "model": "m",
+    "reasoning_effort": null,
+    "system": "be brief",
+    "temperature": null,
+    "tools": []
+  },
+  "description": "Unparsable arguments become {_raw_arguments}.",
+  "exchanges": [
+    {
+      "request": {
+        "body": {
+          "include": [
+            "reasoning.encrypted_content"
+          ],
+          "input": [
+            {
+              "content": [
+                {
+                  "text": "hi",
+                  "type": "input_text"
+                }
+              ],
+              "role": "user"
+            }
+          ],
+          "instructions": "be brief",
+          "model": "m",
+          "store": false,
+          "stream": true
+        },
+        "headers": {
+          "accept": "text/event-stream",
+          "authorization": "Bearer sk-test",
+          "content-type": "application/json"
+        },
+        "method": "POST",
+        "url": "https://llm.test/v1/responses"
+      },
+      "response": {
+        "body_lines": [
+          "event: response.output_item.done",
+          "data: {\"type\": \"response.output_item.done\", \"item\": {\"type\": \"function_call\", \"id\": \"fc_c\", \"call_id\": \"c\", \"name\": \"x\", \"arguments\": \"{oops\"}}",
+          "",
+          "event: response.completed",
+          "data: {\"type\": \"response.completed\", \"response\": {\"status\": \"completed\", \"usage\": {\"input_tokens\": 0, \"output_tokens\": 0, \"input_tokens_details\": {\"cached_tokens\": 0}}}}",
+          "",
+          ""
+        ],
+        "headers": {
+          "content-type": "text/event-stream"
+        },
+        "status": 200
+      }
+    }
+  ],
+  "expected": {
+    "error": null,
+    "items": [
+      {
+        "delta": "",
+        "done": null,
+        "tool_call": {
+          "arguments": {
+            "_raw_arguments": "{oops"
+          },
+          "id": "c",
+          "name": "x"
+        },
+        "usage": null
+      },
+      {
+        "delta": "",
+        "done": {
+          "parts": [],
+          "reasoning": null,
+          "role": "assistant",
+          "tool_calls": [
+            {
+              "arguments": {
+                "_raw_arguments": "{oops"
+              },
+              "id": "c",
+              "name": "x"
+            }
+          ],
+          "tool_result": null
+        },
+        "tool_call": null,
+        "usage": {
+          "cached_tokens": 0,
+          "cost_usd": 0.0,
+          "input_tokens": 0,
+          "output_tokens": 0
+        }
+      }
+    ]
+  },
+  "provider": {
+    "api_key_env": "TEST_LLM_KEY",
+    "api_key_value": "sk-test",
+    "base_url": "https://llm.test/v1",
+    "headers": {},
+    "retry_delays": [
+      1,
+      2,
+      4,
+      8,
+      16
+    ],
+    "wire": "responses"
+  },
+  "sleeps": []
+}

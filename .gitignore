@@ -22,3 +22,11 @@ examples/plugin_demo/.forge/changes.log
 .idea/
 .vscode/
 .DS_Store
+
+# Subagent worktrees (migration, docs/UMBAU.md)
+.claude/worktrees/
+
+# TypeScript workspace (docs/UMBAU.md, card U04): dependencies, tsc output, probe binaries
+node_modules/
+ts/packages/*/dist/
+ts/build/

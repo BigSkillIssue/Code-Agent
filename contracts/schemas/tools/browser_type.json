@@ -1,0 +1,27 @@
+{
+  "description": "Type into a form field and show the page afterwards.",
+  "name": "browser_type",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "submit": {
+        "default": false,
+        "description": "Press Enter afterwards.",
+        "type": "boolean"
+      },
+      "target": {
+        "description": "Label or placeholder of the field, or `css=<selector>`.",
+        "type": "string"
+      },
+      "text": {
+        "description": "Text to enter (replaces the field's content).",
+        "type": "string"
+      }
+    },
+    "required": [
+      "target",
+      "text"
+    ],
+    "type": "object"
+  }
+}

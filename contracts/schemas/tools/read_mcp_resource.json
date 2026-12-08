@@ -1,0 +1,22 @@
+{
+  "description": "Read one resource from an MCP server.",
+  "name": "read_mcp_resource",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "server": {
+        "description": "Server name.",
+        "type": "string"
+      },
+      "uri": {
+        "description": "Resource URI from list_mcp_resources.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "server",
+      "uri"
+    ],
+    "type": "object"
+  }
+}

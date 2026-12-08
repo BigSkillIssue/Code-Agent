@@ -1,0 +1,9 @@
+Environment:
+- Working directory: {cwd}
+- Operating system: {os}
+- Shells: {shell}
+- Date: {date}
+
+Project instructions (from FORGE.md, AGENTS.md and CLAUDE.md files; deeper files win, and the user's direct instructions win over all of them):
+{memory}
+{skills}{deferred_tools}{apple}{attachments}{conversation}

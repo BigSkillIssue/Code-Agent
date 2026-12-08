@@ -1,0 +1,61 @@
+{
+  "description": "Submit the implementation plan for user approval.",
+  "name": "submit_plan",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "explanation": {
+        "default": "",
+        "description": "One or two sentences on the approach.",
+        "type": "string"
+      },
+      "steps": {
+        "description": "Ordered steps, 1-30.",
+        "items": {
+          "description": "A plan step as the planner writes it.",
+          "properties": {
+            "check": {
+              "type": "string"
+            },
+            "depends_on": {
+              "default": [],
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "detail": {
+              "type": "string"
+            },
+            "files": {
+              "default": [],
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "role": {
+              "default": "coder",
+              "type": "string"
+            },
+            "title": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          "required": [
+            "title",
+            "detail",
+            "check"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "steps"
+    ],
+    "type": "object"
+  }
+}

@@ -1,0 +1,12 @@
+/// Counts up from zero. The app's model, free of UI code so tests can check it directly.
+struct Counter: Equatable, Sendable {
+    private(set) var count = 0
+
+    mutating func increment() {
+        count += 1
+    }
+
+    mutating func reset() {
+        count = 0
+    }
+}

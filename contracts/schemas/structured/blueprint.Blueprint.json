@@ -1,0 +1,268 @@
+{
+  "$defs": {
+    "Component": {
+      "description": "One part of the product that gets its own group of plan steps.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "server",
+            "web",
+            "apple",
+            "android",
+            "windows",
+            "worker"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "responsibilities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Responsibilities",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "kind",
+        "responsibilities"
+      ],
+      "title": "Component",
+      "type": "object"
+    },
+    "Endpoint": {
+      "description": "One API route.",
+      "properties": {
+        "access": {
+          "enum": [
+            "public",
+            "user",
+            "owner",
+            "moderator"
+          ],
+          "title": "Access",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "path": {
+          "pattern": "^/api/",
+          "title": "Path",
+          "type": "string"
+        },
+        "purpose": {
+          "title": "Purpose",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "path",
+        "access",
+        "purpose"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "Entity": {
+      "description": "Something the product stores, with its fields and who owns its rows.",
+      "properties": {
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/EntityField"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "owner": {
+          "default": "",
+          "title": "Owner",
+          "type": "string"
+        },
+        "relations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Relations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "fields"
+      ],
+      "title": "Entity",
+      "type": "object"
+    },
+    "EntityField": {
+      "description": "One column of an entity.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "required": {
+          "default": true,
+          "title": "Required",
+          "type": "boolean"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type"
+      ],
+      "title": "EntityField",
+      "type": "object"
+    },
+    "HostingNeeds": {
+      "description": "What hosting must provide.",
+      "properties": {
+        "mail": {
+          "default": true,
+          "title": "Mail",
+          "type": "boolean"
+        },
+        "resource_class": {
+          "default": "small",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ],
+          "title": "Resource Class",
+          "type": "string"
+        },
+        "secrets": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Secrets",
+          "type": "array"
+        },
+        "storage_gb": {
+          "default": 0,
+          "maximum": 100,
+          "minimum": 0,
+          "title": "Storage Gb",
+          "type": "integer"
+        }
+      },
+      "title": "HostingNeeds",
+      "type": "object"
+    }
+  },
+  "description": "The product's architecture before it is planned.",
+  "properties": {
+    "api": {
+      "items": {
+        "$ref": "#/$defs/Endpoint"
+      },
+      "title": "Api",
+      "type": "array"
+    },
+    "auth": {
+      "title": "Auth",
+      "type": "string"
+    },
+    "clients": {
+      "default": [
+        "web"
+      ],
+      "items": {
+        "enum": [
+          "web",
+          "apple",
+          "android",
+          "windows"
+        ],
+        "type": "string"
+      },
+      "title": "Clients",
+      "type": "array"
+    },
+    "components": {
+      "items": {
+        "$ref": "#/$defs/Component"
+      },
+      "minItems": 1,
+      "title": "Components",
+      "type": "array"
+    },
+    "digital_goods": {
+      "default": false,
+      "title": "Digital Goods",
+      "type": "boolean"
+    },
+    "entities": {
+      "items": {
+        "$ref": "#/$defs/Entity"
+      },
+      "title": "Entities",
+      "type": "array"
+    },
+    "hosting": {
+      "$ref": "#/$defs/HostingNeeds"
+    },
+    "payments": {
+      "default": "none",
+      "enum": [
+        "none",
+        "relay"
+      ],
+      "title": "Payments",
+      "type": "string"
+    },
+    "storage": {
+      "default": "",
+      "title": "Storage",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "user_content": {
+      "default": false,
+      "title": "User Content",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "summary",
+    "entities",
+    "api",
+    "auth",
+    "components"
+  ],
+  "title": "Blueprint",
+  "type": "object"
+}

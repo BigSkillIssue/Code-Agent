@@ -1,0 +1,2 @@
+The checks of the finished Apple app found problems. Fix them in the project, then build and test with apple_build for every platform the app supports and look at the result with apple_screenshot. The problems:
+Example material for the reviewer.

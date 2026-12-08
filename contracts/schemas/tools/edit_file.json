@@ -1,0 +1,32 @@
+{
+  "description": "Replace an exact, unique piece of text in a file.",
+  "name": "edit_file",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "new": {
+        "description": "Replacement text (may be empty to delete).",
+        "type": "string"
+      },
+      "old": {
+        "description": "Exact text to replace, including whitespace and indentation.",
+        "type": "string"
+      },
+      "path": {
+        "description": "File to edit.",
+        "type": "string"
+      },
+      "replace_all": {
+        "default": false,
+        "description": "Replace every occurrence instead of exactly one.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "path",
+      "old",
+      "new"
+    ],
+    "type": "object"
+  }
+}

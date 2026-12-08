@@ -1,0 +1,17 @@
+{
+  "description": "Stop a background job and its child processes.",
+  "name": "job_stop",
+  "parameters": {
+    "additionalProperties": false,
+    "properties": {
+      "job_id": {
+        "description": "Job id, e.g. 'j3'.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "job_id"
+    ],
+    "type": "object"
+  }
+}

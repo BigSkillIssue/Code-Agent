@@ -1,0 +1,17 @@
+{
+  "name": "@forge/core",
+  "version": "0.1.0-ts",
+  "private": true,
+  "description": "Forge core: models, ports, agent loop, tools; talks only to ports.",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": {
+    ".": {
+      "@forge/source": "./src/index.ts",
+      "types": "./dist/src/index.d.ts",
+      "default": "./dist/src/index.js"
+    }
+  }
+}
