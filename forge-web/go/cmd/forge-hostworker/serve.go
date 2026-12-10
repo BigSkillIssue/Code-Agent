@@ -1,0 +1,121 @@
+package main
+
+import (
+	"errors"
+	"flag"
+	"io"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
+)
+
+// The edge's defaults (Caddy's storage and the WireGuard file); the edge and the mesh are ported later and
+// take the options as they are.
+const (
+	caddyData = "/var/lib/caddy/.local/share/caddy"
+	wgConfig  = "/etc/wireguard/forge0.conf"
+)
+
+// maxQuotaGB is the largest --blob-quota-gb: 1e9 GB (an exabyte) still fits int64 bytes, and nothing real
+// is larger; NaN and infinities would make the quota meaningless.
+const maxQuotaGB = 1e9
+
+// serveOptions are the options of `run`.
+type serveOptions struct {
+	server, data, tokenFile, docker string
+	appsDomain, legalBase           string
+	caddyData, downloads, wgConfig  string
+	slots                           int
+	devices                         bool
+	blobQuotaGB                     float64
+}
+
+// serveFlags parses the options of `run`; ok false means exit with code.
+func serveFlags(args []string, stderr io.Writer) (o serveOptions, code int, ok bool) {
+	flags := flag.NewFlagSet(progName+" run", flag.ContinueOnError)
+	flags.StringVar(&o.server, "server", "", "Forge Web's URL, https://... (required)")
+	flags.StringVar(&o.data, "data", "", "where releases and keys live (required)")
+	flags.StringVar(&o.tokenFile, "token-file", "", "the host token's file (default DATA/token)")
+	flags.IntVar(&o.slots, "slots", 2, "jobs at once, 1 to 8")
+	flags.BoolVar(&o.devices, "devices", false, "run Android emulators for Forge's agent (needs /dev/kvm)")
+	flags.StringVar(&o.docker, "docker", "docker", "the docker program")
+	flags.Float64Var(&o.blobQuotaGB, "blob-quota-gb", 0, "storage role: blobs take at most this much (0: keep 10% disk free)")
+	flags.StringVar(&o.appsDomain, "apps-domain", "", "apps answer at <app>.DOMAIN (Caddy is the edge)")
+	flags.StringVar(&o.legalBase, "legal-base", "", "Forge Web's legal pages, https://forge.../legal")
+	flags.StringVar(&o.caddyData, "caddy-data", caddyData, "Caddy's storage, to remove deleted apps' certificates")
+	flags.StringVar(&o.downloads, "downloads", hostworker.DownloadsRoot, "where the Windows apps' downloads go")
+	flags.StringVar(&o.wgConfig, "wg-config", wgConfig, "the wg-quick file of Forge's network")
+	if code, ok := parse(flags, args, stderr, "server", "data"); !ok {
+		return o, code, false
+	}
+	switch {
+	case o.slots < 1 || o.slots > 8:
+		return o, failed(stderr, "--slots must be 1 to 8"), false
+	case !(o.blobQuotaGB >= 0 && o.blobQuotaGB <= maxQuotaGB): // NaN fails both comparisons
+		return o, failed(stderr, "--blob-quota-gb must be a number of GB from 0 to 1e9"), false
+	case (o.appsDomain == "") != (o.legalBase == ""):
+		return o, failed(stderr, "--apps-domain and --legal-base go together"), false
+	}
+	return o, 0, true
+}
+
+// serveCommand checks the host, then takes jobs until the program's context ends (a signal): exit 0.
+func serveCommand(e env, args []string, _, stderr io.Writer) int {
+	o, code, ok := serveFlags(args, stderr)
+	if !ok {
+		return code
+	}
+	token := hostworker.ReadToken(o.tokenFile, o.data, e.getenv)
+	if !strings.HasPrefix(token, host.TokenPrefix+"_") {
+		return failed(stderr, "no host token (it starts with fhw); make one in Forge Web's admin pages and put it "+
+			"into --token-file or FORGE_HOST_TOKEN")
+	}
+	keyPath := filepath.Join(o.data, hostworker.KeyFile)
+	if info, err := os.Stat(keyPath); err != nil || !info.Mode().IsRegular() {
+		return failed(stderr, "no host key; run `"+progName+" keygen --data ...` first")
+	}
+	key, err := hostworker.LoadKey(keyPath)
+	if err != nil {
+		return failed(stderr, err.Error())
+	}
+	if e.preflight != nil {
+		if err := e.preflight(e.ctx); err != nil {
+			return preflightFailed(stderr, err)
+		}
+	}
+	log := slog.New(slog.NewTextHandler(stderr, nil))
+	blobs := filepath.Join(o.data, "blobs")
+	if err := hostworker.RemoveBlobParts(blobs); err != nil {
+		log.Warn("removing what cut-off blobs left failed: " + err.Error())
+	}
+	if o.appsDomain != "" {
+		log.Warn("this worker has no edge yet; --apps-domain and --legal-base are not used")
+	}
+	runner := e.runner
+	if p, ok := runner.(hostworker.PlaceholderRunner); ok && p.Meter == nil && p.DataDir == "" {
+		// Without Docker the placeholder still reports the data folder's free disk.
+		p.DataDir, p.Disk = o.data, e.disk
+		runner = p
+	}
+	client := hostworker.NewClient(&hostworker.API{Server: o.server, Token: token, Version: version}, key, runner, o.data)
+	client.Slots, client.Devices, client.Log = o.slots, o.devices, log
+	client.Blobs.MaxBytes = int64(o.blobQuotaGB * 1e9)
+	client.Blobs.Disk = e.disk
+	if err := client.Serve(e.ctx); err != nil {
+		return failed(stderr, err.Error())
+	}
+	return 0
+}
+
+// preflightFailed prints a failed check of the host, with its hint when it has one.
+func preflightFailed(stderr io.Writer, err error) int {
+	var hinted interface{ Hint() string }
+	if errors.As(err, &hinted) {
+		return failed(stderr, err.Error()+"\nhint: "+hinted.Hint())
+	}
+	return failed(stderr, err.Error())
+}

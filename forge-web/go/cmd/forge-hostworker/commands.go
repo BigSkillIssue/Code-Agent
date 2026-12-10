@@ -1,0 +1,106 @@
+package main
+
+import (
+	"encoding/base64"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
+
+	fwcrypto "github.com/BigSkillIssue/Code-Agent/forge-web/go/crypto"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
+)
+
+// joinCommand makes both keys (once), trades the admin's one-time join code for the host's token and
+// writes it to DATA/token (0600).
+func joinCommand(e env, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet(progName+" join", flag.ContinueOnError)
+	server := flags.String("server", "", "Forge Web's URL, https://... (required)")
+	code := flags.String("code", "", "the join code, fjn_... (required)")
+	data := flags.String("data", "", "where releases and keys live (required)")
+	endpoint := flags.String("endpoint", "", "where the other servers reach this one, IP:PORT")
+	if exit, ok := parse(flags, args, stderr, "server", "code", "data"); !ok {
+		return exit
+	}
+	answer, err := hostworker.Join(e.ctx, hostworker.JoinOptions{
+		API:      &hostworker.API{Server: *server, Version: version},
+		Code:     *code,
+		Data:     *data,
+		Endpoint: *endpoint,
+		Exec:     e.exec,
+	})
+	if err != nil {
+		return failed(stderr, err.Error())
+	}
+	roles := make([]string, len(answer.Roles))
+	for i, role := range answer.Roles {
+		roles[i] = string(role)
+	}
+	fmt.Fprintf(stdout, "joined as %s (%s), roles: %s; next: %s run --server %s --data %s\n",
+		answer.Name, answer.HostID, strings.Join(roles, ", "), progName, *server, *data)
+	return 0
+}
+
+// keygenCommand makes the host's X25519 key once and prints its public half.
+func keygenCommand(_ env, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet(progName+" keygen", flag.ContinueOnError)
+	data := flags.String("data", "", "where releases and keys live (required)")
+	if exit, ok := parse(flags, args, stderr, "data"); !ok {
+		return exit
+	}
+	path := filepath.Join(*data, hostworker.KeyFile)
+	_, statErr := os.Stat(path)
+	existed := statErr == nil
+	key, err := hostworker.EnsureKey(*data)
+	if err != nil {
+		return failed(stderr, err.Error())
+	}
+	public, err := fwcrypto.PublicKey(key)
+	if err != nil {
+		return failed(stderr, err.Error())
+	}
+	b64 := base64.StdEncoding.EncodeToString(public[:])
+	if existed {
+		fmt.Fprintf(stdout, "%s exists; its public key: %s\n", path, b64)
+	} else {
+		fmt.Fprintf(stdout, "made %s; register this public key in Forge Web: %s\n", path, b64)
+	}
+	return 0
+}
+
+// doctorCommand checks whether this host is ready and names every missing piece with its fix; exit 1 when
+// a check fails.
+func doctorCommand(e env, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet(progName+" doctor", flag.ContinueOnError)
+	data := flags.String("data", "", "where releases and keys live (required)")
+	flags.String("docker", "docker", "the docker program")
+	flags.String("test-image", "", "the image of the sandbox check")
+	if exit, ok := parse(flags, args, stderr, "data"); !ok {
+		return exit
+	}
+	var checks []hostworker.Check
+	if e.checks != nil {
+		checks = e.checks(e.ctx, *data)
+	}
+	checks = append(checks, hostworker.DataChecks(*data, hostworker.MinFreeGB, e.getenv, e.disk)...)
+	fmt.Fprintln(stdout, hostworker.Report(checks))
+	for _, c := range checks {
+		if !c.OK {
+			return 1
+		}
+	}
+	return 0
+}
+
+// firewallCommand would print or load the rules for app containers; the firewall is ported with the edge.
+func firewallCommand(_ env, args []string, _, stderr io.Writer) int {
+	flags := flag.NewFlagSet(progName+" firewall", flag.ContinueOnError)
+	flags.Bool("apply", false, "load the rules (as root)")
+	flags.Func("allow", "an address apps may reach (repeatable)", func(string) error { return nil })
+	if exit, ok := parse(flags, args, stderr); !ok {
+		return exit
+	}
+	return failed(stderr, "this "+progName+" has no firewall rules yet")
+}

@@ -6,12 +6,13 @@ import (
 	"testing"
 )
 
+// TestVersion: every text says forge-host-worker, the name the program is shipped as (UW05, decision 1).
 func TestVersion(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	if code := run([]string{"--version"}, &stdout, &stderr); code != 0 {
 		t.Fatalf("exit code = %d, stderr = %q", code, stderr.String())
 	}
-	if got, want := stdout.String(), "forge-hostworker 0.0.0-dev\n"; got != want {
+	if got, want := stdout.String(), "forge-host-worker 0.0.0-dev\n"; got != want {
 		t.Errorf("stdout = %q, want %q", got, want)
 	}
 }

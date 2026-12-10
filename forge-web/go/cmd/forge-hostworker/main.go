@@ -1,44 +1,169 @@
-// Command forge-hostworker is the Linux host worker of Forge Web. So far it only reports its version; the
-// commands of the Python worker follow with the cards that port them.
+// Command forge-hostworker is the Linux host worker of Forge Web, shipped as forge-host-worker: it joins a
+// Forge Web server, makes the host's key, checks the host and takes jobs from the server.
+//
+//	forge-host-worker join --server URL --code fjn_... --data DIR [--endpoint IP:PORT]
+//	forge-host-worker keygen --data DIR
+//	forge-host-worker doctor --data DIR
+//	forge-host-worker firewall [--apply] [--allow ADDR ...]
+//	forge-host-worker run --server URL --data DIR [--token-file FILE] [--slots N] ...
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
 )
 
-const name = "forge-hostworker"
+// progName is the name in every text; the folder keeps its own name (forge-hostworker).
+const progName = "forge-host-worker"
 
 // version is a variable, not a constant, so a release build can set it with
 // -ldflags "-X main.version=1.2.3"; nothing else writes it.
 var version = "0.0.0-dev"
 
+// env is everything the program takes from outside, so the tests can set it.
+type env struct {
+	ctx       context.Context     // the program's life: run stops when it ends (as on SIGINT/SIGTERM)
+	getenv    func(string) string // FORGE_HOST_TOKEN is the only variable read
+	exec      hostworker.Exec     // wg
+	preflight hostworker.Preflight
+	runner    hostworker.Runner   // apps jobs: hostworker.PlaceholderRunner in UW05
+	disk      hostworker.DiskFunc // blobs' room and doctor's disk check
+	// checks are doctor's checks beyond the data folder (Docker, gVisor, Caddy, firewall); nil: none yet.
+	checks func(ctx context.Context, data string) []hostworker.Check
+}
+
+// osEnv is the real environment. Its context never ends by itself: run ties it to SIGINT and SIGTERM, so
+// building an env registers no signal handler.
+func osEnv() env {
+	return env{
+		ctx:    context.Background(),
+		getenv: os.Getenv,
+		exec:   hostworker.WireGuardExec(30 * time.Second),
+		runner: hostworker.PlaceholderRunner{},
+		disk:   hostworker.DiskUsage,
+	}
+}
+
 func main() {
 	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
 }
 
-// run parses the arguments and returns the exit code, so the tests drive the program without a process.
+// run is the program with the real environment; SIGINT and SIGTERM end its context, which stops `run`
+// cleanly (exit 0, as systemd's Restart=on-failure expects of a stop).
 func run(args []string, stdout, stderr io.Writer) int {
-	flags := flag.NewFlagSet(name, flag.ContinueOnError)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	e := osEnv()
+	e.ctx = ctx
+	return runIn(e, args, stdout, stderr)
+}
+
+// commandFunc runs one command and returns the exit code.
+type commandFunc func(e env, args []string, stdout, stderr io.Writer) int
+
+// command is the command of this name (nil: none).
+func command(name string) commandFunc {
+	switch name {
+	case "join":
+		return joinCommand
+	case "keygen":
+		return keygenCommand
+	case "doctor":
+		return doctorCommand
+	case "firewall":
+		return firewallCommand
+	case "run":
+		return serveCommand
+	}
+	return nil
+}
+
+// runIn parses the arguments, runs the command and returns the exit code: 0 done, 1 doctor found
+// trouble, 2 a usage error or a failure.
+func runIn(e env, args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet(progName, flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	showVersion := flags.Bool("version", false, "print the version and exit")
+	flags.Usage = func() { usage(flags) }
 	if err := flags.Parse(args); err != nil {
-		if errors.Is(err, flag.ErrHelp) {
-			return 0
+		return parseExit(err)
+	}
+	if *showVersion {
+		if flags.NArg() > 0 {
+			fmt.Fprintf(stderr, "unexpected argument %q\n", flags.Arg(0))
+			return 2
 		}
+		fmt.Fprintf(stdout, "%s %s\n", progName, version)
+		return 0
+	}
+	if flags.NArg() == 0 {
+		flags.Usage()
 		return 2
+	}
+	run := command(flags.Arg(0))
+	if run == nil {
+		fmt.Fprintf(stderr, "unknown command %q\n", flags.Arg(0))
+		flags.Usage()
+		return 2
+	}
+	return run(e, flags.Args()[1:], stdout, stderr)
+}
+
+// usage says how the program is called.
+func usage(flags *flag.FlagSet) {
+	out := flags.Output()
+	fmt.Fprintf(out, "usage: %s [--version] <command> [flags]\n\n", progName)
+	fmt.Fprint(out, "commands:\n"+
+		"  join      join Forge Web with an admin's one-time code\n"+
+		"  keygen    make the host's key\n"+
+		"  doctor    check that this host can run apps\n"+
+		"  firewall  the rules for app containers\n"+
+		"  run       take jobs from the server\n\n")
+	flags.PrintDefaults()
+}
+
+// parseExit is the exit code of a failed parse: --help is no error.
+func parseExit(err error) int {
+	if errors.Is(err, flag.ErrHelp) {
+		return 0
+	}
+	return 2
+}
+
+// parse parses a command's flags and checks the required ones; ok false means exit with code.
+func parse(flags *flag.FlagSet, args []string, stderr io.Writer, required ...string) (code int, ok bool) {
+	flags.SetOutput(stderr)
+	if err := flags.Parse(args); err != nil {
+		return parseExit(err), false
 	}
 	if flags.NArg() > 0 {
 		fmt.Fprintf(stderr, "unexpected argument %q\n", flags.Arg(0))
-		return 2
+		return 2, false
 	}
-	if *showVersion {
-		fmt.Fprintf(stdout, "%s %s\n", name, version)
-		return 0
+	var missing []string
+	for _, name := range required {
+		if flags.Lookup(name).Value.String() == "" {
+			missing = append(missing, "--"+name)
+		}
 	}
-	flags.Usage()
+	if len(missing) > 0 {
+		return failed(stderr, "the following arguments are required: "+strings.Join(missing, ", ")), false
+	}
+	return 0, true
+}
+
+// failed prints "error: <text>" and is exit code 2.
+func failed(stderr io.Writer, text string) int {
+	fmt.Fprintf(stderr, "error: %s\n", text)
 	return 2
 }
