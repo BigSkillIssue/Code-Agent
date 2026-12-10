@@ -11,7 +11,8 @@ func TestVersion(t *testing.T) {
 	if code := run([]string{"--version"}, &stdout, &stderr); code != 0 {
 		t.Fatalf("exit code = %d, stderr = %q", code, stderr.String())
 	}
-	if got, want := stdout.String(), "forge-winworker 0.0.0-dev\n"; got != want {
+	// decision 2 of UW08: the texts use the Python program's name, forge-win-worker
+	if got, want := stdout.String(), "forge-win-worker 0.0.0-dev\n"; got != want {
 		t.Errorf("stdout = %q, want %q", got, want)
 	}
 }
