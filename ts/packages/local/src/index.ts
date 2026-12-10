@@ -1,5 +1,34 @@
-// Placeholder of the local package (card U04); store, executor and renderers arrive with later cards.
+// Entry of the local package: the implementations of the core ports that need this machine (processes,
+// files, sockets), and the helpers they share.
 import { CORE_PACKAGE } from "@forge/core";
+
+export { LAST_LINES, LocalExecutor, type LocalExecutorOptions } from "./executor/local-executor.js";
+export {
+  LinkError,
+  openBelow,
+  readBelow,
+  symlinkBelow,
+  unlinkBelow,
+  writeBelow,
+} from "./runtime/nofollow.js";
+export { cleanOutput, decodeOutput, OUTPUT_LIMIT_BYTES } from "./runtime/output.js";
+export { findBinDir, freePort, type PostgresDeps, startPostgres, stopPostgres } from "./runtime/postgres.js";
+export { killProcessGroup, type SignalGroup } from "./runtime/process-group.js";
+export { processGroupOptions, STOP_GRACE_MS, type StopOptions, stopTree } from "./runtime/process-tree.js";
+export {
+  BUILTIN_IGNORES,
+  GIT_TIMEOUT_MS,
+  type GitDeps,
+  type GitResult,
+  type GitRun,
+  projectFiles,
+  runGit,
+  runProgram,
+} from "./runtime/project-files.js";
+export { Scratch } from "./runtime/scratch.js";
+export { scanSecrets } from "./runtime/secret-scan.js";
+export { findShell, oneShotArgv, QUIET_ENV, type ShellKind, shellEnv } from "./runtime/shell.js";
+export { cmdExe, type Env, type Spawnable, spawnable, which } from "./runtime/which.js";
 
 /** Package name of the local implementations of the core ports. */
 export const LOCAL_PACKAGE = "@forge/local";
