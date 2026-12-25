@@ -58,14 +58,17 @@ async function timed(cmd: object, options: LocalExecutorOptions) {
   }
 }
 
-/** A Node command that leaves `child` (JavaScript) behind on its own stdout and stderr, then runs `tail`. */
+/**
+ * A Node command that leaves `child` (JavaScript) behind on its own stdout and stderr, then runs `tail`.
+ * On Windows Node ends its children with itself unless they are detached, so nothing would stay behind.
+ */
 function leaving(child: string, tail: string): string[] {
   return nodeArgv(
     [
       "const { spawn } = require('node:child_process');",
       "const { writeFileSync } = require('node:fs');",
       `const child = spawn(process.execPath, ['-e', ${JSON.stringify(child)}],`,
-      "  { stdio: ['ignore', 'inherit', 'inherit'] });",
+      `  { stdio: ['ignore', 'inherit', 'inherit'], detached: ${WINDOWS}, windowsHide: true });`,
       "writeFileSync('child.pid', String(child.pid));",
       "child.unref();",
       tail,
