@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { Command, SandboxPolicy } from "@forge/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LocalExecutor, stopTree } from "../src/index.js";
+import { finishedJob } from "./support/jobs.js";
 import {
   allGone,
   isRunning,
@@ -79,16 +80,6 @@ function groupAlive(pgid: number): boolean {
   });
 }
 
-/** Polls a job until it has ended. */
-async function finished(executor: LocalExecutor, jobId: string) {
-  let output = await executor.jobOutput(jobId);
-  for (let i = 0; i < 200 && output.exit_code === null; i++) {
-    await sleep(25);
-    output = await executor.jobOutput(jobId);
-  }
-  return output;
-}
-
 /** A bash script whose child ignores SIGTERM (as `trap '' TERM` does), then `tail`. */
 function survivor(tail: string): string {
   const tag = `forge-survivor-${process.pid}-${Date.now()}`;
@@ -134,7 +125,7 @@ describe.skipIf(NO_BASH)("a group whose leader dies first (skipped: needs POSIX 
     const started = await executor.run(cmd, POLICY, true);
     const leader = await pidFrom("leader.pid");
     const child = await pidFrom("child.pid");
-    const done = await finished(executor, started.job_id ?? "");
+    const done = await finishedJob(executor, started.job_id ?? "");
     expect(done.exit_code).toBe(0);
     expect(isRunning(child)).toBe(true); // the leader is gone, its child is not
     await executor.close();
@@ -264,14 +255,14 @@ describe("jobs", () => {
         true,
       );
       expect(old.job_id).toBe("j1");
-      expect((await finished(earlier, "j1")).stdout).toBe("OLD-SESSION");
+      expect((await finishedJob(earlier, "j1")).stdout).toBe("OLD-SESSION");
       const fresh = await later.run(
         Command.parse({ argv: nodeArgv("console.log('new')"), cwd: root }),
         POLICY,
         true,
       );
       expect(fresh.job_id).toBe("j1"); // ids stay j1, j2, ... per executor
-      const output = await finished(later, "j1");
+      const output = await finishedJob(later, "j1");
       expect(output.stdout).toBe("new");
       expect(output.stdout).not.toContain("OLD-SESSION");
       expect(output.total_lines).toBe(1);

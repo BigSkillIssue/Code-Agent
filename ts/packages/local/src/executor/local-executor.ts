@@ -16,17 +16,32 @@ import {
   type SandboxPolicy,
 } from "@forge/core";
 import { closeFd } from "../runtime/fd.js";
-import { openBelow, readBelow } from "../runtime/nofollow.js";
+import { openBelow, readBelow, unlinkBelow } from "../runtime/nofollow.js";
 import { cleanOutput, OUTPUT_LIMIT_BYTES, StreamText, splitLines } from "../runtime/output.js";
 import type { SignalGroup } from "../runtime/process-group.js";
 import { STOP_GRACE_MS, type StopOptions, stopTree } from "../runtime/process-tree.js";
 import { Scratch } from "../runtime/scratch.js";
 import { shellEnv } from "../runtime/shell.js";
 import type { Env } from "../runtime/which.js";
-import { exitCodeOf, launch, type Started } from "./launch.js";
+import {
+  closedWithin,
+  cutPipes,
+  cutPipesAfterExit,
+  exitCodeOf,
+  launch,
+  PIPE_QUIET_MS,
+  type Started,
+} from "./launch.js";
 import { type Prepared, prepare, removeTemp } from "./prepare.js";
 
-const LOG_FLAGS = constants.O_WRONLY | constants.O_CREAT | constants.O_APPEND;
+const WINDOWS = process.platform === "win32";
+
+// Always a new file, never one planted under the log's name. O_APPEND lets a job's own `> /dev/stdout` do no
+// harm on POSIX. On Windows libuv opens O_APPEND without FILE_WRITE_DATA; Git Bash (Cygwin) takes such a
+// handle for read-only and fails every write with EBADF. stdout and stderr are copies of one handle, which
+// share its file pointer, so they do not overwrite each other without it.
+const LOG_FLAGS =
+  constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL | (WINDOWS ? 0 : constants.O_APPEND);
 
 // setTimeout fires at once for delays over 2^31 - 1 ms (about 24.8 days), so longer timeouts are capped.
 const MAX_TIMER_MS = 2 ** 31 - 1;
@@ -46,6 +61,12 @@ export interface LocalExecutorOptions {
   signalGroup?: SignalGroup;
   /** Where the executor's scratch folder (long scripts) is made; default the OS temp folder. */
   scratchRoot?: string;
+  /**
+   * Once a command has ended: how long its pipes may stay open but quiet (a child left behind holds them)
+   * before its result is returned. null waits for their end, as Python; default PIPE_QUIET_MS on Windows,
+   * null elsewhere.
+   */
+  pipeQuietMs?: number | null;
 }
 
 /** A background process and the log file its output goes to. */
@@ -63,11 +84,6 @@ function failed(exitCode: number, stderr: string): CommandResult {
   return CommandResult.parse({ exit_code: exitCode, stdout: "", stderr });
 }
 
-/** Resolves after `ms`. */
-function delay(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /** Runs commands locally: argv lists and one-shot shell scripts, now or as jobs with log files. */
 export class LocalExecutor implements Executor {
   /** The policy of the last command (the policy is not enforced here, see the module comment). */
@@ -77,6 +93,7 @@ export class LocalExecutor implements Executor {
   private readonly graceMs: number;
   private readonly signalGroup: SignalGroup | undefined;
   private readonly scratch: Scratch;
+  private readonly pipeQuietMs: number | null;
   // In the log names, so a new executor never reads an earlier session's `j1` log.
   private readonly nonce = randomBytes(4).toString("hex");
   private readonly jobs = new Map<string, Job>();
@@ -93,6 +110,8 @@ export class LocalExecutor implements Executor {
     this.graceMs = options.stopGraceMs ?? STOP_GRACE_MS;
     this.signalGroup = options.signalGroup;
     this.scratch = new Scratch(options.scratchRoot);
+    const { pipeQuietMs = WINDOWS ? PIPE_QUIET_MS : null } = options;
+    this.pipeQuietMs = pipeQuietMs;
   }
 
   /** Runs a command now, or starts it as a background job; `onOutput` gets stdout while it runs. */
@@ -126,7 +145,8 @@ export class LocalExecutor implements Executor {
 
   /** Log lines of a job from `sinceLine` (0-based); exit_code is null while it runs. */
   async jobOutput(jobId: string, sinceLine = 0): Promise<CommandResult> {
-    const job = this.job(jobId);
+    // The state from before the read: a job that ends meanwhile must not look done with half its log.
+    const job = { ...this.job(jobId) };
     const lines = await this.logLines(job);
     return this.jobResult(job, lines.slice(sinceLine).join("\n"), lines.length);
   }
@@ -136,7 +156,7 @@ export class LocalExecutor implements Executor {
     const job = this.job(jobId);
     // Also for a job that has ended: what is left of its process group is stopped, too.
     const how = await stopTree(job.started.child, this.stopOptions());
-    await Promise.race([job.started.closed, delay(this.graceMs)]);
+    await closedWithin(job.started, this.graceMs);
     const lines = await this.logLines(job);
     const result = this.jobResult(job, lines.slice(-LAST_LINES).join("\n"), lines.length);
     return { ...result, stderr: how };
@@ -188,6 +208,7 @@ export class LocalExecutor implements Executor {
       },
       Math.min(cmd.timeout_s * 1000, MAX_TIMER_MS),
     );
+    this.endAfterExit(started, timer);
     const ending = await started.closed;
     clearTimeout(timer);
     this.running.delete(started);
@@ -201,15 +222,25 @@ export class LocalExecutor implements Executor {
     });
   }
 
+  /**
+   * Windows: lets a command end with its own exit, not with the last child that inherited its pipes. Every
+   * child inherits them there, also a server that writes to its own log (pg_ctl start), so waiting for their
+   * end would take until the timeout. On POSIX such a server closes them, and Python's wait stays.
+   */
+  private endAfterExit(started: Started, timeout: NodeJS.Timeout): void {
+    if (this.pipeQuietMs !== null) {
+      started.child.once("exit", () => clearTimeout(timeout)); // it ended in time, whatever its children do
+      void cutPipesAfterExit(started, this.pipeQuietMs);
+    }
+  }
+
   /** Stops a timed-out command's tree; a child that still holds its pipes after that is cut off. */
   private async stopAfterTimeout(started: Started): Promise<void> {
     const { child } = started;
     // Also when the command itself has ended: children of its group may keep the pipes open.
     await stopTree(child, this.stopOptions());
-    const closed = await Promise.race([started.closed.then(() => true), delay(1000).then(() => false)]);
-    if (!closed) {
-      child.stdout?.destroy();
-      child.stderr?.destroy();
+    if (!(await closedWithin(started, 1000))) {
+      cutPipes(child);
     }
   }
 
@@ -218,8 +249,8 @@ export class LocalExecutor implements Executor {
     const logPath = join(this.root, ".forge", "jobs", `${jobId}-${this.nonce}.log`);
     const fd = await openBelow(this.root, logPath, LOG_FLAGS).catch((error: unknown) => error as Error);
     if (typeof fd !== "number") {
-      // e.g. a link planted in .forge/jobs
-      return this.notStarted(jobId, prepared, 126, `cannot open the job log: ${fd.message}`);
+      // e.g. a link planted in .forge/jobs; the id stays used, so a planted name blocks only one job.
+      return this.notStarted(null, prepared, 126, `cannot open the job log: ${fd.message}`);
     }
     let started: Started | { error: string };
     try {
@@ -229,7 +260,12 @@ export class LocalExecutor implements Executor {
     }
     if ("error" in started) {
       const stderr = `cannot start ${prepared.argv[0] ?? ""}: ${started.error}`;
-      return this.notStarted(jobId, prepared, 127, stderr);
+      // The next job may get this id only without its log: that is opened as a new file.
+      const removed = await unlinkBelow(this.root, logPath).then(
+        () => true,
+        () => false,
+      );
+      return this.notStarted(removed ? jobId : null, prepared, 127, stderr);
     }
     const job: Job = { id: jobId, started, logPath, startedAt: Date.now(), exitCode: null, endedAt: null };
     this.jobs.set(jobId, job);
@@ -242,8 +278,8 @@ export class LocalExecutor implements Executor {
     return CommandResult.parse({ exit_code: null, stdout: "", stderr: "", job_id: jobId, pid });
   }
 
-  /** A job that could not start: its id is given back and its script file removed. */
-  private async notStarted(jobId: string, prepared: Prepared, code: number, stderr: string) {
+  /** A job that could not start: its script file is removed and its id (unless null) given back. */
+  private async notStarted(jobId: string | null, prepared: Prepared, code: number, stderr: string) {
     this.release(jobId);
     await removeTemp(prepared.temp);
     return failed(code, stderr);

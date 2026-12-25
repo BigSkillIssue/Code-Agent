@@ -5,7 +5,7 @@
 // folders are reached, and how race-free that is per OS, is described in folder-below.ts.
 import { randomBytes } from "node:crypto";
 import { constants } from "node:fs";
-import { lstat, rename, symlink, unlink } from "node:fs/promises";
+import { lstat, symlink, unlink } from "node:fs/promises";
 import { chmodFd, closeFd, openFd, readAllFd, statFd, writeAllFd } from "./fd.js";
 import {
   codeOf,
@@ -16,6 +16,7 @@ import {
   parentOf,
   withFolderBelow,
 } from "./folder-below.js";
+import { renameOver } from "./rename-over.js";
 
 export { LinkError } from "./folder-below.js";
 
@@ -97,6 +98,7 @@ async function fillTemp(
 
 /** Replaces `name` in `folder` through a fresh temp file and a rename; no temp file is left on failure. */
 async function replaceIn(
+  base: string,
   folder: Folder,
   path: string,
   data: Uint8Array,
@@ -104,12 +106,16 @@ async function replaceIn(
 ): Promise<void> {
   const name = lastPart(path);
   const temp = `.${name}.forge-${randomBytes(4).toString("hex")}.tmp`;
-  const keep = await modeOf(folder, name);
+  // Windows keeps no mode, and looking at a file another writer is just replacing can fail there.
+  const keep = WINDOWS ? null : await modeOf(folder, name);
   const fd = await openIn(folder, temp, path, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL);
   try {
     await fillTemp(fd, data, keep, executable);
     // The rename replaces a link in `name` itself, never the link's target (Python's os.replace).
-    await rename(folder.entry(temp), folder.entry(name));
+    await renameOver(folder.entry(temp), folder.entry(name), () =>
+      // The wait before another try must not widen the window for a planted link: the folders are checked anew.
+      withFolderBelow(base, parentOf(path), false, async () => undefined),
+    );
   } catch (error) {
     await unlinkIn(folder, temp);
     throw error;
@@ -138,7 +144,7 @@ export async function writeBelow(
       }
       return;
     }
-    await replaceIn(folder, path, bytes, options.executable);
+    await replaceIn(base, folder, path, bytes, options.executable);
   });
 }
 

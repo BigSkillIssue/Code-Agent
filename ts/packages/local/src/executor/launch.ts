@@ -2,7 +2,7 @@
 // and a start failure (no such program, not executable) as a value (decision 14), not an exception.
 import { type ChildProcess, type StdioOptions, spawn } from "node:child_process";
 import { constants } from "node:os";
-import { processGroupOptions } from "../runtime/process-tree.js";
+import { hasEnded, processGroupOptions } from "../runtime/process-tree.js";
 import type { Env } from "../runtime/which.js";
 import { spawnable } from "../runtime/which.js";
 
@@ -17,6 +17,12 @@ export interface Started {
   readonly child: ChildProcess;
   readonly closed: Promise<Ending>;
 }
+
+/** Windows: how long a command's pipes may stay open but quiet once it has ended. */
+export const PIPE_QUIET_MS = 500;
+
+// Output keeps the pipes open longer than PIPE_QUIET_MS, but a chatty child left behind not for ever.
+const PIPE_LIMIT_MS = 5000;
 
 /** What launch needs besides the argv. */
 export interface LaunchOptions {
@@ -69,4 +75,46 @@ export function launch(
     // Kept for the process's life: a later error event (a failed kill) must not go unhandled.
     child.on("error", (error: NodeJS.ErrnoException) => resolve({ error: error.code ?? error.message }));
   });
+}
+
+/** Waits up to `ms` for the process's end with all its pipes closed; true when it came. */
+export function closedWithin(started: Started, ms: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    // Timers run before the event loop reads the pipes: one more round, so that what is there is not missed.
+    const timer = setTimeout(() => setImmediate(() => resolve(false)), ms);
+    void started.closed.then(() => {
+      clearTimeout(timer);
+      resolve(true);
+    });
+  });
+}
+
+/** Stops reading a process's pipes, also when a child of it still holds them open; `closed` follows. */
+export function cutPipes(child: ChildProcess): void {
+  child.stdout?.destroy();
+  child.stderr?.destroy();
+}
+
+/**
+ * Cuts the pipes of a process that has ended while a child it left behind holds them open: once no output
+ * came for `quietMs`, at the latest after PIPE_LIMIT_MS. Call it when the pipes' readers are attached.
+ */
+export async function cutPipesAfterExit(started: Started, quietMs: number): Promise<void> {
+  const { child } = started;
+  let chunks = 0;
+  for (const pipe of [child.stdout, child.stderr]) {
+    pipe?.on("data", () => chunks++);
+  }
+  if (!hasEnded(child)) {
+    await new Promise((resolve) => child.once("exit", resolve));
+  }
+  const deadline = Date.now() + PIPE_LIMIT_MS;
+  let before = -1;
+  while (chunks !== before && Date.now() < deadline) {
+    before = chunks;
+    if (await closedWithin(started, quietMs)) {
+      return;
+    }
+  }
+  cutPipes(child);
 }

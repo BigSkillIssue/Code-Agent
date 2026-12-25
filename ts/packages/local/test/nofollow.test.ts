@@ -162,12 +162,13 @@ describe("paths outside the base", () => {
     mkdirSync(base);
     writeFileSync(join(tmp, "secret.txt"), "secret");
     const outside = join(tmp, "secret.txt");
+    // Started one by one: a rejection nobody waits for yet counts as unhandled.
     for (const call of [
-      readBelow(base, outside),
-      openBelow(base, outside, constants.O_RDONLY),
-      unlinkBelow(base, outside),
+      () => readBelow(base, outside),
+      () => openBelow(base, outside, constants.O_RDONLY),
+      () => unlinkBelow(base, outside),
     ]) {
-      const error = await failure(call);
+      const error = await failure(call());
       expect(error).toBeInstanceOf(LinkError);
       expect(error.code).toBe("EXDEV");
     }

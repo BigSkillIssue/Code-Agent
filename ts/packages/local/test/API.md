@@ -64,6 +64,7 @@ export interface LocalExecutorOptions {
   hiddenEnv?: Iterable<string>; // variables of Forge's own environment no command sees
   outputLimit?: number; // bytes per stream (stdout, stderr), default OUTPUT_LIMIT_BYTES
   stopGraceMs?: number; // SIGTERM/taskkill -> SIGKILL/taskkill /F, default STOP_GRACE_MS
+  pipeQuietMs?: number | null; // default 500 on Windows, else null; see "Review round 2"
 }
 export class LocalExecutor implements Executor {
   constructor(root: string, options?: LocalExecutorOptions);
@@ -95,7 +96,8 @@ export function which(program: string, env?: Record<string, string | undefined>)
   go to a log in `<root>/.forge/jobs/` named with the id and a nonce per executor, opened with `openBelow`; a link planted there gives exit 126 and stderr
   starting with `"cannot open the job log"`.
 - `jobOutput(id, sinceLine = 0)`: the cleaned log lines from `sinceLine` joined with `\n`, `total_lines`,
-  `exit_code` (null while running), `job_id`, `pid`, `elapsed_s`. Unknown id: rejects with
+  `exit_code` (null while running; never set with an incomplete log, see "Review round 2"), `job_id`, `pid`,
+  `elapsed_s`. Unknown id: rejects with
   `JobNotFoundError(id, sortedKnownIds)` from `@forge/core`.
 - `jobStop(id)`: stops the tree, waits for the end, returns the last 20 log lines in `stdout`, `total_lines`,
   and in `stderr` how: `"SIGTERM"`, `"SIGKILL"`, `"taskkill"`, `"taskkill /F"` or `"already exited"`.
@@ -235,3 +237,44 @@ Fixes decided by the orchestrator; the tests are in `executor-robustness.test.ts
   `pgCtlStopArgv` before it removes the folder.
 - **Secret scan.** The database URL pattern runs in linear time: a 1 MB line without `@` takes well under a
   second; its matches stay as before.
+
+## Review round 2 (Windows, 2026-12-25)
+
+The tests are in `executor-pipes.test.ts`, `job-logs.test.ts`, `job-output-race.test.ts` and
+`rename-over.test.ts`.
+
+- **`pipeQuietMs`** (`LocalExecutorOptions`, `number | null`; default 500 on Windows, `null` elsewhere). A child
+  the command left behind may hold its stdout and stderr open. With a number, a foreground `run` returns once
+  the command itself has ended and its pipes were quiet for that long, at the latest about 5 s after its end:
+  with the command's real exit code and everything written until then. `timeout_s` counts only up to the
+  command's own end, so such a result is never `timed_out`. The child runs on; nothing stops it. `null` waits
+  for the end of the pipes, as Python does (then `timeout_s` covers the wait, too).
+- **Job logs are always new files** (`O_CREAT | O_EXCL`): nothing that lies under the name is opened, followed or
+  changed.
+- **Job ids of jobs that did not start.** The program cannot be started (127): the log is deleted and the id is
+  free again, so the next job gets it (unless a later id was taken meanwhile, or the log cannot be deleted). The
+  log cannot be opened (126): the id stays used, so something planted under one name blocks one job only. In
+  both cases `job_id` is null and `jobOutput` does not know the id.
+- **`jobOutput` never pairs an exit code with an incomplete log.** The state it reports is from before it read the
+  log: a job that ends during the read is still shown as running, and the next call has its exit code and
+  the whole log. So a caller that polls until `exit_code` is set has every line.
+- **Renames over a busy file** (`runtime/rename-over.ts`, not exported by the package; used by the replacing
+  `writeBelow`):
+
+  ```ts
+  export const RENAME_RETRY_MS = 2000;
+  export interface RenameOptions {
+    retryMs?: number; // default RENAME_RETRY_MS on Windows, else 0 (one attempt)
+    rename?: (from: string, to: string) => Promise<void>; // default: node:fs/promises
+  }
+  export function renameOver(
+    from: string,
+    to: string,
+    beforeRetry: () => Promise<void>,
+    options?: RenameOptions,
+  ): Promise<void>;
+  ```
+
+  `EPERM`, `EACCES` and `EBUSY` are tried again until `retryMs` has passed, then the last error is thrown.
+  `beforeRetry` runs before each new attempt (not before the first); its error (a `LinkError`) ends the attempts
+  and reaches the caller. A folder in the target's place and every other error code fail at once.
