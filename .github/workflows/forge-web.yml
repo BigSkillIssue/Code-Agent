@@ -123,7 +123,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           go build -ldflags "-X main.version=9.9.9" -o "$RUNNER_TEMP/hw" ./cmd/forge-hostworker
-          "$RUNNER_TEMP/hw" --version | grep -qx "forge-hostworker 9.9.9"
+          "$RUNNER_TEMP/hw" --version | grep -qx "forge-host-worker 9.9.9"
       - name: Cross-build
         if: runner.os == 'Linux'
         env:
