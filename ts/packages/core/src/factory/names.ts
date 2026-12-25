@@ -1,5 +1,6 @@
 // Names of a product and what follows from them: its slug and title checks, the title made from a slug, the
-// Android package and the Windows namespace (Python: app_template.py, android_template.py, windows_template.py).
+// Swift name, the Android package and the Windows namespace (Python: app_template.py, android_template.py,
+// windows_template.py).
 
 /** The optional parts of a product, in the engine's order (`forge app new --...`). */
 export const FEATURES = ["payments", "apple", "android", "windows", "digital_goods"] as const;
@@ -77,7 +78,7 @@ export function titleOf(name: string): string {
 
 /**
  * The word with its first character upper case and the rest lower case, as Python's `str.capitalize()` for ASCII
- * (the names given are checked slugs; Python title-cases some non-ASCII first letters differently).
+ * (the names given are checked slugs and titles; Python title-cases some non-ASCII first letters differently).
  */
 function capitalize(word: string): string {
   const [first = "", ...rest] = word;
@@ -87,6 +88,13 @@ function capitalize(word: string): string {
 /** True when a text starts with an ASCII letter (the inputs here are ASCII, so this is Python's isalpha()). */
 function startsWithLetter(text: string): boolean {
   return /^[A-Za-z]/.test(text);
+}
+
+/** The Apple app's Swift name: "Tally Notes" -> "TallyNotes", "9 Lives" -> "App9Lives" (at most 30 long). */
+export function swiftNameOf(title: string): string {
+  const words = title.split(/[ -]+/).filter((part) => part !== "");
+  const name = words.map(capitalize).join("").slice(0, 30);
+  return startsWithLetter(name) ? name : `App${name}`.slice(0, 30);
 }
 
 /** The Android app's package and application id: tally-notes -> com.example.tallynotes. */

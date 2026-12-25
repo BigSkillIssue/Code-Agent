@@ -1,13 +1,22 @@
 // A new full-stack product (`forge app new`; Python: app_template.app_files and write_app): a FastAPI server on
 // PostgreSQL with its docs, CI and the manifest hosting reads, and the Apple, Android and Windows apps asked for.
-import { chmod, mkdir, readdir, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, stat, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { androidApp } from "./android.js";
-import { encoded, FolderNotEmptyError, KIND, render, TEMPLATE_ROOT, templateFiles } from "./engine.js";
+import { appleApp } from "./apple-client.js";
+import {
+  encoded,
+  FolderNotEmptyError,
+  holdsFiles,
+  KIND,
+  render,
+  TEMPLATE_ROOT,
+  templateFiles,
+} from "./engine.js";
 import { APPS_DOMAIN, titleOf } from "./names.js";
 import { windowsApp } from "./windows.js";
 
-/** Python's apple_app: the product's Apple app, its paths already in `apple/` (the real one comes with U41a). */
+/** Python's apple_app: the product's Apple app, its paths already in `apple/`. */
 export type AppleApp = (
   name: string,
   title: string,
@@ -23,7 +32,7 @@ export interface AppOptions {
   features?: Iterable<string> | undefined;
   appsDomain?: string | undefined;
   templateRoot?: string | undefined;
-  appleApp?: AppleApp | undefined; // called once when features include "apple"
+  appleApp?: AppleApp | undefined; // instead of the real one; called once when features include "apple"
 }
 
 const APPS = ["apple", "android", "windows"]; // the clients besides the web, in the manifest's order
@@ -44,10 +53,8 @@ export async function appFiles(options: AppOptions): Promise<Map<string, Uint8Ar
   }
   const snapshot = files.get(SNAPSHOT);
   if (features.includes("apple")) {
-    if (options.appleApp === undefined) {
-      throw new Error("the Apple app is not ported yet (U41a): pass appleApp");
-    }
-    addAll(files, await options.appleApp(name, title, snapshotOf(snapshot), features, appsDomain));
+    const makeApple = options.appleApp ?? appleApp;
+    addAll(files, await makeApple(name, title, snapshotOf(snapshot), features, appsDomain));
   }
   if (features.includes("android")) {
     addAll(files, await androidApp(name, title, snapshotOf(snapshot), features, appsDomain, templateRoot));
@@ -90,16 +97,4 @@ export async function writeApp(folder: string, options: AppOptions): Promise<str
     written.push(path);
   }
   return written;
-}
-
-/** True when a folder exists and holds anything (a missing folder holds nothing). */
-async function holdsFiles(folder: string): Promise<boolean> {
-  try {
-    return (await readdir(folder)).length > 0;
-  } catch (error) {
-    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
-      return false;
-    }
-    throw error;
-  }
 }

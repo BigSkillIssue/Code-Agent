@@ -5,44 +5,13 @@
 import { crc32, inflateSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { chunk, icon, logo } from "../../src/factory/index.js";
-import { icoContentHash, isPng, PNG_MAGIC, sha256 } from "./content-hash.js";
+import { icoContentHash, PNG_MAGIC, sha256 } from "./content-hash.js";
 import { type GoldenManifest, readGolden } from "./golden-data.js";
+import { chunks, pngSize, view } from "./png.js";
 
 const ICON_SIZES = [16, 24, 32, 48, 256];
 const COLOUR = [0x25, 0x63, 0xeb];
 const ON_LINUX = process.platform === "linux";
-
-/** A view of bytes with Node's integer readers. */
-function view(data: Uint8Array): Buffer {
-  return Buffer.from(data.buffer, data.byteOffset, data.byteLength);
-}
-
-/** The chunks of a PNG as [kind, data, crc], checking that each CRC is right. */
-function chunks(data: Uint8Array): Array<[string, Buffer]> {
-  const bytes = view(data);
-  const found: Array<[string, Buffer]> = [];
-  let pos = 8;
-  while (pos < bytes.length) {
-    const length = bytes.readUInt32BE(pos);
-    const kind = bytes.subarray(pos + 4, pos + 8);
-    const body = bytes.subarray(pos + 8, pos + 8 + length);
-    expect(bytes.readUInt32BE(pos + 8 + length), `crc of ${kind.toString("latin1")}`).toBe(
-      crc32(Buffer.concat([kind, body])),
-    );
-    found.push([kind.toString("latin1"), body]);
-    pos += 12 + length;
-  }
-  expect(pos).toBe(bytes.length);
-  return found;
-}
-
-/** Width and height of a PNG (test_windows_template.py's png_size). */
-function pngSize(data: Uint8Array): [number, number] {
-  const bytes = view(data);
-  expect(isPng(data)).toBe(true);
-  expect(bytes.subarray(12, 16).toString("latin1")).toBe("IHDR");
-  return [bytes.readUInt32BE(16), bytes.readUInt32BE(20)];
-}
 
 /** The sizes of the PNGs in an ICO, checked against its directory (test_windows_template.py's icon_sizes). */
 function iconSizes(data: Uint8Array): Array<[number, number]> {

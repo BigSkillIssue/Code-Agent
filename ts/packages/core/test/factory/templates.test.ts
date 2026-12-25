@@ -11,7 +11,8 @@
 // - test_a_title_can_be_given and test_new_refuses_a_folder_in_use_and_a_bad_name: the CLI's checks are
 //   titleProblem/nameProblem, the rest is appFiles/writeApp (see write-app.test.ts).
 // - tests/test_android_template.py and tests/test_windows_template.py: see templates-apps.test.ts.
-// - test_an_apple_app_is_written_only_when_asked_for: only "no apple/ without it" here; the Apple app is U41a.
+// - test_an_apple_app_is_written_only_when_asked_for: `--digital-goods` is the CLI's shorthand for the features
+//   payments, apple and digital_goods (contracts/golden/templates/README.md), which appFiles gets here.
 import { parse as parseToml } from "smol-toml";
 import { beforeAll, describe, expect, it } from "vitest";
 import { apiTags, appTags, TemplateError, titleProblem } from "../../src/factory/index.js";
@@ -292,7 +293,18 @@ describe("the full-stack product (test_app_template.py)", () => {
     expect([...product.keys()].filter((path) => path.startsWith("apple/"))).toEqual([]);
   });
 
-  it.todo("--digital-goods writes the Apple app with relay payments and the staging URL (U41a)");
+  it("writes the Apple app with relay payments and the staging URL for digital goods", async () => {
+    // test_an_apple_app_is_written_only_when_asked_for (after `forge app new shop --digital-goods`)
+    const shop = await made("shop", ["payments", "apple", "digital_goods"]);
+    const manifest = manifestOf(shop);
+    expect(manifest.clients).toEqual(["web", "apple"]);
+    expect([manifest.payments.kind, manifest.payments.digital_goods]).toEqual(["relay", true]);
+    expect(shop.has("apple/project.yml")).toBe(true);
+    expect([...shop.keys()].some((path) => path.startsWith("apple/Shared/"))).toBe(true);
+    expect(shop.has("server/app/payments.py")).toBe(true); // the web still sells
+    const server = read(shop, "apple/Shared/APIServer.swift");
+    expect(server).toContain("https://shop.staging.apps.example.com"); // until --apps-domain is given
+  });
 });
 
 describe("the API's tags", () => {

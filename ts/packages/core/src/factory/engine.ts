@@ -118,6 +118,18 @@ function isFolderEntry(entry: Dirent, path: string): Promise<boolean> | boolean 
   return entry.isSymbolicLink() ? isFolder(path) : entry.isDirectory();
 }
 
+/** True when a folder exists and holds anything (a missing folder holds nothing). */
+export async function holdsFiles(folder: string): Promise<boolean> {
+  try {
+    return (await readdir(folder)).length > 0;
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") {
+      return false;
+    }
+    throw error;
+  }
+}
+
 /** A template's text, its line ends read as LF whatever the checkout gave it (Python's text mode). */
 async function readTemplate(path: string): Promise<string> {
   // fatal: invalid UTF-8 is a template bug, as in Python; ignoreBOM keeps a BOM as Python's utf-8 does.

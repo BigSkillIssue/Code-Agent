@@ -87,3 +87,19 @@ export async function windows(...features: string[]): Promise<Files> {
     "windows/",
   );
 }
+
+/** The `apple/` folder of the product `shop` (test_apple_template.py's product_apple). */
+export async function apple(...features: string[]): Promise<Files> {
+  return below(await made("shop", ["apple", ...features], undefined, "apps.forge.test"), "apple/");
+}
+
+/** One target's block in an XcodeGen spec whose targets are all named `<app>_...` (split in the Python tests). */
+export function targetBlock(spec: string, app: string, target: string): string {
+  const start = spec.indexOf(`\n  ${target}:\n`);
+  if (start < 0) {
+    throw new Error(`the spec has no target ${target}`);
+  }
+  const rest = spec.slice(start + `\n  ${target}:\n`.length);
+  const end = rest.indexOf(`\n  ${app}_`);
+  return end < 0 ? rest : rest.slice(0, end);
+}

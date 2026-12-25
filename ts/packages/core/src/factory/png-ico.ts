@@ -1,5 +1,6 @@
 // The Windows app's icon (Python: windows_template.py): plain PNGs of one colour in an ICO, drawn here without a
-// library, so that no binary file sits in the templates.
+// library, so that no binary file sits in the templates. Its PNG encoder also writes the Apple icons, which bring
+// their own compression.
 import { crc32, deflateSync } from "node:zlib";
 
 /** The icon's blue, until the maker draws their own. */
@@ -18,24 +19,34 @@ export function chunk(kind: string, data: Uint8Array): Uint8Array {
   return out;
 }
 
+/** An RGB PNG, 8 bits per channel; `rows` hold a filter byte and the pixels each, `compress` makes zlib data. */
+export function encodePng(
+  width: number,
+  height: number,
+  rows: Uint8Array,
+  compress: (data: Uint8Array) => Uint8Array,
+): Uint8Array {
+  const header = Buffer.alloc(13);
+  header.writeUInt32BE(width, 0);
+  header.writeUInt32BE(height, 4);
+  header.set([8, 2, 0, 0, 0], 8); // bit depth, colour type RGB, compression, filter, interlace
+  return Buffer.concat([
+    PNG_MAGIC,
+    chunk("IHDR", header),
+    chunk("IDAT", compress(rows)),
+    chunk("IEND", new Uint8Array()),
+  ]);
+}
+
 /** A PNG of one colour (RGB, 8 bits per channel). */
 export function logo(width: number, height: number): Uint8Array {
   const row = Buffer.alloc(1 + 3 * width); // filter type 0, then the row's pixels
   for (let x = 0; x < width; x += 1) {
     row.set(COLOUR, 1 + 3 * x);
   }
-  const header = Buffer.alloc(13);
-  header.writeUInt32BE(width, 0);
-  header.writeUInt32BE(height, 4);
-  header.set([8, 2, 0, 0, 0], 8); // bit depth, colour type RGB, compression, filter, interlace
+  const rows = Buffer.concat(Array.from({ length: height }, () => row));
   // Level 9 as Python's zlib.compress(data, 9), so the bytes match Python's on the same zlib.
-  const pixels = deflateSync(Buffer.concat(Array.from({ length: height }, () => row)), { level: 9 });
-  return Buffer.concat([
-    PNG_MAGIC,
-    chunk("IHDR", header),
-    chunk("IDAT", pixels),
-    chunk("IEND", new Uint8Array()),
-  ]);
+  return encodePng(width, height, rows, (data) => deflateSync(data, { level: 9 }));
 }
 
 /** The app's icon: an ICO with one PNG per size (Windows reads PNGs in icons). */

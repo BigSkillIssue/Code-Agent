@@ -26,8 +26,14 @@ export interface GoldenFile {
   readonly bytes_sha256?: string;
 }
 
-/** A golden manifest of `forge app new` (the Apple ones have other inputs and are U41a's). */
-export interface GoldenManifest {
+/** What every golden manifest lists, whichever command it is of. */
+export interface GoldenTree {
+  readonly totals: { readonly files: number; readonly bytes_without_images: number };
+  readonly files: GoldenFile[];
+}
+
+/** A golden manifest of `forge app new`. */
+export interface GoldenManifest extends GoldenTree {
   readonly inputs: {
     readonly name: string;
     readonly title: string;
@@ -35,8 +41,11 @@ export interface GoldenManifest {
     readonly features: string[];
   };
   readonly reachable_from_cli_flags: boolean;
-  readonly totals: { readonly files: number; readonly bytes_without_images: number };
-  readonly files: GoldenFile[];
+}
+
+/** A golden manifest of `forge apple new`: the standalone Apple app. */
+export interface GoldenAppleManifest extends GoldenTree {
+  readonly inputs: { readonly name: string; readonly bundle_id: string };
 }
 
 /** A validator's answer in rejections.json: `null` means the input is accepted. */

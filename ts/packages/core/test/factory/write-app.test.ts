@@ -1,8 +1,9 @@
 // Writing a product to disk (card U39): writeApp's refusals from contracts/golden/templates/rejections.json
-// (write_app), the executable bit on scripts, CRLF only in batch files, and the hook for the Apple app (U41a).
+// (write_app), the executable bit on scripts, CRLF only in batch files, and the hook for the Apple app, whose default
+// is the real one (U41a).
 // Ports the writeApp parts of tests/test_app_template.py::test_new_refuses_a_folder_in_use_and_a_bad_name and
 // the file checks of test_forge_app_new_android / test_forge_app_new_windows (their CLI part has no TS CLI yet;
-// writeApp is what `forge app new` calls). Expected API: test/factory/API.md.
+// writeApp is what `forge app new` calls). Expected API: test/factory/API.md and API-U41a.md.
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, relative, sep } from "node:path";
@@ -10,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   type AppleApp,
   appFiles,
+  appleApp,
   FolderNotEmptyError,
   loadManifest,
   nameProblem,
@@ -150,7 +152,7 @@ describe("writing", () => {
   });
 });
 
-describe("the Apple app's hook (the real Apple app comes with U41a)", () => {
+describe("the Apple app's hook", () => {
   /** A stand-in for apple_app that records its call and returns two files, one of them a script. */
   function fakeApple(calls: unknown[][]): AppleApp {
     return (name, title, snapshot, features, appsDomain) => {
@@ -203,4 +205,41 @@ describe("the Apple app's hook (the real Apple app comes with U41a)", () => {
     expect((await stat(join(shop, "apple", "generate-api.sh"))).mode & 0o111).toBe(0o111);
     expect((await stat(join(shop, "apple", "project.yml"))).mode & 0o111).toBe(0);
   });
+
+  it("is the real Apple app when none is given", async () => {
+    const options = {
+      name: "tally-notes",
+      title: "My Notes",
+      features: ["payments", "apple", "digital_goods"],
+      appsDomain: "apps.test",
+    };
+    const files = await appFiles(options);
+    const snapshot = fileOf(files, "server/openapi.json");
+    const expected = await appleApp("tally-notes", "My Notes", snapshot, options.features, "apps.test");
+    const found = [...files].filter(([path]) => path.startsWith("apple/"));
+    expect(found.map(([path]) => path)).toEqual([...expected.keys()]);
+    for (const [path, data] of found) {
+      expect(Buffer.compare(Buffer.from(data), Buffer.from(fileOf(expected, path))), path).toBe(0);
+    }
+    expect(files.has("apple/Shared/MyNotesApp.swift")).toBe(true);
+  });
+
+  it("may also be given as undefined, which is the real one too", async () => {
+    const files = await appFiles({ name: "shop", features: ["apple"], appleApp: undefined });
+    expect(text(fileOf(files, "apple/project.yml"))).toContain("\nname: Shop\n");
+  });
+
+  it.skipIf(ON_WINDOWS)(
+    "makes exactly generate-api.sh of the real Apple app executable (POSIX)",
+    async () => {
+      const shop = join(home, "shop");
+      const scripts: string[] = [];
+      for (const path of await writeApp(shop, { name: "shop", features: ["apple"] })) {
+        if (((await stat(path)).mode & 0o111) !== 0) {
+          scripts.push(relative(shop, path).split(sep).join("/"));
+        }
+      }
+      expect(scripts).toEqual(["apple/generate-api.sh"]);
+    },
+  );
 });
