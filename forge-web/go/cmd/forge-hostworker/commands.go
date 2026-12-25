@@ -75,14 +75,14 @@ func keygenCommand(_ env, args []string, stdout, stderr io.Writer) int {
 func doctorCommand(e env, args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet(progName+" doctor", flag.ContinueOnError)
 	data := flags.String("data", "", "where releases and keys live (required)")
-	flags.String("docker", "docker", "the docker program")
-	flags.String("test-image", "", "the image of the sandbox check")
+	docker := flags.String("docker", "docker", "the docker program")
+	image := flags.String("test-image", hostworker.TestImage, "the image of the sandbox check")
 	if exit, ok := parse(flags, args, stderr, "data"); !ok {
 		return exit
 	}
 	var checks []hostworker.Check
 	if e.checks != nil {
-		checks = e.checks(e.ctx, *data)
+		checks = e.checks(e.ctx, *docker, *image)
 	}
 	checks = append(checks, hostworker.DataChecks(*data, hostworker.MinFreeGB, e.getenv, e.disk)...)
 	fmt.Fprintln(stdout, hostworker.Report(checks))

@@ -17,6 +17,9 @@ const infoWait = 60 * time.Second
 // remapUser is the user Docker's userns-remap "default" maps containers to.
 const remapUser = "dockremap"
 
+// startDocker is what to do about a Docker that does not answer.
+const startDocker = "start Docker, and add the worker's user to the docker group"
+
 // hardened are the flags every app and build container gets: gVisor, no capabilities, no new privileges,
 // an unprivileged user. The apps' code is foreign code.
 func hardened(user string) []string {
@@ -34,7 +37,7 @@ func RequireRunsc(ctx context.Context, d Docker) error {
 	if found.Code != 0 {
 		return &HostError{
 			Msg:      "Docker does not answer: " + lastRunes(found.Tail(), 300),
-			HintText: "start Docker, and add the worker's user to the docker group",
+			HintText: startDocker,
 		}
 	}
 	out := found.Out

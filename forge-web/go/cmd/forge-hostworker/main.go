@@ -41,8 +41,8 @@ type env struct {
 	// host makes the real Docker side of `run` from --docker and --data: the preflight and the runner. When
 	// set, it replaces preflight and runner. osEnv sets it; tests that have no Docker leave it nil.
 	host func(program, data string) (hostworker.Preflight, hostworker.Runner)
-	// checks are doctor's checks beyond the data folder (Docker, gVisor, Caddy, firewall); nil: none yet.
-	checks func(ctx context.Context, data string) []hostworker.Check
+	// checks are doctor's checks beyond the data folder, from --docker and --test-image; nil: none.
+	checks func(ctx context.Context, program, image string) []hostworker.Check
 }
 
 // osEnv is the real environment. Its context never ends by itself: run ties it to SIGINT and SIGTERM, so
@@ -55,6 +55,7 @@ func osEnv() env {
 		runner: hostworker.PlaceholderRunner{},
 		host:   realHost,
 		disk:   hostworker.DiskUsage,
+		checks: hostChecks,
 	}
 }
 
@@ -63,6 +64,11 @@ func osEnv() env {
 func realHost(program, data string) (hostworker.Preflight, hostworker.Runner) {
 	r := hostworker.NewHostRunner(hostworker.NewDockerCLI(program), data)
 	return hostworker.HostPreflight(r, os.Geteuid() == 0, "/etc"), r
+}
+
+// hostChecks are doctor's checks of what the worker needs besides its data folder.
+func hostChecks(ctx context.Context, program, image string) []hostworker.Check {
+	return hostworker.DockerChecks(ctx, hostworker.NewDockerCLI(program), image, os.Geteuid() == 0)
 }
 
 func main() {

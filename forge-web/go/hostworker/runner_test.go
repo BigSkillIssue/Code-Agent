@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -40,47 +41,52 @@ func stillRunning(t *testing.T, what string, d *dockerStandIn) {
 	}
 }
 
-func TestTheKindsOfUW06bAreNotRunYet(t *testing.T) {
+func TestEveryKindOfAnAppRuns(t *testing.T) {
 	r, d, dir := released(t)
+	_, values := backupKey(t)
 	source := tarball(t, filepath.Join(dir, "t.tgz"), nil)
-	check := shopJob(host.Check, 1, nil)
-	android := shopJob(host.Android, 0, nil)
-	android.Android = &host.AndroidBuild{Image: "forge/android:1", VersionCode: 3, VersionName: "1.0.3"}
-	sql := shopJob(host.SQL, 0, nil)
-	sql.SQL = &host.SqlQuery{Query: "select 1", TimeoutS: 15}
+	sql := sqlJob("select 1", false)
 	for _, tc := range []struct {
 		job    host.HostJob
 		source string
 		values map[string]string
 	}{
-		{check, source, nil},
-		{shopJob(host.Archive, 0, nil), "", map[string]string{"BACKUP_KEY": "AAAA"}},
-		{shopJob(host.RestoreDrill, 0, nil), source, map[string]string{"BACKUP_KEY": "AAAA"}},
+		{shopJob(host.Check, 1, nil), source, nil},
+		{shopJob(host.Archive, 0, nil), "", values},
+		{shopJob(host.RestoreDrill, 0, nil), source, values},
 		{sql, "", nil},
-		{android, source, nil},
+		{bundleJob(3), source, nil},
 	} {
-		before := len(d.callsOf(""))
 		result := mustRun(t, r, tc.job, tc.source, tc.values)
-		want := "this host worker cannot run " + string(tc.job.Kind) + " jobs yet"
-		if result.OK || result.Error != want {
-			t.Errorf("%s = %+v, want %q", tc.job.Kind, result, want)
-		}
-		for _, c := range d.callsOf("")[before:] {
-			if c[0] != "info" {
-				t.Errorf("%s ran docker %q", tc.job.Kind, c)
-			}
+		if strings.Contains(result.Error, "this host worker cannot run") {
+			t.Errorf("%s = %+v", tc.job.Kind, result)
 		}
 	}
-	stillRunning(t, "a job of UW06b", d)
+	stillRunning(t, "a throwaway job", d)
 }
 
-func TestASQLJobWithoutItsQueryStopsNothing(t *testing.T) {
-	r, d, _ := released(t)
-	result := mustRun(t, r, shopJob(host.SQL, 0, nil), "", nil)
-	if result.OK || result.Error != "this host worker cannot run sql jobs yet" {
-		t.Errorf("sql without a query = %+v", result)
+func TestAJobWithoutItsPayloadStopsNothing(t *testing.T) {
+	r, d, dir := released(t)
+	source := tarball(t, filepath.Join(dir, "t.tgz"), nil)
+	before := len(d.callsOf(""))
+	for _, tc := range []struct {
+		kind   host.JobKind
+		source string
+		want   string
+	}{
+		{host.SQL, "", "the sql job came without its query"},
+		{host.Android, source, "the android job came without its build"},
+	} {
+		if result := mustRun(t, r, shopJob(tc.kind, 0, nil), tc.source, nil); result.OK || result.Error != tc.want {
+			t.Errorf("%s without its payload = %+v, want %q", tc.kind, result, tc.want)
+		}
 	}
-	stillRunning(t, "a sql job without its query", d)
+	for _, c := range d.callsOf("")[before:] {
+		if c[0] != "info" {
+			t.Errorf("a job without its payload ran docker %q", c)
+		}
+	}
+	stillRunning(t, "a job without its payload", d)
 }
 
 func TestUnknownAndBlobKindsAreRefusedNotStops(t *testing.T) {
@@ -115,6 +121,9 @@ func TestAJobWithoutItsPlanOrSourceSaysSo(t *testing.T) {
 		{deployJob(1, nil), "", "the release job came without its plan or source"},
 		{noPlan, source, "the release job came without its plan or source"},
 		{noSourceMigrate, "", "the migrate job came without its plan or source"},
+		{shopJob(host.Check, 1, nil), "", "the check job came without its plan or source"},
+		{shopJob(host.RestoreDrill, 0, nil), "", "the restore_drill job came without its plan or source"},
+		{bundleJob(3), "", "the android job came without its plan or source"},
 	} {
 		if result := mustRun(t, r, tc.job, tc.source, nil); result.OK || result.Error != tc.want {
 			t.Errorf("%s = %+v, want %q", tc.job.Kind, result, tc.want)

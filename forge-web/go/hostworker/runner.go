@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
 	"math"
 	"os"
 	"path/filepath"
@@ -185,39 +186,43 @@ func (r *HostRunner) dispatch(ctx context.Context, job host.HostJob, source stri
 		return r.deleteApp(ctx, job.App, job.Environment)
 	case host.Domains:
 		return r.setDomains(job.App, job.Environment, job.Domains)
+	case host.Check:
+		return r.check(ctx, job.ID, job.Plan, source)
+	case host.Archive:
+		return r.archive(ctx, job, values)
+	case host.RestoreDrill:
+		return r.restoreDrill(ctx, job, source, values)
+	case host.SQL:
+		return r.sql(ctx, job)
+	case host.Android:
+		return r.android(ctx, job, source)
 	}
 	return host.JobResult{OK: false, Error: "this host worker cannot run " + string(job.Kind) + " jobs"}, nil
-}
-
-// notYet says whether UW06b brings this kind.
-func notYet(kind host.JobKind) bool {
-	switch kind {
-	case host.Check, host.Archive, host.RestoreDrill, host.SQL, host.Android:
-		return true
-	}
-	return false
 }
 
 // known says whether dispatch runs this kind.
 func known(kind host.JobKind) bool {
 	switch kind {
-	case host.Release, host.Migrate, host.Backup, host.Rollback, host.Stop, host.Start, host.Logs, host.Delete, host.Domains:
+	case host.Release, host.Migrate, host.Backup, host.Rollback, host.Stop, host.Start, host.Logs, host.Delete, host.Domains,
+		host.Check, host.Archive, host.RestoreDrill, host.SQL, host.Android:
 		return true
 	}
 	return false
 }
 
-// refuse is why a job is not run at all (nil: it is): a kind this worker does not run, a missing plan or
-// source, or a plan that asks for more than the server may (see checkPlan).
+// refuse is why a job is not run at all (nil: it is): a kind this worker does not run, a missing plan,
+// source, query or build, or a plan that asks for more than the server may (see checkPlan).
 func refuse(job host.HostJob, source string, values map[string]string) error {
 	kind := string(job.Kind)
 	switch {
-	case !known(job.Kind) && !notYet(job.Kind):
+	case !known(job.Kind):
 		return &HostError{Msg: "this host worker cannot run " + kind + " jobs"}
 	case (job.Kind.Planned() && job.Plan == nil) || (job.Kind.WithSource() && source == ""):
 		return &HostError{Msg: "the " + kind + " job came without its plan or source"}
-	case notYet(job.Kind):
-		return &HostError{Msg: "this host worker cannot run " + kind + " jobs yet"}
+	case job.Kind == host.SQL && job.SQL == nil:
+		return &HostError{Msg: "the sql job came without its query"}
+	case job.Kind == host.Android && job.Android == nil:
+		return &HostError{Msg: "the android job came without its build"}
 	case job.Plan != nil && job.Kind.Planned():
 		return checkPlan(job.Plan, values)
 	}
@@ -285,11 +290,16 @@ func (r *HostRunner) docker(ctx context.Context, args ...string) (DockerResult, 
 }
 
 // removeThrowaways removes what a cut-off job left running: killing the docker client does not stop its
-// container. It uses a fresh context, since the job's own has ended.
-func (r *HostRunner) removeThrowaways(ctx context.Context, jobID string) {
+// container. It uses a fresh context, since the job's own has ended. labels narrow it to the containers that
+// carry them too.
+func (r *HostRunner) removeThrowaways(ctx context.Context, jobID string, labels ...string) {
 	fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanUpWait)
 	defer cancel()
-	listed, err := r.docker(fresh, "ps", "-aq", "--filter", "label=forge.job="+jobID)
+	list := []string{"ps", "-aq", "--filter", "label=forge.job=" + jobID}
+	for _, label := range labels {
+		list = append(list, "--filter", "label="+label)
+	}
+	listed, err := r.docker(fresh, list...)
 	if err != nil || listed.Code != 0 {
 		return
 	}
@@ -306,6 +316,67 @@ func (r *HostRunner) throwaway(ctx context.Context, jobID string, timeout time.D
 		r.removeThrowaways(ctx, jobID)
 	}
 	return result, err
+}
+
+// throwawayOut is throwaway with stdout going to w.
+func (r *HostRunner) throwawayOut(ctx context.Context, jobID string, timeout time.Duration, w io.Writer, args ...string) (DockerResult, error) {
+	result, err := dockerOutFor(ctx, r.Docker, timeout, w, args...)
+	if err == nil && result.Code == 124 {
+		r.removeThrowaways(ctx, jobID)
+	}
+	return result, err
+}
+
+// internalNetwork makes a throwaway network that reaches nothing outside it, for a check or a drill.
+func (r *HostRunner) internalNetwork(ctx context.Context, app, name string) error {
+	made, err := r.docker(ctx, "network", "create", "--internal", "--label", "forge.app="+app, name)
+	if err != nil {
+		return err
+	}
+	if made.Code != 0 {
+		return &HostError{Msg: "the check's network could not be made: " + lastRunes(made.Tail(), 300),
+			HintText: "see the Docker daemon's log"}
+	}
+	return nil
+}
+
+// freshDir makes a job's work folder, empty and only the worker's (0700).
+func freshDir(path string) error {
+	if err := os.RemoveAll(path); err != nil {
+		return err
+	}
+	return privateDir(path)
+}
+
+// unpackWork unpacks a job's source into a fresh work folder and hands it to the containers' user.
+func (r *HostRunner) unpackWork(source, work string) error {
+	if err := freshDir(work); err != nil {
+		return err
+	}
+	if err := unpack(source, work); err != nil {
+		return err
+	}
+	if r.Owner != nil {
+		return handOver(work, *r.Owner)
+	}
+	return nil
+}
+
+// cleanUpAfter removes what a throwaway job made, however it ended, on a context of its own. The order counts:
+// a cut-off job's containers may still run and write the work folder, and Docker keeps a network ("": none) that
+// a container, its database <network>-db included, is on. What cannot be removed does not change the job's
+// answer; CleanUp empties the work folders at the next start.
+func (r *HostRunner) cleanUpAfter(ctx context.Context, jobID, work, network string) {
+	if ctx.Err() != nil {
+		r.removeThrowaways(ctx, jobID)
+	}
+	if network != "" {
+		fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanUpWait)
+		defer cancel()
+		_, _ = r.docker(fresh, "rm", "-f", network+"-db")
+		_, _ = r.docker(fresh, "network", "rm", network)
+	}
+	_ = os.RemoveAll(work)
 }
 
 // CleanUp removes what no job outlives, at the start of `run`: <data>/tmp, checks, drills, android and
