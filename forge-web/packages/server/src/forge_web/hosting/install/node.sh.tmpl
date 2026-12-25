@@ -166,10 +166,12 @@ install_gvisor() {
     return
   fi
   say "Installing gVisor (runsc), checked against its sha512"
-  run curl -fsSL -o "$work/runsc" "$GVISOR/$arch/runsc"
-  run curl -fsSL -o "$work/runsc.sha512" "$GVISOR/$arch/runsc.sha512"
-  (cd "$work" && run sha512sum -c runsc.sha512)
-  run install -m 0755 "$work/runsc" /usr/local/bin/runsc
+  apt_install zstd
+  run curl -fsSL -o "$work/gvisor.tar.zstd" "$GVISOR/$arch/gvisor.tar.zstd"
+  run curl -fsSL -o "$work/gvisor.tar.zstd.sha512" "$GVISOR/$arch/gvisor.tar.zstd.sha512"
+  (cd "$work" && run sha512sum -c gvisor.tar.zstd.sha512)
+  # runsc runs the programs in gvisor-bin/, which it looks for next to itself: they stay together.
+  run tar --zstd -xf "$work/gvisor.tar.zstd" --no-same-owner -C /usr/local/bin
 }
 
 configure_docker() {  # gVisor, user namespaces and the apps' address range (deploy/host/daemon.json)

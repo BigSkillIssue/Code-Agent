@@ -244,7 +244,7 @@ def test_node_script_dry_run_on_ubuntu_24_04() -> None:
     for expected in (
         "get.docker.com",
         "wireguard-tools",
-        "runsc.sha512",
+        "sha512sum -c gvisor.tar.zstd.sha512",
         "/etc/docker/daemon.json",
         "caddy-api",
         "/opt/forge-host",
@@ -258,6 +258,17 @@ def test_node_script_dry_run_on_ubuntu_24_04() -> None:
         assert expected in out, expected
     # A plain container has no NVIDIA driver; warnings go to stderr.
     assert "WARNING: role ai: no working NVIDIA driver (nvidia-smi)" in result.stderr
+
+
+@pytest.mark.docker  # needs the internet, as the test above
+@pytest.mark.parametrize("arch", ["x86_64", "aarch64"])
+def test_gvisor_is_where_the_script_looks_for_it(arch: str) -> None:
+    """gVisor once stopped offering the single file `runsc`: no new host could be set up."""
+    script = render_node_script(BASE, apps_domain="apps.example.net")
+    root = next(line for line in script.splitlines() if line.startswith("GVISOR=")).split("=", 1)[1]
+    for name in ("gvisor.tar.zstd", "gvisor.tar.zstd.sha512"):
+        assert f"$GVISOR/$arch/{name}" in script
+        assert httpx.head(f"{root}/{arch}/{name}", timeout=30).status_code == 200, name
 
 
 def test_the_join_code_answer_carries_the_install_line() -> None:

@@ -1193,8 +1193,9 @@ curl -fsSL https://get.docker.com | sh
 # gVisor (runsc): https://gvisor.dev/docs/user_guide/install/
 ARCH=$(uname -m)
 URL=https://storage.googleapis.com/gvisor/releases/release/latest/${ARCH}
-wget ${URL}/runsc ${URL}/runsc.sha512
-sha512sum -c runsc.sha512 && chmod a+rx runsc && mv runsc /usr/local/bin/
+apt install -y zstd
+wget ${URL}/gvisor.tar.zstd ${URL}/gvisor.tar.zstd.sha512
+sha512sum -c gvisor.tar.zstd.sha512 && tar --zstd -xf gvisor.tar.zstd --no-same-owner -C /usr/local/bin
 ```
 
 Dann die Docker-Einstellungen aus `deploy/host/daemon.json` übernehmen und Docker neu starten:
