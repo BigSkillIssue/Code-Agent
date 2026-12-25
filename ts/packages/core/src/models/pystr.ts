@@ -3,11 +3,25 @@
 // Python's str.isspace() set: wider than JS's \s in \x1c-\x1f and \x85, narrower in leaving out U+FEFF.
 const PY_SPACE =
   "[\\t\\n\\v\\f\\r\\x1c-\\x1f \\x85\\xa0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]";
-const PY_STRIP = new RegExp(`^${PY_SPACE}+|${PY_SPACE}+$`, "g");
+const ONE_SPACE = new RegExp(PY_SPACE);
+
+/** Where the text ends without its trailing whitespace, not before `from`. */
+function endOfText(text: string, from: number): number {
+  // Walked by hand: a regular expression like `\s+$` starts over at every blank, which is quadratic.
+  let end = text.length;
+  while (end > from && ONE_SPACE.test(text.charAt(end - 1))) {
+    end -= 1;
+  }
+  return end;
+}
 
 /** The text without leading and trailing whitespace, as Python's `str.strip()`. */
 export function pyStrip(text: string): string {
-  return text.replace(PY_STRIP, "");
+  let start = 0;
+  while (start < text.length && ONE_SPACE.test(text.charAt(start))) {
+    start += 1;
+  }
+  return text.slice(start, endOfText(text, start));
 }
 
 /** Orders two strings by code point, as Python's `sorted()` (JS's default sort compares UTF-16 units). */
@@ -25,4 +39,47 @@ export function compareCodePoints(a: string, b: string): number {
       return diff;
     }
   }
+}
+
+const PY_SPLIT = new RegExp(`${PY_SPACE}+`);
+// Python's str.splitlines() boundaries: \r\n as one, then each of these on its own (\v, \f, \x1c-\x1e, \x85,
+// U+2028, U+2029 included).
+const PY_LINE_ENDS = "\\n\\r\\v\\f\\x1c-\\x1e\\x85\\u2028\\u2029";
+const PY_LINE_BREAK = new RegExp(`\\r\\n|[${PY_LINE_ENDS}]`);
+
+/** The text without trailing whitespace, as Python's `str.rstrip()`. */
+export function pyRstrip(text: string): string {
+  return text.slice(0, endOfText(text, 0));
+}
+
+/** The words between runs of whitespace, as Python's `str.split()` without arguments. */
+export function pySplit(text: string): string[] {
+  const stripped = pyStrip(text);
+  return stripped === "" ? [] : stripped.split(PY_SPLIT);
+}
+
+/** The lines of a text without their line ends, as Python's `str.splitlines()`. */
+export function pySplitlines(text: string): string[] {
+  const lines = text.split(PY_LINE_BREAK);
+  // A final line end does not start another line in Python.
+  if (lines.at(-1) === "") {
+    lines.pop();
+  }
+  return lines;
+}
+
+/** The last `count` characters of a text, counted in code points as Python's `text[-count:]`. */
+export function pyLast(text: string, count: number): string {
+  // A text of at most `count` UTF-16 units has at most `count` code points: nothing to cut.
+  if (text.length <= count) {
+    return text;
+  }
+  let start = text.length;
+  for (let taken = 0; taken < count && start > 0; taken += 1) {
+    const low = text.charCodeAt(start - 1);
+    const high = start >= 2 ? text.charCodeAt(start - 2) : 0;
+    const pair = low >= 0xdc00 && low <= 0xdfff && high >= 0xd800 && high <= 0xdbff;
+    start -= pair ? 2 : 1;
+  }
+  return text.slice(start);
 }

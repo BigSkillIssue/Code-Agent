@@ -4,9 +4,9 @@ name: TypeScript
 on:
   push:
     branches: [main]
-    paths: ["ts/**", ".github/workflows/ts.yml"]
+    paths: ["ts/**", "src/forge/templates/**", ".github/workflows/ts.yml"]
   pull_request:
-    paths: ["ts/**", ".github/workflows/ts.yml"]
+    paths: ["ts/**", "src/forge/templates/**", ".github/workflows/ts.yml"]
   workflow_dispatch:
 
 concurrency:
@@ -69,3 +69,28 @@ jobs:
         run: npm run probe:bun
       - name: Measure
         run: npm run probe:measure
+
+  fullstack:
+    # Card U40b: `checkApp` on a real product from the TS template engine (U39): uv, npm and a throwaway
+    # PostgreSQL (initdb), as Python's fullstack job does for `forge app check`. The gate skips this test.
+    name: fullstack (app check)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45 # the test itself may take 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - name: Install
+        run: |
+          npm ci
+          ls /usr/lib/postgresql/*/bin/initdb || sudo apt-get install -y postgresql
+      - name: App check on a fresh product
+        env:
+          FULLSTACK_REQUIRE_ALL: "1"
+        run: npx vitest run app-fullstack

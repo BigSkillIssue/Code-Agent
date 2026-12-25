@@ -1,5 +1,9 @@
-// The app factory (`forge app new`): the template engine, the app manifest and the Android and Windows apps.
+// The app factory (`forge app new`, `check`, `dev`): the template engine, the app manifest, the Android and
+// Windows apps, and the pure part of checking and running a product.
 export * from "./android.js";
+export * from "./app-checks-model.js";
+export * from "./app-checks-text.js";
+export * from "./app-dev-plan.js";
 export * from "./app-files.js";
 export * from "./engine.js";
 export * from "./manifest.js";
