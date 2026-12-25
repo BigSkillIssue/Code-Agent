@@ -9,6 +9,7 @@ commit it was made on.
 """
 
 import json
+import os
 import shutil
 import time
 from collections.abc import Callable
@@ -20,7 +21,7 @@ from pydantic import BaseModel
 
 from forge.app_manifest import MANIFEST, AppManifest, Service, load_manifest
 from forge.ports import Command, CommandResult, Executor, SandboxPolicy
-from forge.runtime.nofollow import write_below
+from forge.runtime.nofollow import LinkError, read_below, unlink_below, write_below
 from forge.runtime.postgres import Postgres, PostgresError, start_postgres, stop_postgres
 from forge.runtime.secret_scan import scan_secrets
 
@@ -396,17 +397,47 @@ async def web_gate(checker: Checker, service: Service) -> None:
 
 
 async def types_match(checker: Checker, folder: Path) -> bool:
-    """Whether regenerating the API types changes nothing (the file is put back either way)."""
+    """Whether regenerating the API types changes nothing (the file is put back either way).
+
+    The target is read and put back without following links and must lie inside the product:
+    the generator runs in the sandbox, this code does not."""
     package = json.loads((folder / "package.json").read_text(encoding="utf-8"))
     words = package["scripts"]["api:types"].split()
     if "--output" not in words or words.index("--output") + 1 >= len(words):
         return True  # cannot tell where the types go
-    target = folder / words[words.index("--output") + 1]
-    before = target.read_bytes() if target.is_file() else b""
-    result = await checker.run(["npm", "run", "api:types"], folder)
-    after = target.read_bytes() if target.is_file() else b""
-    target.write_bytes(before)
+    target = Path(os.path.normpath(folder / words[words.index("--output") + 1]))
+    if not target.is_relative_to(checker.root):
+        return False  # the generator would write outside the product; never run it
+    try:
+        before = _read_types(checker.root, target)
+    except LinkError:
+        return False  # a checked-in link is never read through
+    try:
+        result = await checker.run(["npm", "run", "api:types"], folder)
+        after = _read_types(checker.root, target)
+    except LinkError:
+        return False  # the generator left a link; the finally removes it
+    finally:
+        _put_back(checker.root, target, before)
     return not failed(result) and before == after
+
+
+def _put_back(root: Path, target: Path, before: bytes | None) -> None:
+    """Restore the generated file as it was (gone when it was missing); never through a link."""
+    try:
+        unlink_below(root, target)
+        if before is not None:
+            write_below(root, target, before)
+    except LinkError:
+        pass  # the generator replaced a folder with a link; the gate fails on it anyway
+
+
+def _read_types(root: Path, target: Path) -> bytes | None:
+    """The generated file's bytes without following links; None when it is missing."""
+    try:
+        return read_below(root, target)
+    except FileNotFoundError:
+        return None
 
 
 async def head_commit(checker: Checker) -> tuple[str, bool]:

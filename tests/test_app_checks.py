@@ -290,3 +290,57 @@ async def test_programs_found_with_windows_names_still_count(
     report, executor = await run_check(product, fail_when("npm", "test"))
     assert statuses(report)["web (web)"] == "failed"
     assert executor.ran("npm", "ci")[0].argv[0] == "C:/Tools/npm.CMD"  # type: ignore[index]
+
+
+async def test_api_types_never_leave_the_product(product: Path, fake_postgres: Path) -> None:
+    package = product / "web" / "package.json"
+    data = json.loads(package.read_text(encoding="utf-8"))
+    outside = product.parent / "outside.txt"
+    outside.write_text("keep\n", encoding="utf-8")
+    data["scripts"]["api:types"] = f"openapi-typescript ../openapi.json --output {outside}"
+    package.write_text(json.dumps(data), encoding="utf-8")
+    report, executor = await run_check(product)
+    assert statuses(report)["web (web)"] == "failed"
+    assert not executor.ran("npm", "run", "api:types")
+    assert outside.read_text(encoding="utf-8") == "keep\n"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need rights on Windows")
+async def test_api_types_are_put_back_without_following_a_link(
+    product: Path, fake_postgres: Path
+) -> None:
+    types = product / "web" / "src" / "api" / "schema.d.ts"
+    outside = product.parent / "outside.txt"
+    outside.write_text("keep\n", encoding="utf-8")
+
+    def swap(cmd: Command) -> CommandResult | None:
+        if ScriptedExecutor.words(cmd)[:3] == ["npm", "run", "api:types"]:
+            types.unlink()
+            types.symlink_to(outside)
+        return None
+
+    report, _ = await run_check(product, swap)
+    assert statuses(report)["web (web)"] == "failed"
+    assert outside.read_text(encoding="utf-8") == "keep\n"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symbolic links need rights on Windows")
+async def test_api_types_never_delete_through_a_linked_folder(
+    product: Path, fake_postgres: Path
+) -> None:
+    folder = product / "web" / "src" / "api"
+    elsewhere = product.parent / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "schema.d.ts").write_text("keep\n", encoding="utf-8")
+
+    def swap(cmd: Command) -> CommandResult | None:
+        if ScriptedExecutor.words(cmd)[:3] == ["npm", "run", "api:types"]:
+            for item in folder.iterdir():
+                item.unlink()
+            folder.rmdir()
+            folder.symlink_to(elsewhere, target_is_directory=True)
+        return None
+
+    report, _ = await run_check(product, swap)
+    assert statuses(report)["web (web)"] == "failed"
+    assert (elsewhere / "schema.d.ts").read_text(encoding="utf-8") == "keep\n"
