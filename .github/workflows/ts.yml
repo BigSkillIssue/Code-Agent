@@ -94,3 +94,32 @@ jobs:
         env:
           FULLSTACK_REQUIRE_ALL: "1"
         run: npx vitest run app-fullstack
+
+  apple:
+    # Card U41b: `XcodeBuilder` on the app of `forge apple new` with a real Xcode: builds, tests, archives and
+    # screenshots on every Apple platform, as Python's apple job does. The gate skips this test.
+    name: apple (real Xcode)
+    runs-on: macos-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ts/package-lock.json
+      - name: Install
+        run: |
+          npm ci
+          brew install xcodegen
+      - name: Xcode and simulators
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available
+      - name: Build, test, archive and photograph
+        env:
+          FORGE_APPLE_LIVE: "1"
+        run: npx vitest run xcode-builder-live --reporter=verbose
+      - name: Stop the simulators
+        if: always()
+        run: xcrun simctl shutdown all || true

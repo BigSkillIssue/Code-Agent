@@ -1,5 +1,6 @@
-// The seams where a server or the local machine plugs in (Python: the Protocols of ports.py). Types only:
-// @forge/local implements them, the core receives them through Ctx and never imports an implementation.
+// The seams where a server or the local machine plugs in (Python: the Protocols of ports.py). Types, and
+// one guard that tells them apart: @forge/local implements them, the core receives them through Ctx and never
+// imports an implementation.
 import type { Event } from "./events.js";
 import type { ToolCall } from "./messages.js";
 import type { Question } from "./plan.js";
@@ -89,4 +90,19 @@ export interface AppleBuilder {
   build(platform: ApplePlatform, action: AppleAction, scheme?: string | undefined): Promise<AppleBuildResult>;
   screenshot(platform: ApplePlatform, device?: string | undefined, dark?: boolean): Promise<AppleScreen>;
   close(): Promise<void>;
+}
+
+/** An AppleBuilder that also makes the archives for the App Store. */
+export interface AppleReleaseBuilder extends AppleBuilder {
+  /** An archive whose targets all have this build number; the export signs it later. */
+  releaseArchive(
+    platform: ApplePlatform,
+    buildNumber: number,
+    scheme?: string | undefined,
+  ): Promise<AppleBuildResult>;
+}
+
+/** True for a builder that can make App Store archives. */
+export function isAppleReleaseBuilder(builder: AppleBuilder): builder is AppleReleaseBuilder {
+  return "releaseArchive" in builder && typeof builder.releaseArchive === "function";
 }

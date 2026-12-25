@@ -83,3 +83,40 @@ export function pyLast(text: string, count: number): string {
   }
   return text.slice(start);
 }
+
+/**
+ * The lines `pySplitlines` gives, one at a time: a build log can be half a gigabyte, and an array of all its
+ * lines would not fit in memory (or, with enough empty lines, in any array).
+ */
+export function* pyLines(text: string): Generator<string, void, undefined> {
+  const lineBreak = new RegExp(PY_LINE_BREAK, "g");
+  let start = 0;
+  for (let end = lineBreak.exec(text); end !== null; end = lineBreak.exec(text)) {
+    yield text.slice(start, end.index);
+    start = lineBreak.lastIndex;
+  }
+  if (start < text.length) {
+    yield text.slice(start);
+  }
+}
+
+/** The last `count` lines of a text, as Python's `text.splitlines()[-count:]`. */
+export function pyLastLines(text: string, count: number): string[] {
+  const last: string[] = [];
+  for (const line of pyLines(text)) {
+    last.push(line);
+    if (last.length > count) {
+      last.shift();
+    }
+  }
+  return last;
+}
+
+/** The first `count` characters of a text, counted in code points as Python's `text[:count]`. */
+export function pyHead(text: string, count: number): string {
+  let end = 0;
+  for (let taken = 0; taken < count && end < text.length; taken += 1) {
+    end += (text.codePointAt(end) ?? 0) > 0xffff ? 2 : 1;
+  }
+  return text.slice(0, end);
+}

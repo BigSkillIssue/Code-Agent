@@ -6,8 +6,12 @@ export { checkApp, saveReport } from "./app/check-app.js";
 export type { AppDeps } from "./app/checker.js";
 export { runDev, waitHealthy } from "./app/dev-follow.js";
 export { type Product, type Running, withRunningProduct } from "./app/dev-run.js";
+export { findProject, isAppleProject } from "./apple/apple-project.js";
+export type { RunOptions, RunResult } from "./apple/run-tool.js";
 export { saveListing, saveScreen } from "./apple/store-files.js";
+export { XcodeBuilder, type XcodeBuilderOptions } from "./apple/xcode-builder.js";
 export { LAST_LINES, LocalExecutor, type LocalExecutorOptions } from "./executor/local-executor.js";
+export { forgeHome } from "./runtime/forge-home.js";
 export {
   LinkError,
   openBelow,
