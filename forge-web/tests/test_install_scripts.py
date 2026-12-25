@@ -247,7 +247,6 @@ def test_node_script_dry_run_on_ubuntu_24_04() -> None:
         "runsc.sha512",
         "/etc/docker/daemon.json",
         "caddy-api",
-        "nvidia-smi",
         "/opt/forge-host",
         f"{BASE}/install/forge_hostworker.whl",
         "forge-host-worker join --server https://forge.example.com --code fjn_abcdefghijklmnop"
@@ -257,7 +256,8 @@ def test_node_script_dry_run_on_ubuntu_24_04() -> None:
         "forge-host-worker doctor --data /var/lib/forge-host",
     ):
         assert expected in out, expected
-    assert "WARNING" in result.stderr  # no NVIDIA driver in a plain container
+    # A plain container has no NVIDIA driver; warnings go to stderr.
+    assert "WARNING: role ai: no working NVIDIA driver (nvidia-smi)" in result.stderr
 
 
 def test_the_join_code_answer_carries_the_install_line() -> None:
