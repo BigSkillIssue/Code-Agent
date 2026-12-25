@@ -47,6 +47,7 @@ PUBLIC = {
     "GET /rechtstexte/{kind}",
     # What a new node downloads while it installs itself (W64): no secret, the code is the proof.
     "GET /install/node.sh", "GET /install/forge_hostworker.whl",
+    "GET /install/workers/SHA256SUMS", "GET /install/workers/{name}",  # the Go workers
     # Apple's App Store Server Notifications: Apple's signature is the proof, not a session.
     "POST /api/apple/notifications/{app}",
     "POST /api/host/join",  # a new server trades a one-time join code (W63, test_host_join.py)

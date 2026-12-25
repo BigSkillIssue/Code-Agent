@@ -934,8 +934,11 @@ Nutzer und Admins brauchen keine): `GET /api/admin/stores/play` zeigt die warten
 ### 11.6 Prüfen
 
 ```bash
-/opt/forge-host/bin/forge-host-worker doctor --data /var/lib/forge-host
+/usr/local/bin/forge-host-worker doctor --data /var/lib/forge-host
 ```
+
+Gibt es den Befehl nicht, ist der Server noch von einem älteren Forge Web eingerichtet: Führe das
+Skript aus 11.2 noch einmal aus (mit denselben Rollen, ohne Code).
 
 `doctor` prüft gVisor, die User-Namespaces, ob ein abgeschotteter Test-Container startet, die
 Firewall, Caddy, Schlüssel, Token und freien Platz. Fehlt etwas, steht unter der Zeile `FAIL`, was
@@ -1233,6 +1236,8 @@ braucht Forges Kern nicht, aber Python 3.12. Debian 12 hat nur 3.11; dort legt
 apt install -y python3.12-venv
 python3.12 -m venv /opt/forge-host
 /opt/forge-host/bin/pip install ./forge_hostworker-*.whl
+# Der Dienst startet das Programm über diesen Link:
+ln -sfn /opt/forge-host/bin/forge-host-worker /usr/local/bin/forge-host-worker
 mkdir -p /var/lib/forge-host && chmod 700 /var/lib/forge-host
 /opt/forge-host/bin/forge-host-worker keygen --data /var/lib/forge-host
 ```

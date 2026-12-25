@@ -9,6 +9,7 @@
 !forge-web/pyproject.toml
 !forge-web/uv.lock
 !forge-web/packages/*/pyproject.toml
+!forge-web/go/**
 !forge-web/frontend/**
 forge-web/frontend/node_modules
 forge-web/packages/server/src/forge_web/static

@@ -140,6 +140,28 @@ jobs:
             done
           done
 
+  go-workers:
+    # The Go workers as real programs against the Python server (UMBAU UW09a). docker, wg, dotnet and
+    # vpk are stand-ins (tests/go_worker_standins), so this needs neither Docker nor Windows.
+    name: Go workers against the Python server
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: forge-web/go/go.mod
+          cache-dependency-path: |
+            forge-web/go/go.mod
+            forge-web/go/go.sum
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: uv sync
+      - name: Tests
+        run: uv run pytest -q -m go_workers
+
   docker:
     name: docker isolation (real containers)
     runs-on: ubuntu-latest

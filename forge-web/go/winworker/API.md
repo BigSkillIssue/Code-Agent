@@ -231,7 +231,8 @@ func checkSetup(goos string, lookPath func(string) (string, error), sign bool) [
 
 Commands: `check [--sign]`; `run --server URL [--token-file F] [--sandbox|--direct|--sign-template T] [--slots 1|2]
 [--devices] [--work DIR]`; `service install <run's options> [--account NAME]`, `service uninstall`. Exit 2 for
-wrong options, a mode problem, no token, an unreadable token file, `--devices` without `--sandbox`, and
+wrong options, a `--server` that `wire.ServerURLProblem` refuses (https, or http to this machine; UW09a; `run` and
+`service install`, before anything else), a mode problem, no token, an unreadable token file, `--devices` without `--sandbox`, and
 `service install` with `--sandbox` or `--devices` (`Windows Sandbox needs a signed-in session: run the worker as
 a task at sign-in, not as a service`) or without `--token-file`. Those two `service install` checks come before
 anything that needs Windows.

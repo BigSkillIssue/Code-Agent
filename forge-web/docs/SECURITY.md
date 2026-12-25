@@ -383,6 +383,10 @@ two reviews of the whole code:
   pays for. Add people only to projects of people they trust, and stop a chat to end its run.
 - **Disk use between two measurements**: a project can write more than its quota for up to
   `quotas.disk_check_minutes` before its container stops (see Containers).
+- **A node trusts the Forge Web it installs from**: `node.sh` runs as root there. The Go worker's
+  checksum comes from the same server, so it finds broken downloads, not a server somebody took over.
+  `node.sh --sha256` takes the value from the GitHub release instead; it fits servers that run the
+  released image. The programs are neither signed nor attested yet.
 - **Git jobs on Docker's default network**: a hole in git itself would reach what that network
   reaches; block the metadata address and host services there (see Containers).
 

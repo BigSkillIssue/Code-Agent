@@ -12,6 +12,7 @@ import (
 
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/devicesession"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/devicewire"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
@@ -54,18 +55,29 @@ func serveFlags(args []string, stderr io.Writer) (o serveOptions, code int, ok b
 	if code, ok := parse(flags, args, stderr, "server", "data"); !ok {
 		return o, code, false
 	}
+	if problem := o.problem(); problem != "" {
+		return o, failed(stderr, problem), false
+	}
+	return o, 0, true
+}
+
+// problem says what is wrong with the options; "" for nothing.
+func (o serveOptions) problem() string {
+	if problem := wire.ServerURLProblem(o.server); problem != "" {
+		return problem
+	}
 	if _, err := hostworker.NameServers(o.dns); err != nil {
-		return o, failed(stderr, err.Error()), false
+		return err.Error()
 	}
 	switch {
 	case o.slots < 1 || o.slots > 8:
-		return o, failed(stderr, "--slots must be 1 to 8"), false
+		return "--slots must be 1 to 8"
 	case !(o.blobQuotaGB >= 0 && o.blobQuotaGB <= maxQuotaGB): // NaN fails both comparisons
-		return o, failed(stderr, "--blob-quota-gb must be a number of GB from 0 to 1e9"), false
+		return "--blob-quota-gb must be a number of GB from 0 to 1e9"
 	case (o.appsDomain == "") != (o.legalBase == ""):
-		return o, failed(stderr, "--apps-domain and --legal-base go together"), false
+		return "--apps-domain and --legal-base go together"
 	}
-	return o, 0, true
+	return ""
 }
 
 // serveCommand checks the host, then takes jobs until the program's context ends (a signal): exit 0.

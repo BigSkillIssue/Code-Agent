@@ -27,5 +27,9 @@ GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build ./cmd/forge-winworker
 | `cmd/forge-hostworker/`, `cmd/forge-winworker/` | the two programs |
 | `arch_test.go`, `gomod_test.go` | only allowed modules (no replace, tool or nested module); `wire`, `crypto` and `devicesession` never import the workers |
 
+The server image builds what it hands out itself (stage `go-workers` of `docker/server.Dockerfile`, UW09a): both
+programs with the server's version, served from `/install/workers/` with their `SHA256SUMS`; the release attaches
+the files of that image.
+
 CI: the `go` job in `.github/workflows/forge-web.yml` runs gofmt, vet and the tests on Linux, macOS and
 Windows and cross-builds both programs for linux, darwin and windows on amd64 and arm64.

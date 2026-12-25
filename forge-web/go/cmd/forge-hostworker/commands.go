@@ -11,6 +11,7 @@ import (
 
 	fwcrypto "github.com/BigSkillIssue/Code-Agent/forge-web/go/crypto"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire"
 )
 
 // joinCommand makes both keys (once), trades the admin's one-time join code for the host's token and
@@ -23,6 +24,9 @@ func joinCommand(e env, args []string, stdout, stderr io.Writer) int {
 	endpoint := flags.String("endpoint", "", "where the other servers reach this one, IP:PORT")
 	if exit, ok := parse(flags, args, stderr, "server", "code", "data"); !ok {
 		return exit
+	}
+	if problem := wire.ServerURLProblem(*server); problem != "" {
+		return failed(stderr, problem)
 	}
 	answer, err := hostworker.Join(e.ctx, hostworker.JoinOptions{
 		API:      &hostworker.API{Server: *server, Version: version},

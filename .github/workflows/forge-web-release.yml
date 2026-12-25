@@ -2,7 +2,7 @@ name: Forge Web release
 
 # A tag `forge-web-v*` builds the wheels (Forge, the sandbox, the Mac worker and the server with
 # the built web UI) and the two images (server, sandbox), pushes the images to GHCR and publishes
-# a release.
+# a release with the wheels and the Go workers.
 # Run it by hand to build and check everything without publishing.
 on:
   push:
@@ -112,6 +112,21 @@ jobs:
       - name: The server image starts
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         run: docker run --rm "${{ steps.names.outputs.server }}:latest" forge-web --version
+      # Not a second build: `node.sh --sha256` compares the release's checksum with what a server
+      # running this very image hands out. On a tag, `docker create` pulls the image pushed above.
+      - name: Take the Go workers out of the server image
+        env:
+          IMAGE: ${{ steps.names.outputs.server }}:${{ steps.names.outputs.version }}
+        run: |
+          docker create --name forge-web-workers "$IMAGE"
+          docker cp forge-web-workers:/opt/forge-web/workers ./workers
+          docker rm forge-web-workers
+          cd workers && sha256sum -c SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-web-workers
+          path: workers/
+          if-no-files-found: error
 
   release:
     needs: [wheels, images]
@@ -124,9 +139,15 @@ jobs:
         with:
           name: forge-web-wheels
           path: dist
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-web-workers
+          path: workers
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.whl
+          files: |
+            dist/*.whl
+            workers/*
           body: |
             Forge Web ${{ github.ref_name }}.
             Images: ghcr.io/${{ github.repository_owner }}/forge-web and forge-web-sandbox.

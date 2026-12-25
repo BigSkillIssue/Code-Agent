@@ -14,6 +14,7 @@ import (
 	"syscall"
 
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/winworker"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire"
 )
 
 // runOptions are the options of run (and of service install, which registers a run).
@@ -54,11 +55,14 @@ func parseRun(name string, args []string, stderr io.Writer, withAccount bool) (r
 	if err := flags.Parse(args); err != nil {
 		return o, false
 	}
+	problem := wire.ServerURLProblem(o.server)
 	switch {
 	case flags.NArg() > 0:
 		fmt.Fprintf(stderr, "unexpected argument %q\n", flags.Arg(0))
 	case o.server == "":
 		fmt.Fprintln(stderr, "the following option is required: --server")
+	case problem != "":
+		fmt.Fprintln(stderr, problem)
 	case o.slots != 1 && o.slots != 2:
 		fmt.Fprintf(stderr, "--slots %d: 1 or 2 jobs at once\n", o.slots)
 	default:

@@ -7,14 +7,21 @@
 #
 # Ubuntu 24.04 and Debian 12, as root. Running it again is safe: what is there stays, the worker
 # is updated and restarted. --dry-run prints every command instead of running it.
+#
+# There are two host workers, in Python and in Go, that work on the same data. The service starts
+# whichever one LINK points to, and the link moves last: until then the old worker keeps running,
+# and a step that fails leaves it as it was. The way back is a run with the other --worker.
 # Guide: forge-web/docs/EINRICHTUNG.md, section 11.
 set -euo pipefail
 
 FORGE_SERVER=@@FORGE_SERVER@@
 APPS_DOMAIN_DEFAULT=@@APPS_DOMAIN@@
+WORKER_DEFAULT=@@WORKER@@
 
 DATA=/var/lib/forge-host
 VENV=/opt/forge-host
+GO_DIR="$VENV/go"                  # the Go worker, next to the Python one's venv
+LINK=/usr/local/bin/forge-host-worker
 TOOLS=/opt/forge-host-tools        # uv and its Python 3.12 where the system has none (Debian 12)
 UNIT=/etc/systemd/system/forge-host-worker.service
 DROPIN=/etc/systemd/system/forge-host-worker.service.d/forge.conf
@@ -26,19 +33,26 @@ code=""
 roles="apps"
 apps_domain="$APPS_DOMAIN_DEFAULT"
 endpoint=""
+worker="$WORKER_DEFAULT"
+sha256=""
+program=""                         # the worker this run installs, by its own path
+staged=""                          # the new Go program until it is in place
 dry_run=0
 apt_updated=0
 
 usage() {
   cat <<'EOF'
 Usage: node.sh --code fjn_... [--roles apps,db,ai,storage] [--apps-domain DOMAIN]
-               [--endpoint IP:PORT] [--dry-run]
+               [--endpoint IP:PORT] [--worker python|go] [--sha256 HEX] [--dry-run]
 
   --code CODE          the join code from Forge Web (Verwaltung -> Server); not needed again
                        once this server has its token
   --roles LIST         what this server does, comma-separated (default: apps)
   --apps-domain NAME   apps answer at <app>.NAME (role apps; default: Forge Web's setting)
   --endpoint IP:PORT   where other nodes reach this one over WireGuard (default: none)
+  --worker python|go   the host worker to install (default: Forge Web's setting)
+  --sha256 HEX         the Go program's SHA-256 from Forge Web's release page on GitHub. Without
+                       it Forge Web's own checksum counts, which finds broken downloads only
   --dry-run            print each command instead of running it
 EOF
 }
@@ -80,6 +94,8 @@ parse_args() {
       --roles) roles="$(value "$@")"; shift 2 ;;
       --apps-domain) apps_domain="$(value "$@")"; shift 2 ;;
       --endpoint) endpoint="$(value "$@")"; shift 2 ;;
+      --worker) worker="$(value "$@")"; shift 2 ;;
+      --sha256) sha256="$(value "$@")"; shift 2 ;;
       --dry-run) dry_run=1; shift ;;
       -h | --help) usage; exit 0 ;;
       *) die "unknown option: $1 (see --help)" ;;
@@ -106,6 +122,19 @@ check_args() {
   if has_role apps && [ -z "$apps_domain" ]; then
     die "role apps needs --apps-domain (e.g. meine-apps.de), or set it in Forge Web"
   fi
+  check_worker_args
+}
+
+check_worker_args() {
+  case "$worker" in
+    python) program="$VENV/bin/forge-host-worker" ;;
+    go) program="$GO_DIR/forge-host-worker" ;;
+    *) die "the worker is python or go: $worker" ;;
+  esac
+  [ -n "$sha256" ] || return 0
+  [[ "$sha256" =~ ^[0-9A-Fa-f]{64}$ ]] || die "--sha256 is 64 hex digits: $sha256"
+  [ "$worker" = go ] || die "--sha256 is for --worker go: the Python worker has no checksum"
+  sha256="${sha256,,}"  # PowerShell writes capitals
 }
 
 has_role() { [[ ",$roles," == *",$1,"* ]]; }
@@ -124,6 +153,8 @@ check_system() {
     *) die "only x86-64 and ARM64 are supported, this is $arch" ;;
   esac
   command -v systemctl >/dev/null || [ "$dry_run" = 1 ] || die "this server has no systemd"
+  # Found out now, not after everything else: the link only ever replaces a link.
+  [ -L "$LINK" ] || [ ! -e "$LINK" ] || die "$LINK is there and is no link: move it away first"
 }
 
 apt_install() {  # the packages of "$@" that are missing
@@ -242,7 +273,7 @@ make_venv() {  # Python 3.12 for the worker: the system's on Ubuntu, uv's on Deb
   fi
 }
 
-install_worker() {
+install_python_worker() {
   say "Installing the host worker from $FORGE_SERVER"
   make_venv
   mkdir -p "$work/wheel"
@@ -256,6 +287,54 @@ install_worker() {
   run "$VENV/bin/pip" install -q "$wheel"
   # The same version number can bring new code: put this build in place either way.
   run "$VENV/bin/pip" install -q --no-deps --force-reinstall "$wheel"
+}
+
+fetch_worker_file() {  # Forge Web's file $1 of the Go workers, as $work/$1
+  run curl -fsSL --proto '=https' -o "$work/$1" "$FORGE_SERVER/install/workers/$1" \
+    || die "downloading $1 from Forge Web failed"
+}
+
+check_sum() {  # $work/$1 against --sha256, or without it against Forge Web's SHA256SUMS
+  local want="$sha256" from="--sha256" sum file got
+  if [ -z "$want" ]; then
+    from="Forge Web's SHA256SUMS"
+    while read -r sum file; do
+      if [ "$file" = "$1" ]; then want="${sum,,}"; break; fi
+    done <"$work/SHA256SUMS"
+  fi
+  [[ "$want" =~ ^[0-9a-f]{64}$ ]] || die "there is no checksum for $1 in $from"
+  got="$(sha256sum <"$work/$1")" || die "the checksum of $1 cannot be computed"
+  [ "${got%% *}" = "$want" ] || die "wrong checksum: $1 is not the file that $from names"
+}
+
+refuse_links() {  # root would write through a link, to wherever it points
+  local path
+  for path in "$GO_DIR" "$program"; do
+    [ ! -L "$path" ] || die "$path is a link: remove it, then run this again"
+  done
+}
+
+install_go_worker() {
+  local name=forge-host-worker_linux_amd64
+  [ "$arch" = x86_64 ] || name=forge-host-worker_linux_arm64
+  say "Installing the Go host worker from $FORGE_SERVER"
+  refuse_links
+  fetch_worker_file "$name"
+  [ -n "$sha256" ] || fetch_worker_file SHA256SUMS
+  if [ "$dry_run" = 1 ]; then echo "+ check the SHA-256 of $name"; else check_sum "$name"; fi
+  # The venv's folder too: whoever may write there could put another folder in go's place.
+  run install -d -o root -g root -m 0755 "$VENV" "$GO_DIR"
+  # A running worker keeps its old file, and nobody ever sees half a program: a new file on the same
+  # file system, then one rename.
+  staged="$GO_DIR/.forge-host-worker.XXXXXX"
+  [ "$dry_run" = 1 ] || staged="$(mktemp "$staged")"
+  run install -o root -g root -m 0755 "$work/$name" "$staged"
+  run mv -f -T "$staged" "$program"
+  staged=""
+}
+
+install_worker() {
+  if [ "$worker" = go ]; then install_go_worker; else install_python_worker; fi
   run install -d -m 0700 "$DATA"
 }
 
@@ -268,7 +347,16 @@ join() {
   local args=(join --server "$FORGE_SERVER" --code "$code" --data "$DATA")
   [ -z "$endpoint" ] || args+=(--endpoint "$endpoint")
   say "Joining Forge Web"
-  run "$VENV/bin/forge-host-worker" "${args[@]}"
+  run "$program" "${args[@]}"
+}
+
+check_worker() {  # the new worker on this server, before the service starts it
+  if has_role apps; then
+    say "Loading the firewall for app containers"
+    run "$program" firewall --apply
+  fi
+  say "Checking this server"
+  run "$program" doctor --data "$DATA" || warn "doctor found problems (above)"
 }
 
 install_unit() {  # deploy/host/forge-host-worker.service, with this node's addresses as a drop-in
@@ -288,8 +376,8 @@ Environment=LEGAL_BASE=https://forge.example.com/legal
 StateDirectory=forge-host
 StateDirectoryMode=0700
 # The rules for app containers go in before the first app starts, after every reboot.
-ExecStartPre=/opt/forge-host/bin/forge-host-worker firewall --apply
-ExecStart=/opt/forge-host/bin/forge-host-worker run --server ${FORGE_SERVER} \
+ExecStartPre=/usr/local/bin/forge-host-worker firewall --apply
+ExecStart=/usr/local/bin/forge-host-worker run --server ${FORGE_SERVER} \
     --data /var/lib/forge-host --apps-domain ${APPS_DOMAIN} --legal-base ${LEGAL_BASE}
 Restart=on-failure
 RestartSec=5
@@ -318,14 +406,16 @@ UNIT
 }
 
 start_worker() {
-  if has_role apps; then
-    say "Loading the firewall for app containers"
-    run "$VENV/bin/forge-host-worker" firewall --apply
-  fi
   run systemctl enable forge-host-worker
-  run systemctl restart forge-host-worker
-  say "Checking this server"
-  run "$VENV/bin/forge-host-worker" doctor --data "$DATA" || warn "doctor found problems (above)"
+  # ln replaces a link in one step (a new link, renamed); -T: never a link inside a folder.
+  run ln -sfn -T "$program" "$LINK"
+  run systemctl restart forge-host-worker \
+    || die "the service does not start: journalctl -u forge-host-worker (the way back: --worker)"
+}
+
+clean_up() {  # on every exit: the downloads, and a new program that did not get into place
+  rm -rf "$work"
+  [ -z "$staged" ] || rm -f "$staged"
 }
 
 main() {
@@ -333,7 +423,7 @@ main() {
   check_args
   check_system
   work="$(mktemp -d)"
-  trap 'rm -rf "$work"' EXIT
+  trap clean_up EXIT
   [ "$dry_run" = 0 ] || say "Dry run: nothing is changed, every command is printed"
   say "Roles: $roles"
   apt_install ca-certificates curl wireguard-tools
@@ -349,7 +439,8 @@ main() {
   fi
   install_worker
   join
-  install_unit
+  check_worker
+  install_unit  # not before the firewall: an older service must still start until there is a link
   start_worker
   say "Done. The server shows up in Forge Web under Verwaltung -> Server."
   say "Its log: journalctl -u forge-host-worker -f"

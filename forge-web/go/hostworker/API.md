@@ -304,7 +304,8 @@ Commands: `join --server --code --data [--endpoint]`, `keygen --data`, `doctor -
 `firewall [--apply] [--allow ADDR]...` (UW07), `run --server --data [--token-file] [--slots 2] [--devices]
 [--docker docker] [--blob-quota-gb 0] [--apps-domain --legal-base] [--caddy-data] [--downloads] [--wg-config]`.
 `--version` (top level): `forge-host-worker <version>\n`, exit 0. `--help` anywhere: exit 0. No or an unknown
-command, a missing required flag, `--slots` outside 1..8, or `--apps-domain` without `--legal-base` (or the
+command, a missing required flag, a `--server` that `wire.ServerURLProblem` refuses (`join` and `run`: https, or
+http to this machine; UW09a), `--slots` outside 1..8, or `--apps-domain` without `--legal-base` (or the
 other way round): exit 2. An error prints exactly `error: <text>\n` to stderr, nothing before it, exit 2.
 
 - join: success prints `joined as <name> (<host_id>), roles: <a, b>; next: forge-host-worker run --server

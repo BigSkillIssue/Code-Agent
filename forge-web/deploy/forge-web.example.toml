@@ -48,6 +48,7 @@ monthly_limit_usd = 20.0
 # [hosting]
 # enabled = true
 # apps_domain = "meine-apps.de"   # apps answer at <app>.meine-apps.de and <app>.staging.meine-apps.de
+# worker = "python"               # what node.sh installs on a server: python | go (--worker for one server)
 # provider_name = "Beispiel Hosting GmbH"    # you, as the apps' privacy pages name their host
 # provider_address = "Hauptstraße 1, 10115 Berlin"
 # contact_email = "abuse@example.com"         # for authorities and notices (DSA Art. 11, 12, 16)

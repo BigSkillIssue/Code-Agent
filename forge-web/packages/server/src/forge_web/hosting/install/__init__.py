@@ -1,8 +1,9 @@
 """The node installer Forge Web hands out (W64): one command makes a Linux server a node.
 
-`node.sh.tmpl` is a bash script with two placeholders, Forge Web's address and the default apps
-domain. Both are checked against strict patterns first and then shell-quoted, so nothing a
-setting holds can become a command on the node: the script runs as root there.
+`node.sh.tmpl` is a bash script with three placeholders: Forge Web's address, the default apps
+domain and the default worker. All are checked against strict patterns or a fixed list first and
+then shell-quoted, so nothing a setting holds can become a command on the node: the script runs as
+root there.
 """
 
 import re
@@ -11,6 +12,7 @@ from importlib.resources import files
 
 TEMPLATE = "node.sh.tmpl"
 ROLES = ("apps", "db", "ai", "storage")
+WORKERS = ("python", "go")
 # A plain https address: a host name, an optional port and an optional path, nothing else.
 HTTPS_URL = re.compile(r"https://[A-Za-z0-9](?:[A-Za-z0-9.-]{0,252}[A-Za-z0-9])?(?::[0-9]{1,5})?"
                        r"(?:/[A-Za-z0-9._~/-]*)?")  # fmt: skip
@@ -31,15 +33,19 @@ def node_script() -> str:
     return files(__name__).joinpath(TEMPLATE).read_text(encoding="utf-8")
 
 
-def render_node_script(base_url: str, apps_domain: str = "") -> str:
-    """The node installer for a Forge Web at `base_url` (apps at `apps_domain` by default)."""
+def render_node_script(base_url: str, apps_domain: str = "", worker: str = "python") -> str:
+    """The node installer for a Forge Web at `base_url`; without its own options it takes
+    `apps_domain` and `worker`."""
     base = https_base(base_url)
     if apps_domain and not DOMAIN.fullmatch(apps_domain):
         raise ValueError(f"not a domain: {apps_domain!r}")
+    if worker not in WORKERS:
+        raise ValueError(f"the worker is python or go: {worker!r}")
     return (
         node_script()
         .replace("@@FORGE_SERVER@@", shlex.quote(base))
         .replace("@@APPS_DOMAIN@@", shlex.quote(apps_domain))
+        .replace("@@WORKER@@", shlex.quote(worker))
     )
 
 

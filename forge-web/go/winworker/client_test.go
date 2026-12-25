@@ -185,6 +185,26 @@ func TestAJobThatRunsOutOfTime(t *testing.T) {
 	}
 }
 
+// brokenRunner is a machine on which no program starts.
+type brokenRunner struct{ *fakeRunner }
+
+func (brokenRunner) Run(context.Context, []string, string) (int, string, error) {
+	return 0, "", errors.New("dotnet is not installed")
+}
+
+func TestAProgramThatDoesNotStartIsNotATimeLimit(t *testing.T) {
+	server := newServer(t)
+	offer := buildOffer("f", 60)
+	server.sources[offer.ID] = sourceBytes(t)
+	runner := brokenRunner{newFakeRunner(t, knobs{})}
+	winworker.NewClient(server.srv.URL, workerToken, runner, server.options(winworker.Options{})).Handle(context.Background(), offer)
+	server.snapshot(func() {
+		if got := server.results[offer.ID].Error; !strings.Contains(got, "dotnet is not installed") {
+			t.Errorf("error = %q", got)
+		}
+	})
+}
+
 func TestFailuresAreReported(t *testing.T) {
 	server := newServer(t)
 	offer := buildOffer("e", 60)

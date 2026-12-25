@@ -223,8 +223,8 @@ func (c *Client) outcome(ctx context.Context, offer win.JobOffer, folder *string
 		return c.couldNotRun(err)
 	}
 	jobCtx, cancel := context.WithTimeout(ctx, seconds(offer.TimeoutS))
+	defer cancel()
 	result, err := c.runJob(jobCtx, offer, prepared)
-	cancel()
 	if err != nil && jobCtx.Err() != nil && ctx.Err() == nil {
 		return win.JobResult{Error: "the job took longer than its time limit"}
 	}

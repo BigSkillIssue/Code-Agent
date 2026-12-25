@@ -1,4 +1,5 @@
 # The Forge host worker as a systemd service (the app server, never the Forge Web server).
+#   sudo ln -sfn /opt/forge-host/bin/forge-host-worker /usr/local/bin/forge-host-worker
 #   sudo cp forge-host-worker.service /etc/systemd/system/
 #   sudo systemctl edit forge-host-worker      # set FORGE_SERVER, APPS_DOMAIN, LEGAL_BASE
 #   sudo systemctl enable --now forge-host-worker
@@ -20,8 +21,8 @@ Environment=LEGAL_BASE=https://forge.example.com/legal
 StateDirectory=forge-host
 StateDirectoryMode=0700
 # The rules for app containers go in before the first app starts, after every reboot.
-ExecStartPre=/opt/forge-host/bin/forge-host-worker firewall --apply
-ExecStart=/opt/forge-host/bin/forge-host-worker run --server ${FORGE_SERVER} \
+ExecStartPre=/usr/local/bin/forge-host-worker firewall --apply
+ExecStart=/usr/local/bin/forge-host-worker run --server ${FORGE_SERVER} \
     --data /var/lib/forge-host --apps-domain ${APPS_DOMAIN} --legal-base ${LEGAL_BASE}
 Restart=on-failure
 RestartSec=5

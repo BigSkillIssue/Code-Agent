@@ -288,6 +288,8 @@ class HostingSettings(_Strict):
     apps_domain: str = Field(
         default="", pattern=r"^$|^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+$"
     )
+    # The host worker that `node.sh` installs; `--worker` chooses another one for a single node.
+    worker: Literal["python", "go"] = "python"
     images: dict[str, str] = Field(default_factory=_runtime_images)
     max_source_mb: int = Field(default=200, ge=1)  # the packed commit of one deploy
     check_timeout_s: float = Field(default=1_800, gt=0)  # the host's own checks
