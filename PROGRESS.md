@@ -519,6 +519,8 @@ Next step: phase 1 (UW06a, UW06b, UW07a, UW07b, UW09; Forge Web branch); phase 2
 - `pako` (user, 2026-12-25): allowed for the Apple icons only, because Node's zlib compresses icons from 128 px differently from Python's; the identical bytes keep the golden comparison strict.
 - Forge Web and the coding engine (user, 2026-12-25, confirming 2026-12-08): the new Forge Web has no engine of its own; the Claude Code SDK and the Codex SDK take its place. The Python engine leaves Forge Web only after the switch.
 - U40b: stricter than Python: `api:types --output` must lie inside the web client's own folder (`..` and absolute paths are refused, even when they stay in the product); a link or folder in its place counts as "differs" and the generator does not run.
+- Order of work (user, 2026-12-25): write first, review afterwards. Cards still get their ported tests and must pass the gate, but the reviewer rounds (code and security, mandatory for 🔒) are collected and run once the remaining cards of phases 1 and 2 are written. Findings that are already known wait in the list below until then. Nothing goes to `main` before that review.
+
 ## Open issues
 - Scope change (2026-12-08): to decide with the user before phase 4 — who enforces the gates and the release/Apple reviews once the SDK agent codes (MCP tool, SDK hook or server), whether the reviewers and the architect/product decision come back as SDK runs, how the go-live/"Ready for Apple" approval is asked without Forge's `ask`; whether the Python core freeze (only security fixes) still applies now that the core is not ported, and how Forge Web's sandbox worker, gateway catalog and Mac worker (UW13, UW22, UW15) look once Claude Code/Codex SDK replace Forge's agent there.
 - Migration (2026-12-06): the offline suite takes ~100 s (AGENTS.md: under 60 s; it was ~95 s before the migration began, U01/U02 add ~5 s).
@@ -555,3 +557,4 @@ Next step: phase 1 (UW06a, UW06b, UW07a, UW07b, UW09; Forge Web branch); phase 2
 - U40a: the Windows and macOS paths of the executor (cmd.exe quoting, taskkill, PowerShell `-File`, the realpath re-check) are only exercised by the main branch's CI matrix; job output is read without a limit (as in Python).
 - U40b: `service.root` of the app manifest is not checked for `..` or absolute paths (U39 and Python alike); `checkApp` takes no AbortSignal.
 - U40a (CI, 2026-12-25): on Windows background jobs of Git Bash wrote no log, two writers replacing one file collided and `pg_ctl start` ran into its timeout; fixes and tests are on their way. On all systems `jobOutput` could show an exit code with only part of the log.
+- Waiting for the collected review (2026-12-25): U40a's Windows round, U40b after round 1, U41a and later cards.
