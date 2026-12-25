@@ -35,6 +35,7 @@ jobs:
           uv build --wheel --out-dir dist forge-web/packages/sandbox
           uv build --wheel --out-dir dist forge-web/packages/macworker
           uv build --wheel --out-dir dist forge-web/packages/hostworker
+          uv build --wheel --out-dir dist forge-web/packages/winworker
           uv build --wheel --out-dir dist forge-web/packages/server
       - name: The server wheel carries the web UI
         run: |

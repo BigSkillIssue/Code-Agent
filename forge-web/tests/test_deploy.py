@@ -104,6 +104,24 @@ def test_the_server_image_builds_the_ui_and_runs_as_its_own_user() -> None:
     assert tomllib.loads(example)["auth"]["admin_two_factor"] is True
 
 
+def test_the_server_image_and_release_bring_every_package_of_ours() -> None:
+    """pip would look for a missing one on PyPI, where anybody can take its name."""
+    project = tomllib.loads((ROOT / "packages" / "server" / "pyproject.toml").read_text())
+    needed = [name for name in project["project"]["dependencies"] if name.startswith("forge")]
+    assert "forge" in needed and "forge-winworker" in needed
+    dockerfile = (ROOT / "docker" / "server.Dockerfile").read_text()
+    installed = dockerfile.split("bin/pip install", 1)[1].split("&&", 1)[0].split()
+    ignored = (ROOT / "docker" / "server.Dockerfile.dockerignore").read_text().splitlines()
+    release = (ROOT.parent / ".github" / "workflows" / "forge-web-release.yml").read_text()
+    for name in needed:
+        assert f"/src/{name}" in installed, name
+        if name != "forge":  # Forge itself is the repository's root
+            folder = f"forge-web/packages/{name.removeprefix('forge-')}"
+            assert f"COPY {folder} /src/{name}" in dockerfile, name
+            assert f"!{folder}/**" in ignored, name
+            assert f"--out-dir dist {folder}\n" in release, name
+
+
 # Keeping a server current -----------------------------------------------------------------------
 
 POSIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="the scripts are bash")
