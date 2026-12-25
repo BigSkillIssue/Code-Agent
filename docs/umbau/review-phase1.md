@@ -36,3 +36,15 @@ No high finding.
 | S9 | nits | Settings of the SQL roles per database survive; two apps with one host; group 0 for `/dev/kvm`; no `--memory-swap` for the emulator; `forge0` stays up without an address; links above `certificates` | Fix all in the worker: `ALTER ROLE … IN DATABASE app RESET ALL` and the revoke of memberships whoever granted them; a host or domain that is taken or lies under the apps domain is left out with a warning; group 0 refused; `--memory-swap` equal to `--memory`; `wg-quick down` and closed rules when the address is gone; each folder from Caddy's storage on opened without links |
 
 S1 (a), S2, S3, S5, S7 and S8 hit the Python worker alike.
+
+## The Python host worker is mended too (user, 2026-12-25)
+
+The user decided that both host workers get the fixes: the two faults under real gVisor, UW06a's round 1 where Python
+has the same fault, and round 2 above (S4 included). This replaces "Python keeps both faults for now" in
+`uw06-port-note.md` and the "not now" of S4.
+
+- Both workers do the same: the same Docker arguments, labels, networks, files in the data folder and messages, because a
+  node can change from one to the other and back (UW09a). The Go tests of a round are the model for the Python ones.
+- Order: tests of Python round 1 next to the Go round, then its code; round 2 for both afterwards. Real Docker with gVisor
+  is the last check of each round, for both workers.
+- No new package; `runner.py` (497 lines) is split by responsibility when it has to grow.
