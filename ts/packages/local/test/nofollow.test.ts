@@ -289,7 +289,8 @@ describe.skipIf(!CAN_SYMLINK)("links (skipped: links cannot be made here)", () =
     writeFileSync(join(tmp, "a.txt"), "a");
     await writeBelow(tmp, join(tmp, "docs", "link"), bytes("old file"));
     await symlinkBelow(tmp, join(tmp, "docs", "link"), "../a.txt");
-    expect(readlinkSync(join(tmp, "docs", "link"))).toBe("../a.txt");
+    // Windows stores the target with its own separator.
+    expect(readlinkSync(join(tmp, "docs", "link")).replaceAll("\\", "/")).toBe("../a.txt");
     expect(readFileSync(join(tmp, "docs", "link"), "utf8")).toBe("a");
   });
 });
