@@ -277,11 +277,21 @@ def rejections() -> str:
     return dump(data)
 
 
+def icon_colours() -> str:
+    """Top and bottom colour of the Apple placeholder icon for every hue byte (0 to 255)."""
+    rows = []
+    for byte in range(256):
+        top = apple_template.rgb(byte / 255, 0.45, 0.95)
+        rows.append([*top, *apple_template.rgb(byte / 255, 0.8, 0.55)])
+    return "[\n" + ",\n".join(f"  {json.dumps(row)}" for row in rows) + "\n]\n"
+
+
 def build_files(wanted: set[str] | None = None) -> dict[str, str]:
     """Every golden template file as relative path -> text; `wanted` limits manifest ids."""
     files = fullstack_files(wanted) | apple_files(wanted)
     if wanted is None:
         files["rejections.json"] = rejections()
+        files["icon-colours.json"] = icon_colours()
         files["index.json"] = dump({"files": sorted(files)})
     return files
 

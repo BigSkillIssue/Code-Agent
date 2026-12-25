@@ -269,7 +269,7 @@ implementiert (gegen TS grün).
 
 ## 5. Neue Pakete (brauchen die Freigabe des Nutzers, Regel 9)
 
-**Kern (TS):** `zod`, `smol-toml` (TOML lesen und schreiben; noch zu prüfen), `@anthropic-ai/sdk`,
+**Kern (TS):** `zod`, `smol-toml` (TOML lesen und schreiben; noch zu prüfen), `pako` (nur für die Apple-Icons, byte-gleich zu Pythons zlib; Freigabe 2026-12-25), `@anthropic-ai/sdk`,
 `@anthropic-ai/bedrock-sdk`, `@anthropic-ai/vertex-sdk`, `@google/genai`, `ai` + `@ai-sdk/*` (statt LiteLLM),
 `@modelcontextprotocol/client` (v2), `playwright`, `web-tree-sitter`, `turndown`, `ink` + `react`.
 Entwicklung: `typescript`, `vitest`, `@biomejs/biome`, `msw`. OpenAI läuft wie heute ohne SDK.

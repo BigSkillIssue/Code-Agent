@@ -1,5 +1,6 @@
 {
   "files": [
+    "icon-colours.json",
     "manifests/apple/standalone.json",
     "manifests/apple/with-digits.json",
     "manifests/fullstack-variants/dashes-android-windows.json",

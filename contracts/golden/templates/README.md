@@ -27,6 +27,8 @@ U39 must write byte-identical files for every combination.
   there is no date, random value or user-specific text in the output.
 - `rejections.json`: the exact problem texts of the name, title, Swift-name and bundle-id validators
   (`null` = accepted) and the errors `write_app` raises (unknown feature, folder not empty).
+- `icon-colours.json`: one row per hue byte (0 to 255, the first byte of sha256 of the Swift name) of the Apple
+  placeholder icon: red, green, blue of the top row, then of the bottom row.
 - `sample/<id>/<path>.golden`: full text files (suffix `.golden` so a sample `.gitignore` does not act
   here): `fullstack` (no features), `fullstack-all` (all features, thus the Android, Windows and Apple
   trees too) and `apple` (standalone). Binary files (PNG, ICO, JAR) and CRLF files are only in the
