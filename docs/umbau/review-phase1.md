@@ -48,3 +48,6 @@ has the same fault, and round 2 above (S4 included). This replaces "Python keeps
 - Order: tests of Python round 1 next to the Go round, then its code; round 2 for both afterwards. Real Docker with gVisor
   is the last check of each round, for both workers.
 - No new package; `runner.py` (497 lines) is split by responsibility when it has to grow.
+- Round 2 also brings the Python worker what the Go one has from its port (`py-round1.md`, "Differences outside this
+  round"): builds on `forge-build` only, refused `root`/`output`/values with odd characters, one job at a time for each app
+  and environment, 0700/0600 and a `state.json` written whole or not at all, an unknown job kind never stops an app.
