@@ -1,0 +1,482 @@
+package hostworker_test
+
+// dockerStandIn is tests/docker_standin.py's FakeDocker in Go: Docker that runs nothing, remembers
+// containers, networks and volumes, records every call and reads each --env-file when it is run. It is both
+// hostworker.Docker and hostworker.DockerStream. (metrics_test.go's fakeDocker of UW05 only lists; this one
+// is the runner's.) Besides Python's switches (fail, failing) it has a hook for single answers, a block for
+// runs that wait for their context (a cancelled job), and a delay (races). The plan, job and source helpers
+// of docker_standin.py are in plan_helpers_test.go.
+
+import (
+	"archive/tar"
+	"context"
+	"encoding/json"
+	"io"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
+)
+
+// sawEnv is an --env-file as it was when docker read it.
+type sawEnv struct {
+	path, text string
+	mode       os.FileMode // Lstat's mode
+}
+
+// standInContainer is one container the stand-in remembers.
+type standInContainer struct {
+	labels  map[string]string
+	running bool
+}
+
+type dockerStandIn struct {
+	mu           sync.Mutex
+	runtimes     []string
+	userns       bool
+	subnets      map[string]string
+	volumes      map[string]bool
+	failing      map[string]bool // arguments whose `run` fails (failing tests, say)
+	fail         map[string]bool // images whose `run` fails (a broken build)
+	onceEnvFiles []string        // the --env-file of each throwaway (`--rm`) run
+	envFiles     map[string]string
+	envSeen      []sawEnv
+	calls        [][]string
+	containers   map[string]*standInContainer
+	order        []string // container names in the order they were made
+	networks     map[string]bool
+	logs         map[string]string // container -> what `docker logs` prints
+	health       []string          // the URLs the runner's health check asked
+	healthWait   []time.Duration
+	rmN          int
+
+	// hook answers a call before the stand-in does (ok true); it runs outside the lock.
+	hook func(ctx context.Context, args []string) (hostworker.DockerResult, error, bool)
+	// block makes a matching `run --rm` wait until its context ends; the container stays, as a real one
+	// does when only the docker client is killed. Each blocked call is sent to blocked (if not nil).
+	block   func(args []string) bool
+	blocked chan []string
+	// delay makes a matching call take this long (outside the lock), to open races.
+	delay func(args []string) time.Duration
+}
+
+func newDockerStandIn() *dockerStandIn {
+	return &dockerStandIn{
+		runtimes:   []string{"runc", "runsc"},
+		subnets:    map[string]string{},
+		volumes:    map[string]bool{},
+		failing:    map[string]bool{},
+		fail:       map[string]bool{},
+		envFiles:   map[string]string{},
+		containers: map[string]*standInContainer{},
+		networks:   map[string]bool{},
+		logs:       map[string]string{},
+	}
+}
+
+func res(code int, out, err string) hostworker.DockerResult {
+	return hostworker.DockerResult{Code: code, Out: out, Err: err}
+}
+
+// Run records the call and answers it; a context that has ended is an error, and the call is not recorded
+// (docker never ran).
+func (d *dockerStandIn) Run(ctx context.Context, args ...string) (hostworker.DockerResult, error) {
+	if err := ctx.Err(); err != nil {
+		return hostworker.DockerResult{}, err
+	}
+	d.mu.Lock()
+	d.calls = append(d.calls, slices.Clone(args))
+	hook, delay := d.hook, d.delay
+	d.mu.Unlock()
+	if hook != nil {
+		if r, err, ok := hook(ctx, args); ok {
+			return r, err
+		}
+	}
+	if delay != nil {
+		if wait := delay(args); wait > 0 {
+			time.Sleep(wait)
+		}
+	}
+	if len(args) > 0 && args[0] == "run" {
+		return d.doRun(ctx, args[1:])
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	if len(args) == 0 {
+		return res(0, "", ""), nil
+	}
+	rest := args[1:]
+	switch args[0] {
+	case "info":
+		return d.doInfo(rest), nil
+	case "network":
+		return d.doNetwork(rest), nil
+	case "volume":
+		return d.doVolume(rest), nil
+	case "container":
+		return d.doContainer(rest), nil
+	case "inspect":
+		return d.doInspect(rest), nil
+	case "rm":
+		for _, name := range rest {
+			if !strings.HasPrefix(name, "-") {
+				delete(d.containers, name)
+			}
+		}
+		return res(0, "", ""), nil
+	case "start", "stop":
+		for _, name := range rest {
+			c, ok := d.containers[name]
+			if !ok {
+				return res(1, "", "Error response from daemon: No such container: "+name), nil
+			}
+			c.running = args[0] == "start"
+		}
+		return res(0, "", ""), nil
+	case "ps":
+		return d.doPs(rest), nil
+	case "logs":
+		return res(0, d.logs[rest[len(rest)-1]], ""), nil
+	case "stats":
+		var lines []string
+		for _, name := range rest {
+			if _, ok := d.containers[name]; ok {
+				line, _ := json.Marshal(map[string]string{"Name": name})
+				lines = append(lines, string(line))
+			}
+		}
+		return res(0, strings.Join(lines, "\n"), ""), nil
+	case "system":
+		names := make([]string, 0, len(d.volumes))
+		for v := range d.volumes {
+			names = append(names, v)
+		}
+		slices.Sort(names)
+		vols := []map[string]string{}
+		for _, v := range names {
+			vols = append(vols, map[string]string{"Name": v, "Size": "0B"})
+		}
+		out, _ := json.Marshal(vols)
+		return res(0, string(out), ""), nil
+	}
+	return res(0, "", ""), nil // exec and the rest
+}
+
+// RunOut is Run with stdout into w: an app's files packed as a tar, anything else a dump.
+func (d *dockerStandIn) RunOut(ctx context.Context, w io.Writer, args ...string) (hostworker.DockerResult, error) {
+	r, err := d.Run(ctx, args...)
+	if err != nil || r.Code != 0 {
+		return r, err
+	}
+	if slices.Contains(args, "tar") && slices.Contains(args, "-cf") {
+		tw := tar.NewWriter(w)
+		_ = tw.WriteHeader(&tar.Header{Name: "./photo.jpg", Mode: 0o644, Size: 4, Typeflag: tar.TypeReg})
+		_, _ = tw.Write([]byte("JPEG"))
+		_ = tw.Close()
+	} else {
+		_, _ = w.Write([]byte("PGDMP a dump of " + args[1]))
+	}
+	r.Out = ""
+	return r, nil
+}
+
+func (d *dockerStandIn) doInfo(args []string) hostworker.DockerResult {
+	if slices.Contains(args, "{{json .SecurityOptions}}") {
+		options := []string{"name=seccomp,profile=builtin"}
+		if d.userns {
+			options = append(options, "name=userns")
+		}
+		out, _ := json.Marshal(options)
+		return res(0, string(out), "")
+	}
+	runtimes := map[string]any{}
+	for _, name := range d.runtimes {
+		runtimes[name] = map[string]any{}
+	}
+	out, _ := json.Marshal(runtimes)
+	return res(0, string(out), "")
+}
+
+func (d *dockerStandIn) doNetwork(args []string) hostworker.DockerResult {
+	name := args[len(args)-1]
+	switch args[0] {
+	case "inspect":
+		if !d.networks[args[1]] {
+			return res(1, "", "")
+		}
+		return res(0, d.subnets[args[1]], "")
+	case "rm":
+		delete(d.networks, name)
+		return res(0, "", "")
+	}
+	if d.networks[name] { // as the real daemon: a second create of the same name fails
+		return res(1, "", "Error response from daemon: network with name "+name+" already exists")
+	}
+	d.networks[name] = true
+	if i := slices.Index(args, "--subnet"); i >= 0 {
+		d.subnets[name] = args[i+1]
+	}
+	return res(0, "", "")
+}
+
+func (d *dockerStandIn) doVolume(args []string) hostworker.DockerResult {
+	switch args[0] {
+	case "inspect":
+		if d.volumes[args[1]] {
+			return res(0, "", "")
+		}
+		return res(1, "", "")
+	case "rm":
+		for _, name := range args[1:] {
+			if !strings.HasPrefix(name, "-") {
+				delete(d.volumes, name)
+			}
+		}
+		return res(0, "", "")
+	}
+	d.volumes[args[len(args)-1]] = true
+	return res(0, "", "")
+}
+
+func (d *dockerStandIn) doContainer(args []string) hostworker.DockerResult {
+	c, ok := d.containers[args[len(args)-1]]
+	switch {
+	case !ok:
+		return res(1, "", "no such container")
+	case c.running:
+		return res(0, "true", "")
+	}
+	return res(0, "false", "")
+}
+
+func (d *dockerStandIn) doInspect(args []string) hostworker.DockerResult {
+	name := args[len(args)-1]
+	if _, ok := d.containers[name]; !ok {
+		return res(1, "", "")
+	}
+	return res(0, "10.0.0."+itoa(len(name)), "")
+}
+
+func itoa(n int) string { return strconv.Itoa(n) }
+
+// labelsOf are the --label values of a docker run.
+func labelsOf(args []string) map[string]string {
+	labels := map[string]string{}
+	for i := 1; i < len(args); i++ {
+		if args[i-1] == "--label" {
+			k, v, _ := strings.Cut(args[i], "=")
+			labels[k] = v
+		}
+	}
+	return labels
+}
+
+func (d *dockerStandIn) doRun(ctx context.Context, args []string) (hostworker.DockerResult, error) {
+	d.mu.Lock()
+	image := ""
+	for _, a := range args {
+		if strings.HasPrefix(a, "runtime/") || strings.HasPrefix(a, "postgres:") || strings.HasPrefix(a, "mirror.gcr.io/") {
+			image = a
+			break
+		}
+	}
+	if d.fail[image] {
+		d.mu.Unlock()
+		return res(1, "", "npm ERR! build failed"), nil
+	}
+	for _, a := range args {
+		if d.failing[a] {
+			d.mu.Unlock()
+			return res(1, "", "FAILED tests/test_auth.py::test_sign_in - 1 failed"), nil
+		}
+	}
+	envText := ""
+	if i := slices.Index(args, "--env-file"); i >= 0 {
+		path := args[i+1]
+		data, _ := os.ReadFile(path)
+		envText = string(data)
+		seen := sawEnv{path: path, text: envText}
+		if info, err := os.Lstat(path); err == nil {
+			seen.mode = info.Mode()
+		}
+		d.envSeen = append(d.envSeen, seen)
+	}
+	labels := labelsOf(args)
+	if slices.Contains(args, "--rm") {
+		if slices.Contains(args, "--env-file") {
+			d.onceEnvFiles = append(d.onceEnvFiles, envText)
+		}
+		d.rmN++
+		name := "rm-" + itoa(d.rmN)
+		d.containers[name] = &standInContainer{labels: labels, running: true}
+		d.order = append(d.order, name)
+		block, blocked := d.block, d.blocked
+		if block != nil && block(args) {
+			d.mu.Unlock()
+			if blocked != nil {
+				blocked <- slices.Clone(args)
+			}
+			<-ctx.Done()
+			return hostworker.DockerResult{}, ctx.Err()
+		}
+		delete(d.containers, name)
+		d.mu.Unlock()
+		return res(0, "built", ""), nil
+	}
+	defer d.mu.Unlock()
+	i := slices.Index(args, "--name")
+	if i < 0 {
+		return res(125, "", "the stand-in needs --name"), nil
+	}
+	name := args[i+1]
+	if slices.Contains(args, "--env-file") {
+		d.envFiles[name] = envText
+	}
+	if _, ok := d.containers[name]; !ok {
+		d.order = append(d.order, name)
+	}
+	d.containers[name] = &standInContainer{labels: labels, running: true}
+	return res(0, "c0ffee", ""), nil
+}
+
+func (d *dockerStandIn) doPs(args []string) hostworker.DockerResult {
+	type filter struct {
+		key, value string
+		eq         bool
+	}
+	var wanted []filter
+	for i := 1; i < len(args); i++ {
+		if args[i-1] == "--filter" {
+			k, v, eq := strings.Cut(strings.TrimPrefix(args[i], "label="), "=")
+			wanted = append(wanted, filter{k, v, eq})
+		}
+	}
+	all := slices.Contains(args, "-a") || slices.Contains(args, "-aq")
+	tabs := slices.ContainsFunc(args, func(a string) bool { return strings.Contains(a, "\t") })
+	var lines []string
+	for _, name := range d.order {
+		c, ok := d.containers[name]
+		if !ok || (!all && !c.running) {
+			continue
+		}
+		match := true
+		for _, f := range wanted {
+			v, has := c.labels[f.key]
+			if !has || (f.eq && v != f.value) {
+				match = false
+			}
+		}
+		if !match {
+			continue
+		}
+		if !tabs {
+			lines = append(lines, name)
+			continue
+		}
+		state := "exited"
+		if c.running {
+			state = "running"
+		}
+		lines = append(lines, strings.Join([]string{name, c.labels["forge.app"], c.labels["forge.env"], c.labels["forge.role"], state}, "\t"))
+	}
+	return res(0, strings.Join(lines, "\n"), "")
+}
+
+// runs are the `docker run` calls.
+func (d *dockerStandIn) runs() [][]string { return d.callsOf("run") }
+
+// callsOf are the calls whose first argument is command ("" for all).
+func (d *dockerStandIn) callsOf(command string) [][]string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	var found [][]string
+	for _, c := range d.calls {
+		if command == "" || (len(c) > 0 && c[0] == command) {
+			found = append(found, slices.Clone(c))
+		}
+	}
+	return found
+}
+
+// called says whether this exact call was made.
+func (d *dockerStandIn) called(call ...string) bool {
+	return slices.ContainsFunc(d.callsOf(""), func(c []string) bool { return slices.Equal(c, call) })
+}
+
+// container is a copy of a remembered container.
+func (d *dockerStandIn) container(name string) (standInContainer, bool) {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	c, ok := d.containers[name]
+	if !ok {
+		return standInContainer{}, false
+	}
+	return *c, true
+}
+
+// running says whether the container exists and runs.
+func (d *dockerStandIn) running(name string) bool {
+	c, ok := d.container(name)
+	return ok && c.running
+}
+
+// containerNames are the containers the stand-in holds now.
+func (d *dockerStandIn) containerNames() []string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	var names []string
+	for _, name := range d.order {
+		if _, ok := d.containers[name]; ok {
+			names = append(names, name)
+		}
+	}
+	return names
+}
+
+func (d *dockerStandIn) hasNetwork(name string) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.networks[name]
+}
+
+func (d *dockerStandIn) volumeNames() []string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	var names []string
+	for v := range d.volumes {
+		names = append(names, v)
+	}
+	slices.Sort(names)
+	return names
+}
+
+func (d *dockerStandIn) envFile(container string) string {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.envFiles[container]
+}
+
+// argAfter is the argument after flag in call ("" when it is missing).
+func argAfter(call []string, flag string) string {
+	i := slices.Index(call, flag)
+	if i < 0 || i+1 >= len(call) {
+		return ""
+	}
+	return call[i+1]
+}
+
+// withLabel are the calls that carry this label value ("forge.role=build", say).
+func withLabel(calls [][]string, label string) [][]string {
+	var found [][]string
+	for _, c := range calls {
+		if slices.Contains(c, label) {
+			found = append(found, c)
+		}
+	}
+	return found
+}

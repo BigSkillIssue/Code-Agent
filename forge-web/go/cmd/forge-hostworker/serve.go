@@ -82,29 +82,21 @@ func serveCommand(e env, args []string, _, stderr io.Writer) int {
 	if err != nil {
 		return failed(stderr, err.Error())
 	}
-	if e.preflight != nil {
-		if err := e.preflight(e.ctx); err != nil {
+	preflight, runner := e.preflight, e.runner
+	if e.host != nil {
+		preflight, runner = e.host(o.docker, o.data)
+	}
+	if preflight != nil {
+		if err := preflight(e.ctx); err != nil {
 			return preflightFailed(stderr, err)
 		}
 	}
 	log := slog.New(slog.NewTextHandler(stderr, nil))
-	blobs := filepath.Join(o.data, "blobs")
-	if err := hostworker.RemoveBlobParts(blobs); err != nil {
-		log.Warn("removing what cut-off blobs left failed: " + err.Error())
-	}
+	cleanUp(o.data, log)
 	if o.appsDomain != "" {
 		log.Warn("this worker has no edge yet; --apps-domain and --legal-base are not used")
 	}
-	runner := e.runner
-	if p, ok := runner.(hostworker.PlaceholderRunner); ok && p.Meter == nil && p.DataDir == "" {
-		// Without Docker the placeholder still reports the data folder's free disk.
-		p.DataDir, p.Disk = o.data, e.disk
-		runner = p
-	}
-	client := hostworker.NewClient(&hostworker.API{Server: o.server, Token: token, Version: version}, key, runner, o.data)
-	client.Slots, client.Devices, client.Log = o.slots, o.devices, log
-	client.Blobs.MaxBytes = int64(o.blobQuotaGB * 1e9)
-	client.Blobs.Disk = e.disk
+	client := newClient(o, token, key, withDisk(runner, o.data, e.disk), e.disk, log)
 	if err := client.Serve(e.ctx); err != nil {
 		return failed(stderr, err.Error())
 	}
@@ -114,8 +106,45 @@ func serveCommand(e env, args []string, _, stderr io.Writer) int {
 // preflightFailed prints a failed check of the host, with its hint when it has one.
 func preflightFailed(stderr io.Writer, err error) int {
 	var hinted interface{ Hint() string }
-	if errors.As(err, &hinted) {
+	if errors.As(err, &hinted) && hinted.Hint() != "" {
 		return failed(stderr, err.Error()+"\nhint: "+hinted.Hint())
 	}
 	return failed(stderr, err.Error())
+}
+
+// cleanUp removes what no job outlives (a crash may have left it) and what cut-off blobs left; trouble is
+// only logged, since the worker can still serve.
+func cleanUp(data string, log *slog.Logger) {
+	if err := hostworker.CleanUp(data); err != nil {
+		log.Warn("cleaning up after the last run failed: " + err.Error())
+	}
+	if err := hostworker.RemoveBlobParts(filepath.Join(data, "blobs")); err != nil {
+		log.Warn("removing what cut-off blobs left failed: " + err.Error())
+	}
+}
+
+// withDisk gives the runner the program's disk measure where it has none of its own.
+func withDisk(runner hostworker.Runner, data string, disk hostworker.DiskFunc) hostworker.Runner {
+	switch r := runner.(type) {
+	case hostworker.PlaceholderRunner:
+		if r.Meter == nil && r.DataDir == "" {
+			// Without Docker the placeholder still reports the data folder's free disk.
+			r.DataDir, r.Disk = data, disk
+		}
+		return r
+	case *hostworker.HostRunner:
+		if r.Disk == nil {
+			r.Disk = disk
+		}
+	}
+	return runner
+}
+
+// newClient is the worker's client of the server with the options of `run`.
+func newClient(o serveOptions, token string, key [32]byte, runner hostworker.Runner, disk hostworker.DiskFunc, log *slog.Logger) *hostworker.Client {
+	client := hostworker.NewClient(&hostworker.API{Server: o.server, Token: token, Version: version}, key, runner, o.data)
+	client.Slots, client.Devices, client.Log = o.slots, o.devices, log
+	client.Blobs.MaxBytes = int64(o.blobQuotaGB * 1e9)
+	client.Blobs.Disk = disk
+	return client
 }

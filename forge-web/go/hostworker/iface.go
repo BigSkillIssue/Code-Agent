@@ -3,6 +3,7 @@ package hostworker
 import (
 	"context"
 	"errors"
+	"io"
 
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
@@ -70,6 +71,18 @@ type DiskFunc func(path string) (free, total uint64, err error)
 // run at all; a command that ran and failed is a DockerResult with its exit code.
 type Docker interface {
 	Run(ctx context.Context, args ...string) (DockerResult, error)
+}
+
+// DockerStream runs `docker <args>` with stdout going, byte for byte, to w; stderr is the result's Err (the
+// end of it) and Out stays "". pg_dump and tar need it: their output is binary and can be large.
+type DockerStream interface {
+	RunOut(ctx context.Context, w io.Writer, args ...string) (DockerResult, error)
+}
+
+// DockerWithStream is what the runner needs: both ways of running docker. DockerCLI is one.
+type DockerWithStream interface {
+	Docker
+	DockerStream
 }
 
 // DockerResult is how one docker command ended: its exit code and what it printed.

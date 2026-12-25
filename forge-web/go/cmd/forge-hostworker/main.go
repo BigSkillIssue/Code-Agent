@@ -36,8 +36,11 @@ type env struct {
 	getenv    func(string) string // FORGE_HOST_TOKEN is the only variable read
 	exec      hostworker.Exec     // wg
 	preflight hostworker.Preflight
-	runner    hostworker.Runner   // apps jobs: hostworker.PlaceholderRunner in UW05
+	runner    hostworker.Runner   // apps jobs when host is nil
 	disk      hostworker.DiskFunc // blobs' room and doctor's disk check
+	// host makes the real Docker side of `run` from --docker and --data: the preflight and the runner. When
+	// set, it replaces preflight and runner. osEnv sets it; tests that have no Docker leave it nil.
+	host func(program, data string) (hostworker.Preflight, hostworker.Runner)
 	// checks are doctor's checks beyond the data folder (Docker, gVisor, Caddy, firewall); nil: none yet.
 	checks func(ctx context.Context, data string) []hostworker.Check
 }
@@ -50,8 +53,16 @@ func osEnv() env {
 		getenv: os.Getenv,
 		exec:   hostworker.WireGuardExec(30 * time.Second),
 		runner: hostworker.PlaceholderRunner{},
+		host:   realHost,
 		disk:   hostworker.DiskUsage,
 	}
+}
+
+// realHost is the gVisor runner on the docker program and the data folder, and the preflight that checks
+// gVisor and the containers' owner before the worker serves (cli.py serve).
+func realHost(program, data string) (hostworker.Preflight, hostworker.Runner) {
+	r := hostworker.NewHostRunner(hostworker.NewDockerCLI(program), data)
+	return hostworker.HostPreflight(r, os.Geteuid() == 0, "/etc"), r
 }
 
 func main() {

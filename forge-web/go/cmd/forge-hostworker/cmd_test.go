@@ -55,6 +55,7 @@ func testEnv(t *testing.T, vars map[string]string) (env, context.CancelFunc) {
 	}
 	e.preflight = nil
 	e.runner = hostworker.PlaceholderRunner{}
+	e.host = nil // no Docker: the preflight and runner above are used as they are (UW06a)
 	e.disk = func(string) (uint64, uint64, error) { return 100 << 30, 200 << 30, nil }
 	return e, cancel
 }
