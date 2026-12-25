@@ -14,8 +14,10 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"net"
 	"os"
 	"os/signal"
+	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -32,12 +34,17 @@ var version = "0.0.0-dev"
 
 // env is everything the program takes from outside, so the tests can set it.
 type env struct {
-	ctx       context.Context     // the program's life: run stops when it ends (as on SIGINT/SIGTERM)
-	getenv    func(string) string // FORGE_HOST_TOKEN is the only variable read
-	exec      hostworker.Exec     // wg
-	preflight hostworker.Preflight
-	runner    hostworker.Runner   // apps jobs when host is nil
-	disk      hostworker.DiskFunc // blobs' room and doctor's disk check
+	command    hostworker.Command // iptables, wg and wg-quick
+	caddyAdmin string             // Caddy's admin API
+	askAddr    string             // where `run` listens for Caddy's TLS questions
+	// hostChecks are doctor's checks of the firewall and Caddy; nil: none.
+	hostChecks func(ctx context.Context) []hostworker.Check
+	ctx        context.Context     // the program's life: run stops when it ends (as on SIGINT/SIGTERM)
+	getenv     func(string) string // FORGE_HOST_TOKEN is the only variable read
+	exec       hostworker.Exec     // wg
+	preflight  hostworker.Preflight
+	runner     hostworker.Runner   // apps jobs when host is nil
+	disk       hostworker.DiskFunc // blobs' room and doctor's disk check
 	// host makes the real Docker side of `run` from --docker and --data: the preflight and the runner. When
 	// set, it replaces preflight and runner. osEnv sets it; tests that have no Docker leave it nil.
 	host func(program, data string) (hostworker.Preflight, hostworker.Runner)
@@ -49,13 +56,18 @@ type env struct {
 // building an env registers no signal handler.
 func osEnv() env {
 	return env{
-		ctx:    context.Background(),
-		getenv: os.Getenv,
-		exec:   hostworker.WireGuardExec(30 * time.Second),
-		runner: hostworker.PlaceholderRunner{},
-		host:   realHost,
-		disk:   hostworker.DiskUsage,
-		checks: hostChecks,
+		command:    hostworker.RunCommand,
+		caddyAdmin: hostworker.CaddyAdmin,
+		// This machine only: whoever can ask learns which apps run here.
+		askAddr:    net.JoinHostPort("127.0.0.1", strconv.Itoa(hostworker.AskPort)),
+		hostChecks: networkChecks,
+		ctx:        context.Background(),
+		getenv:     os.Getenv,
+		exec:       hostworker.WireGuardExec(30 * time.Second),
+		runner:     hostworker.PlaceholderRunner{},
+		host:       realHost,
+		disk:       hostworker.DiskUsage,
+		checks:     dockerChecks,
 	}
 }
 
@@ -66,9 +78,17 @@ func realHost(program, data string) (hostworker.Preflight, hostworker.Runner) {
 	return hostworker.HostPreflight(r, os.Geteuid() == 0, "/etc"), r
 }
 
-// hostChecks are doctor's checks of what the worker needs besides its data folder.
-func hostChecks(ctx context.Context, program, image string) []hostworker.Check {
+// dockerChecks are doctor's checks of Docker and gVisor.
+func dockerChecks(ctx context.Context, program, image string) []hostworker.Check {
 	return hostworker.DockerChecks(ctx, hostworker.NewDockerCLI(program), image, os.Geteuid() == 0)
+}
+
+// networkChecks are doctor's checks of the firewall and Caddy.
+func networkChecks(ctx context.Context) []hostworker.Check {
+	return []hostworker.Check{
+		hostworker.FirewallCheck(ctx, hostworker.RunCommand, os.Geteuid() == 0),
+		hostworker.CaddyCheck(ctx, hostworker.CaddyAdmin, nil),
+	}
 }
 
 func main() {

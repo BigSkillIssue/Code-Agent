@@ -80,13 +80,19 @@ func (d *DockerCLI) RunOut(ctx context.Context, w io.Writer, args ...string) (Do
 	return DockerResult{Code: code, Err: errOut.String()}, nil
 }
 
-// run starts the program in its own process group and waits for it; the exit code, or why it did not run.
+// run starts docker with an empty stdin and waits for it.
 func (d *DockerCLI) run(ctx context.Context, stdout, stderr io.Writer, args []string) (int, error) {
+	return runProgram(ctx, d.Binary, args, nil, stdout, stderr)
+}
+
+// runProgram starts a program in its own process group and waits for it; the exit code, or why it did not
+// run. A nil stdin is empty, a nil stdout or stderr is dropped.
+func runProgram(ctx context.Context, binary string, args []string, stdin io.Reader, stdout, stderr io.Writer) (int, error) {
 	if err := ctx.Err(); err != nil {
 		return 0, err
 	}
-	cmd := exec.CommandContext(ctx, d.Binary, args...)
-	cmd.Stdout, cmd.Stderr = stdout, stderr
+	cmd := exec.CommandContext(ctx, binary, args...)
+	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr
 	cmd.WaitDelay = killWait
 	ownProcessGroup(cmd)
 	err := cmd.Run()
@@ -98,7 +104,7 @@ func (d *DockerCLI) run(ctx context.Context, stdout, stderr io.Writer, args []st
 	case errors.As(err, &exit):
 		return exitCode(exit.ProcessState), nil
 	case errors.Is(err, exec.ErrWaitDelay) && cmd.ProcessState != nil:
-		// docker ended, but something it started still held its output: what it printed counts.
+		// The program ended, but something it started still held its output: what it printed counts.
 		return exitCode(cmd.ProcessState), nil
 	case err != nil:
 		return 0, err

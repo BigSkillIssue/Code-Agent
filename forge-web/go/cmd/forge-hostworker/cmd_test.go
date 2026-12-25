@@ -13,7 +13,7 @@ package main
 // Ported from tests/test_host_edge.py:
 //   - test_the_edge_needs_both_its_options -> TestTheEdgeNeedsBothItsOptions
 //   - test_doctor_names_every_missing_piece_with_its_fix, the exit code -> TestDoctorExitCodes
-//   - test_the_firewall_command_prints_the_rules: left out, the firewall is UW07.
+//   - test_the_firewall_command_prints_the_rules: in cmd_firewall_test.go (UW07a)
 // The rest follows the port note, section 2 (--version, --slots, token order, keygen, .part clean-up).
 
 import (
@@ -49,6 +49,12 @@ func testEnv(t *testing.T, vars map[string]string) (env, context.CancelFunc) {
 	e := osEnv()
 	e.ctx = ctx
 	e.getenv = func(name string) string { return vars[name] }
+	e.hostChecks = nil // no iptables, no Caddy (UW07a)
+	e.command = func(_ context.Context, argv []string, _ string) (int, string) {
+		t.Errorf("command run: %v", argv)
+		return 127, ""
+	}
+	e.caddyAdmin, e.askAddr = "http://127.0.0.1:0", "127.0.0.1:0"
 	e.exec = func(_ context.Context, argv []string, _ string) (string, error) {
 		t.Errorf("wg called: %v", argv)
 		return "", errors.New("no wg in this test")

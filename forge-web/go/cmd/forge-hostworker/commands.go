@@ -84,6 +84,9 @@ func doctorCommand(e env, args []string, stdout, stderr io.Writer) int {
 	if e.checks != nil {
 		checks = e.checks(e.ctx, *docker, *image)
 	}
+	if e.hostChecks != nil {
+		checks = append(checks, e.hostChecks(e.ctx)...)
+	}
 	checks = append(checks, hostworker.DataChecks(*data, hostworker.MinFreeGB, e.getenv, e.disk)...)
 	fmt.Fprintln(stdout, hostworker.Report(checks))
 	for _, c := range checks {
@@ -94,13 +97,33 @@ func doctorCommand(e env, args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
-// firewallCommand would print or load the rules for app containers; the firewall is ported with the edge.
-func firewallCommand(_ env, args []string, _, stderr io.Writer) int {
+// firewallCommand prints the rules for app containers, or loads them with --apply.
+func firewallCommand(e env, args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet(progName+" firewall", flag.ContinueOnError)
-	flags.Bool("apply", false, "load the rules (as root)")
-	flags.Func("allow", "an address apps may reach (repeatable)", func(string) error { return nil })
+	apply := flags.Bool("apply", false, "load the rules (as root)")
+	var allow []string
+	flags.Func("allow", "an IPv4 address or network apps may reach (repeatable)", func(value string) error {
+		allow = append(allow, value)
+		return nil
+	})
 	if exit, ok := parse(flags, args, stderr); !ok {
 		return exit
 	}
-	return failed(stderr, "this "+progName+" has no firewall rules yet")
+	for _, value := range allow {
+		if _, err := hostworker.ParseAllow(value); err != nil {
+			return failed(stderr, err.Error())
+		}
+	}
+	if !*apply {
+		fmt.Fprint(stdout, hostworker.RestoreScript(allow))
+		return 0
+	}
+	done, err := hostworker.ApplyFirewall(e.ctx, e.command, allow)
+	if err != nil {
+		return failed(stderr, err.Error())
+	}
+	for _, line := range done {
+		fmt.Fprintln(stdout, "ran: "+line)
+	}
+	return 0
 }

@@ -1,14 +1,20 @@
 package hostworker
 
 import (
+	"context"
 	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // MinFreeGB is the free disk space, in GiB, a host needs to pass doctor's disk check.
 const MinFreeGB = 10
+
+// caddyCheckWait is how long Caddy may take to answer doctor.
+const caddyCheckWait = 5 * time.Second
 
 // Check is one of doctor's checks: what it looked at, whether it is fine, and how to fix it if not.
 type Check struct {
@@ -17,8 +23,7 @@ type Check struct {
 }
 
 // DataChecks are the checks of the data folder: "host key", "token" (the file, or a non-empty
-// FORGE_HOST_TOKEN) and "disk" (free GiB >= minFreeGB). The Docker, gVisor, Caddy and firewall checks come
-// with the cards that port them.
+// FORGE_HOST_TOKEN) and "disk" (free GiB >= minFreeGB).
 func DataChecks(data string, minFreeGB float64, getenv func(string) string, disk DiskFunc) []Check {
 	key := isFile(filepath.Join(data, KeyFile))
 	token := isFile(filepath.Join(data, TokenFile)) || getenv(envToken) != ""
@@ -52,6 +57,43 @@ func diskCheck(data string, minFreeGB float64, disk DiskFunc) Check {
 		check.Fix = fmt.Sprintf("free at least %g GB", minFreeGB)
 	}
 	return check
+}
+
+// FirewallCheck says whether DOCKER-USER and INPUT jump to Forge's chains. It only looks, and only root can.
+func FirewallCheck(ctx context.Context, run Command, root bool) Check {
+	if !root {
+		return Check{Name: "firewall", OK: true, Detail: "not checked: run doctor as root to check the firewall"}
+	}
+	var missing []string
+	for _, jump := range firewallJumps() {
+		if code, _ := run(ctx, append([]string{"iptables", "-C"}, jump...), ""); code != 0 {
+			missing = append(missing, jump[0]+" -> "+jump[len(jump)-1])
+		}
+	}
+	if len(missing) > 0 {
+		return Check{Name: "firewall", Detail: "missing: " + strings.Join(missing, ", "),
+			Fix: "sudo forge-host-worker firewall --apply"}
+	}
+	return Check{Name: "firewall", OK: true, Detail: "DOCKER-USER jumps to " + egressChain + ", INPUT to " + hostChain}
+}
+
+// CaddyCheck says whether Caddy's admin API answers; a nil client waits 5 s.
+func CaddyCheck(ctx context.Context, admin string, client *http.Client) Check {
+	bad := Check{Name: "Caddy", Detail: "no Caddy at " + admin,
+		Fix: "install Caddy and start it with deploy/host/Caddyfile (" + setupGuide + ")"}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(admin, "/")+"/config/", nil)
+	if err != nil {
+		return bad
+	}
+	resp, err := adminClient(client, caddyCheckWait).Do(req)
+	if err != nil {
+		return bad
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return bad
+	}
+	return Check{Name: "Caddy", OK: true, Detail: "Caddy's admin API answers"}
 }
 
 // Report is the checks for people: one line per check, "ok   <name>: <detail>" or

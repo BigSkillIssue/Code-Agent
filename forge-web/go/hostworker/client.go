@@ -188,6 +188,11 @@ func (c *Client) sleep(ctx context.Context, d time.Duration) {
 		c.Sleep(ctx, d)
 		return
 	}
+	wait(ctx, d)
+}
+
+// wait waits d, or less when ctx ends first.
+func wait(ctx context.Context, d time.Duration) {
 	timer := time.NewTimer(d)
 	defer timer.Stop()
 	select {

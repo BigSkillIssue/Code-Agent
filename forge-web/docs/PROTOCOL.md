@@ -190,6 +190,8 @@ port to another language is checked against; running the exporter twice changes 
 | `vectors/purpose_keys.json`, `sign.json`, `run_token.json` | `Vault.derive(purpose)`, the WireGuard key pair derived from the master key, `sign()`, signed cookies, the chats' gateway tokens |
 | `vectors/argon2id.json`, `token_hash.json`, `totp.json` | password hashes (fixed salt), verification (also `$argon2i$`/`$argon2d$`, no stored hash) and the length rules in code points; how access tokens, join codes and recovery codes are stored; the second factor |
 | `vectors/sealed.json`, `fbk1.json` | secrets sealed to a host (X25519, HKDF-SHA256, ChaCha20-Poly1305) and the `FBK1` backup file format |
+| `vectors/caddy.json`, `app_host.json` | the host's edge: Caddy's whole configuration for lists of live apps, and an app's host name (`scripts/export_caddy_golden.py`) |
+| `vectors/firewall.json`, `wg_quick.json` | the input of `iptables-restore` for the apps' and the mesh chains, and a node's `forge0.conf` |
 
 Every vector file has a `how` field that describes the procedure in a few sentences. All keys are fake (bytes
 0x00…0x1f and the like); the random values (IVs, nonces, salts, one-time keys) and the clock are fixed by the

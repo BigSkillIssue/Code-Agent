@@ -23,6 +23,13 @@ var (
 // KeepaliveS keeps a tunnel through NAT open (the default of MeshPeer.KeepaliveS).
 const KeepaliveS = 25
 
+// What every node's side of the network has in common.
+const (
+	MeshPrefixBits = 24       // a node's address is written with the whole network's prefix
+	MeshListenPort = 51820    // WireGuard's UDP port on every node
+	MeshInterface  = "forge0" // the interface; wg-quick takes it from the file's name, forge0.conf
+)
+
 // MeshAddress checks a node's address: a host address of the network, neither its network nor its
 // broadcast address. netip, as Python's ipaddress, refuses leading zeros, spaces and line breaks.
 func MeshAddress(value string) (netip.Addr, error) {

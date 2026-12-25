@@ -15,8 +15,10 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import export_auth
+import export_caddy_golden
 import export_crypto
 import export_frames
+import export_host_net
 import export_keys
 import export_schemas
 import export_sealed
@@ -34,6 +36,8 @@ def build() -> dict[str, str]:
         export_keys.documents(),
         export_sealed.documents(),
         export_frames.documents(),
+        export_caddy_golden.documents(),
+        export_host_net.documents(),
         export_wire_examples.documents(),
     ):
         overlap = documents.keys() & part.keys()

@@ -1,0 +1,3694 @@
+{
+  "cases": [
+    {
+      "apps": [],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": []
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "no app is live"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "one app with an API and a web client"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        },
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "staging",
+          "host": "shop.staging.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.staging.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "one app in staging and in production"
+    },
+    {
+      "apps": [
+        {
+          "app": "site",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "site.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.2.2:8080",
+              "route": "/"
+            }
+          ]
+        },
+        {
+          "app": "api-only",
+          "domains": [],
+          "downloads": "",
+          "environment": "staging",
+          "host": "api-only.staging.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.3.2:8000",
+              "route": "/"
+            }
+          ]
+        },
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "site"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/site{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.2.2:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "site.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "api-only"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/api-only{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.3.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "api-only.staging.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "several apps: static only, one service at /, both"
+    },
+    {
+      "apps": [
+        {
+          "app": "hooks",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "hooks.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "hooks"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/hooks{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "hooks.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "no route at /: the rest of the host has no handler"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.4:9000",
+              "route": "/api/admin"
+            },
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api/"
+            },
+            {
+              "address": "10.88.1.5:8001",
+              "route": "/ws_x"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.4:9000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api/admin",
+                                  "/api/admin/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api/",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.5:8001"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/ws_x",
+                                  "/ws_x/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "four routes, the longest first, one written with a final slash"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [
+            "shop.example.org",
+            "www.shop.example.org"
+          ],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        },
+        {
+          "app": "blog",
+          "domains": [
+            "xn--bcher-kva.example"
+          ],
+          "downloads": "",
+          "environment": "production",
+          "host": "blog.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example",
+                          "shop.example.org",
+                          "www.shop.example.org"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "blog"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/blog{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "blog.apps.example",
+                          "xn--bcher-kva.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "the customer's own domains, after the app's host"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "/var/lib/caddy/forge-downloads/shop/windows",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        },
+        {
+          "app": "blog",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "blog.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "rewrite",
+                                "strip_path_prefix": "/downloads/windows"
+                              },
+                              {
+                                "handler": "headers",
+                                "response": {
+                                  "set": {
+                                    "Cache-Control": [
+                                      "no-cache"
+                                    ]
+                                  }
+                                }
+                              },
+                              {
+                                "handler": "file_server",
+                                "hide": [
+                                  ".files.json"
+                                ],
+                                "root": "/var/lib/caddy/forge-downloads/shop/windows"
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  },
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "blog"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/blog{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "blog.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "Windows downloads of one app only"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.internal"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http"
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.internal:80"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "http://forge.internal/legal",
+      "why": "legal pages over plain http"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com:8443"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:8443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com:8443/legal",
+      "why": "a legal base with a port"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "10.90.0.1:8080"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http"
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "10.90.0.1:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "http://10.90.0.1:8080/legal",
+      "why": "http with a port"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal/",
+      "why": "a legal base with a final slash"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com",
+      "why": "a legal base without a path"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 47201,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/a/b/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:47201/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://example.com/a/b/legal",
+      "why": "a legal base in a deeper folder"
+    },
+    {
+      "apps": [
+        {
+          "app": "shop",
+          "domains": [],
+          "downloads": "",
+          "environment": "production",
+          "host": "shop.apps.example",
+          "upstreams": [
+            {
+              "address": "10.88.1.2:8000",
+              "route": "/api"
+            },
+            {
+              "address": "10.88.1.3:8080",
+              "route": "/"
+            }
+          ]
+        }
+      ],
+      "ask_port": 40001,
+      "config": {
+        "admin": {
+          "listen": "127.0.0.1:2019"
+        },
+        "apps": {
+          "http": {
+            "servers": {
+              "apps": {
+                "listen": [
+                  ":443"
+                ],
+                "routes": [
+                  {
+                    "handle": [
+                      {
+                        "handler": "headers",
+                        "response": {
+                          "set": {
+                            "Strict-Transport-Security": [
+                              "max-age=31536000"
+                            ],
+                            "X-Content-Type-Options": [
+                              "nosniff"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "handler": "subroute",
+                        "routes": [
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "headers": {
+                                  "request": {
+                                    "set": {
+                                      "Host": [
+                                        "forge.example.com"
+                                      ],
+                                      "X-Forge-App": [
+                                        "shop"
+                                      ]
+                                    }
+                                  }
+                                },
+                                "rewrite": {
+                                  "uri": "/legal/shop{http.request.uri.path}"
+                                },
+                                "transport": {
+                                  "protocol": "http",
+                                  "tls": {}
+                                },
+                                "upstreams": [
+                                  {
+                                    "dial": "forge.example.com:443"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/impressum",
+                                  "/datenschutz",
+                                  "/melden",
+                                  "/downloads"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/windows/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "static_response",
+                                "status_code": 404
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/downloads/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.2:8000"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/api",
+                                  "/api/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          },
+                          {
+                            "handle": [
+                              {
+                                "handler": "reverse_proxy",
+                                "upstreams": [
+                                  {
+                                    "dial": "10.88.1.3:8080"
+                                  }
+                                ]
+                              }
+                            ],
+                            "match": [
+                              {
+                                "path": [
+                                  "/*"
+                                ]
+                              }
+                            ],
+                            "terminal": true
+                          }
+                        ]
+                      }
+                    ],
+                    "match": [
+                      {
+                        "host": [
+                          "shop.apps.example"
+                        ]
+                      }
+                    ],
+                    "terminal": true
+                  }
+                ]
+              }
+            }
+          },
+          "tls": {
+            "automation": {
+              "on_demand": {
+                "permission": {
+                  "endpoint": "http://127.0.0.1:40001/ask",
+                  "module": "http"
+                }
+              },
+              "policies": [
+                {
+                  "on_demand": true
+                }
+              ]
+            }
+          }
+        }
+      },
+      "legal_base": "https://forge.example.com/legal",
+      "why": "another port for Caddy's TLS question"
+    }
+  ],
+  "how": "caddy_config(apps, legal_base, ask_port) is what the host worker POSTs to http://127.0.0.1:2019/load. Compare as JSON, not as text: the order of the keys means nothing, the order of the lists does. The upstreams of an app come in already with the longest route first. `product_bugs` are legal bases whose `dial` a port must not copy: `right` is the address to use, null means refuse the base.",
+  "product_bugs": [
+    {
+      "dial": "[2001:db8::1]",
+      "legal_base": "https://[2001:db8::1]/legal",
+      "product_bug": "an IPv6 host without a port gets none",
+      "right": "[2001:db8::1]:443"
+    },
+    {
+      "dial": "user:pass@forge.example.com",
+      "legal_base": "https://user:pass@forge.example.com/legal",
+      "product_bug": "a user name and password end up in the address",
+      "right": null
+    }
+  ]
+}

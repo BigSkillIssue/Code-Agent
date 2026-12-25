@@ -1,0 +1,47 @@
+{
+  "cases": [
+    {
+      "app": "shop",
+      "apps_domain": "Apps.Example.",
+      "environment": "production",
+      "host": "shop.apps.example"
+    },
+    {
+      "app": "shop",
+      "apps_domain": "apps.example",
+      "environment": "production",
+      "host": "shop.apps.example"
+    },
+    {
+      "app": "shop",
+      "apps_domain": "apps.example",
+      "environment": "staging",
+      "host": "shop.staging.apps.example"
+    },
+    {
+      "app": "shop",
+      "apps_domain": ".APPS.example..",
+      "environment": "staging",
+      "host": "shop.staging.apps.example"
+    },
+    {
+      "app": "my-app-2",
+      "apps_domain": "a.b.example.org",
+      "environment": "production",
+      "host": "my-app-2.a.b.example.org"
+    },
+    {
+      "app": "my-app-2",
+      "apps_domain": "a.b.example.org",
+      "environment": "staging",
+      "host": "my-app-2.staging.a.b.example.org"
+    },
+    {
+      "app": "shop",
+      "apps_domain": "test",
+      "environment": "production",
+      "host": "shop.test"
+    }
+  ],
+  "how": "app_host(app, environment, apps_domain): <app>.<domain> in production, else <app>.staging.<domain>; the domain loses the dots at both ends and is written in lower case."
+}

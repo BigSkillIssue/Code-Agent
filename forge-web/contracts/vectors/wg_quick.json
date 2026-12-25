@@ -1,0 +1,66 @@
+{
+  "cases": [
+    {
+      "text": "# Forge's WireGuard network, written by forge-host-worker; changes are overwritten.\n[Interface]\nAddress = 10.90.0.254/24\nListenPort = 51820\nPrivateKey = 4ha7IUthByj6NRhSVuqdIL5E7FaGADEjaLtb5ewnoDA=\n",
+      "view": {
+        "address": "10.90.0.254",
+        "peers": [],
+        "revision": 0,
+        "rules": []
+      },
+      "why": "no peers"
+    },
+    {
+      "text": "# Forge's WireGuard network, written by forge-host-worker; changes are overwritten.\n[Interface]\nAddress = 10.90.0.3/24\nListenPort = 51820\nPrivateKey = 4ha7IUthByj6NRhSVuqdIL5E7FaGADEjaLtb5ewnoDA=\n\n[Peer]\n# forge-web\nPublicKey = PDfvqM3gmoB07i2cfs8fAypB51H5Ht4gkaF8IgSye2o=\nAllowedIPs = 10.90.0.1/32\nPersistentKeepalive = 25\n\n[Peer]\n# a1b2\nPublicKey = hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM=\nAllowedIPs = 10.90.0.2/32\nEndpoint = 198.51.100.4:51820\nPersistentKeepalive = 25\n",
+      "view": {
+        "address": "10.90.0.3",
+        "peers": [
+          {
+            "allowed_ip": "10.90.0.1/32",
+            "endpoint": null,
+            "keepalive_s": 25,
+            "label": "forge-web",
+            "public_key": "PDfvqM3gmoB07i2cfs8fAypB51H5Ht4gkaF8IgSye2o="
+          },
+          {
+            "allowed_ip": "10.90.0.2/32",
+            "endpoint": "198.51.100.4:51820",
+            "keepalive_s": 25,
+            "label": "a1b2",
+            "public_key": "hTN4FtJj02KssjpCVaY2GRB1wqkMR/LubbM2L33xEgM="
+          }
+        ],
+        "revision": 0,
+        "rules": []
+      },
+      "why": "Forge Web without an endpoint, a node with one"
+    },
+    {
+      "text": "# Forge's WireGuard network, written by forge-host-worker; changes are overwritten.\n[Interface]\nAddress = 10.90.0.5/24\nListenPort = 51820\nPrivateKey = 4ha7IUthByj6NRhSVuqdIL5E7FaGADEjaLtb5ewnoDA=\n\n[Peer]\n# db-1\nPublicKey = aBUM/EW9YqehZrtnCwpxrhI+ziPuzf5gqvCoTgvLcD0=\nAllowedIPs = 10.90.0.6/32\nEndpoint = node.example.com:51820\n\n[Peer]\n# db-2\nPublicKey = SjO4YM0Zem7bQ0GDUkQ5G/DAMotTvxFkxkJCVXpU1zY=\nAllowedIPs = 10.90.0.7/32\nEndpoint = [2001:db8::1]:51821\nPersistentKeepalive = 60\n",
+      "view": {
+        "address": "10.90.0.5",
+        "peers": [
+          {
+            "allowed_ip": "10.90.0.6/32",
+            "endpoint": "node.example.com:51820",
+            "keepalive_s": 0,
+            "label": "db-1",
+            "public_key": "aBUM/EW9YqehZrtnCwpxrhI+ziPuzf5gqvCoTgvLcD0="
+          },
+          {
+            "allowed_ip": "10.90.0.7/32",
+            "endpoint": "[2001:db8::1]:51821",
+            "keepalive_s": 60,
+            "label": "db-2",
+            "public_key": "SjO4YM0Zem7bQ0GDUkQ5G/DAMotTvxFkxkJCVXpU1zY="
+          }
+        ],
+        "revision": 0,
+        "rules": []
+      },
+      "why": "a host name, an IPv6 endpoint, no keepalive and another one"
+    }
+  ],
+  "how": "node_config(view, private_key) is the whole text of /etc/wireguard/forge0.conf. The private key is fake.",
+  "private_key": "4ha7IUthByj6NRhSVuqdIL5E7FaGADEjaLtb5ewnoDA="
+}

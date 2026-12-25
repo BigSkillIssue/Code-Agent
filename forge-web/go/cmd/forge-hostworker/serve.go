@@ -15,13 +15,6 @@ import (
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
 
-// The edge's defaults (Caddy's storage and the WireGuard file); the edge and the mesh are ported later and
-// take the options as they are.
-const (
-	caddyData = "/var/lib/caddy/.local/share/caddy"
-	wgConfig  = "/etc/wireguard/forge0.conf"
-)
-
 // maxQuotaGB is the largest --blob-quota-gb: 1e9 GB (an exabyte) still fits int64 bytes, and nothing real
 // is larger; NaN and infinities would make the quota meaningless.
 const maxQuotaGB = 1e9
@@ -48,9 +41,9 @@ func serveFlags(args []string, stderr io.Writer) (o serveOptions, code int, ok b
 	flags.Float64Var(&o.blobQuotaGB, "blob-quota-gb", 0, "storage role: blobs take at most this much (0: keep 10% disk free)")
 	flags.StringVar(&o.appsDomain, "apps-domain", "", "apps answer at <app>.DOMAIN (Caddy is the edge)")
 	flags.StringVar(&o.legalBase, "legal-base", "", "Forge Web's legal pages, https://forge.../legal")
-	flags.StringVar(&o.caddyData, "caddy-data", caddyData, "Caddy's storage, to remove deleted apps' certificates")
+	flags.StringVar(&o.caddyData, "caddy-data", hostworker.CaddyData, "Caddy's storage, to remove deleted apps' certificates")
 	flags.StringVar(&o.downloads, "downloads", hostworker.DownloadsRoot, "where the Windows apps' downloads go")
-	flags.StringVar(&o.wgConfig, "wg-config", wgConfig, "the wg-quick file of Forge's network")
+	flags.StringVar(&o.wgConfig, "wg-config", hostworker.WireGuardConfig, "the wg-quick file of Forge's network")
 	if code, ok := parse(flags, args, stderr, "server", "data"); !ok {
 		return o, code, false
 	}
@@ -71,16 +64,12 @@ func serveCommand(e env, args []string, _, stderr io.Writer) int {
 	if !ok {
 		return code
 	}
-	token := hostworker.ReadToken(o.tokenFile, o.data, e.getenv)
-	if !strings.HasPrefix(token, host.TokenPrefix+"_") {
-		return failed(stderr, "no host token (it starts with fhw); make one in Forge Web's admin pages and put it "+
-			"into --token-file or FORGE_HOST_TOKEN")
+	log := slog.New(slog.NewTextHandler(stderr, nil))
+	connected, err := newNetwork(e, o, log)
+	if err != nil {
+		return hostFailed(stderr, err)
 	}
-	keyPath := filepath.Join(o.data, hostworker.KeyFile)
-	if info, err := os.Stat(keyPath); err != nil || !info.Mode().IsRegular() {
-		return failed(stderr, "no host key; run `"+progName+" keygen --data ...` first")
-	}
-	key, err := hostworker.LoadKey(keyPath)
+	token, key, err := credentials(e, o)
 	if err != nil {
 		return failed(stderr, err.Error())
 	}
@@ -90,23 +79,41 @@ func serveCommand(e env, args []string, _, stderr io.Writer) int {
 	}
 	if preflight != nil {
 		if err := preflight(e.ctx); err != nil {
-			return preflightFailed(stderr, err)
+			return hostFailed(stderr, err)
 		}
 	}
-	log := slog.New(slog.NewTextHandler(stderr, nil))
-	cleanUp(o.data, log)
-	if o.appsDomain != "" {
-		log.Warn("this worker has no edge yet; --apps-domain and --legal-base are not used")
+	runner = withDisk(runner, o.data, e.disk)
+	client := newClient(o, token, key, runner, e.disk, log)
+	if err := connected.listen(e, o, client, runner, log); err != nil {
+		return failed(stderr, "Caddy's questions cannot be answered: "+err.Error())
 	}
-	client := newClient(o, token, key, withDisk(runner, o.data, e.disk), e.disk, log)
-	if err := client.Serve(e.ctx); err != nil {
+	cleanUp(o.data, log)
+	stop := connected.start(e.ctx, log)
+	err = client.Serve(e.ctx)
+	stop()
+	if err != nil {
 		return failed(stderr, err.Error())
 	}
 	return 0
 }
 
-// preflightFailed prints a failed check of the host, with its hint when it has one.
-func preflightFailed(stderr io.Writer, err error) int {
+// credentials are the host's token and key, which `join` or `keygen` made.
+func credentials(e env, o serveOptions) (token string, key [32]byte, err error) {
+	token = hostworker.ReadToken(o.tokenFile, o.data, e.getenv)
+	if !strings.HasPrefix(token, host.TokenPrefix+"_") {
+		return "", key, errors.New("no host token (it starts with fhw); make one in Forge Web's admin pages and put it " +
+			"into --token-file or FORGE_HOST_TOKEN")
+	}
+	path := filepath.Join(o.data, hostworker.KeyFile)
+	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
+		return "", key, errors.New("no host key; run `" + progName + " keygen --data ...` first")
+	}
+	key, err = hostworker.LoadKey(path)
+	return token, key, err
+}
+
+// hostFailed prints what is wrong with the host or its options, with its hint when it has one.
+func hostFailed(stderr io.Writer, err error) int {
 	var hinted interface{ Hint() string }
 	if errors.As(err, &hinted) && hinted.Hint() != "" {
 		return failed(stderr, err.Error()+"\nhint: "+hinted.Hint())

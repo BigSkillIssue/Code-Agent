@@ -1,0 +1,62 @@
+{
+  "how": "restore_script(allow) and mesh_restore_script(rules) are the standard input of `iptables-restore --noflush`, line by line and in this order.",
+  "mesh": [
+    {
+      "rules": [],
+      "script": "*filter\n:FORGE-MESH - [0:0]\n-F FORGE-MESH\n-A FORGE-MESH -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-MESH -j DROP\nCOMMIT\n"
+    },
+    {
+      "rules": [
+        {
+          "port_from": 5432,
+          "port_to": 5532,
+          "protocol": "tcp",
+          "source": "10.90.0.2"
+        }
+      ],
+      "script": "*filter\n:FORGE-MESH - [0:0]\n-F FORGE-MESH\n-A FORGE-MESH -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-MESH -s 10.90.0.2/32 -p tcp --dport 5432:5532 -j RETURN\n-A FORGE-MESH -j DROP\nCOMMIT\n"
+    },
+    {
+      "rules": [
+        {
+          "port_from": 5432,
+          "port_to": 5532,
+          "protocol": "tcp",
+          "source": "10.90.0.2"
+        },
+        {
+          "port_from": 11434,
+          "port_to": 11434,
+          "protocol": "tcp",
+          "source": "10.90.0.1"
+        },
+        {
+          "port_from": 1,
+          "port_to": 65535,
+          "protocol": "udp",
+          "source": "10.90.0.254"
+        }
+      ],
+      "script": "*filter\n:FORGE-MESH - [0:0]\n-F FORGE-MESH\n-A FORGE-MESH -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-MESH -s 10.90.0.2/32 -p tcp --dport 5432:5532 -j RETURN\n-A FORGE-MESH -s 10.90.0.1/32 -p tcp --dport 11434 -j RETURN\n-A FORGE-MESH -s 10.90.0.254/32 -p udp --dport 1:65535 -j RETURN\n-A FORGE-MESH -j DROP\nCOMMIT\n"
+    }
+  ],
+  "restore": [
+    {
+      "allow": [],
+      "script": "*filter\n:FORGE-EGRESS - [0:0]\n:FORGE-HOST - [0:0]\n-F FORGE-EGRESS\n-F FORGE-HOST\n-A FORGE-EGRESS -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-EGRESS -m physdev --physdev-is-bridged -j RETURN\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 10.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 172.16.0.0/12 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 192.168.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 100.64.0.0/10 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 127.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 169.254.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 224.0.0.0/4 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 0.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 10.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 172.16.0.0/12 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 192.168.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 100.64.0.0/10 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 127.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 169.254.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 224.0.0.0/4 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 0.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -p udp --dport 53 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -p tcp -m multiport --dports 53,80,443 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -p tcp --dport 25 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -p tcp -m multiport --dports 3333,4444,5555,7777,8888,9999,14444,45700 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -m conntrack --ctstate NEW -m hashlimit --hashlimit-above 20/sec --hashlimit-burst 100 --hashlimit-mode srcip --hashlimit-name forge-new -j DROP\n-A FORGE-EGRESS -j RETURN\n-A FORGE-HOST -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-HOST -s 10.88.0.0/16 -j DROP\n-A FORGE-HOST -s 10.89.0.0/24 -j DROP\n-A FORGE-HOST -j RETURN\nCOMMIT\n"
+    },
+    {
+      "allow": [
+        "10.1.2.3"
+      ],
+      "script": "*filter\n:FORGE-EGRESS - [0:0]\n:FORGE-HOST - [0:0]\n-F FORGE-EGRESS\n-F FORGE-HOST\n-A FORGE-EGRESS -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-EGRESS -m physdev --physdev-is-bridged -j RETURN\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 10.1.2.3 -j RETURN\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 10.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 172.16.0.0/12 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 192.168.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 100.64.0.0/10 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 127.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 169.254.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 224.0.0.0/4 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 0.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 10.1.2.3 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 10.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 172.16.0.0/12 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 192.168.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 100.64.0.0/10 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 127.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 169.254.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 224.0.0.0/4 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 0.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -p udp --dport 53 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -p tcp -m multiport --dports 53,80,443 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -p tcp --dport 25 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -p tcp -m multiport --dports 3333,4444,5555,7777,8888,9999,14444,45700 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -m conntrack --ctstate NEW -m hashlimit --hashlimit-above 20/sec --hashlimit-burst 100 --hashlimit-mode srcip --hashlimit-name forge-new -j DROP\n-A FORGE-EGRESS -j RETURN\n-A FORGE-HOST -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-HOST -s 10.88.0.0/16 -d 10.1.2.3 -j RETURN\n-A FORGE-HOST -s 10.88.0.0/16 -j DROP\n-A FORGE-HOST -s 10.89.0.0/24 -d 10.1.2.3 -j RETURN\n-A FORGE-HOST -s 10.89.0.0/24 -j DROP\n-A FORGE-HOST -j RETURN\nCOMMIT\n"
+    },
+    {
+      "allow": [
+        "10.1.2.3",
+        "192.168.7.0/24"
+      ],
+      "script": "*filter\n:FORGE-EGRESS - [0:0]\n:FORGE-HOST - [0:0]\n-F FORGE-EGRESS\n-F FORGE-HOST\n-A FORGE-EGRESS -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-EGRESS -m physdev --physdev-is-bridged -j RETURN\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 10.1.2.3 -j RETURN\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 192.168.7.0/24 -j RETURN\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 10.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 172.16.0.0/12 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 192.168.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 100.64.0.0/10 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 127.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 169.254.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 224.0.0.0/4 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -d 0.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 10.1.2.3 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 192.168.7.0/24 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 10.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 172.16.0.0/12 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 192.168.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 100.64.0.0/10 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 127.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 169.254.0.0/16 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 224.0.0.0/4 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -d 0.0.0.0/8 -j DROP\n-A FORGE-EGRESS -s 10.89.0.0/24 -p udp --dport 53 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -p tcp -m multiport --dports 53,80,443 -j RETURN\n-A FORGE-EGRESS -s 10.89.0.0/24 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -p tcp --dport 25 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -p tcp -m multiport --dports 3333,4444,5555,7777,8888,9999,14444,45700 -j DROP\n-A FORGE-EGRESS -s 10.88.0.0/16 -m conntrack --ctstate NEW -m hashlimit --hashlimit-above 20/sec --hashlimit-burst 100 --hashlimit-mode srcip --hashlimit-name forge-new -j DROP\n-A FORGE-EGRESS -j RETURN\n-A FORGE-HOST -m conntrack --ctstate RELATED,ESTABLISHED -j RETURN\n-A FORGE-HOST -s 10.88.0.0/16 -d 10.1.2.3 -j RETURN\n-A FORGE-HOST -s 10.88.0.0/16 -d 192.168.7.0/24 -j RETURN\n-A FORGE-HOST -s 10.88.0.0/16 -j DROP\n-A FORGE-HOST -s 10.89.0.0/24 -d 10.1.2.3 -j RETURN\n-A FORGE-HOST -s 10.89.0.0/24 -d 192.168.7.0/24 -j RETURN\n-A FORGE-HOST -s 10.89.0.0/24 -j DROP\n-A FORGE-HOST -j RETURN\nCOMMIT\n"
+    }
+  ]
+}
