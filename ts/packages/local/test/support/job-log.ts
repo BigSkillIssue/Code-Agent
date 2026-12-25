@@ -25,7 +25,8 @@ export interface QuietJob {
 
 /** Starts a quiet job in `root`, in an executor of its own. */
 export async function quietJob(root: string, options: LogOptions = {}): Promise<QuietJob> {
-  const executor = new LocalExecutor(root, options);
+  // Windows ends a console program only by force, after the whole grace: with the default each close takes 5 s.
+  const executor = new LocalExecutor(root, { stopGraceMs: 300, ...options });
   const code = "setInterval(() => { if (require('node:fs').existsSync('go')) process.exit(0); }, 20)";
   const started = await executor.run(Command.parse({ argv: nodeArgv(code), cwd: root }), POLICY, true);
   const id = started.job_id ?? "";
