@@ -139,12 +139,20 @@ async def test_the_app_is_built_installed_and_started_on_a_locked_down_emulator(
     assert first.ok and first.seq == 0 and (first.width, first.height) == (1080, 2400)
     build = next(c for c in docker.calls if "assembleDebug" in c)
     assert "--runtime=runsc" in build and "forge-build" in build  # the build runs in gVisor
+    conf = tmp_path / "data" / "resolv.conf"  # gVisor cannot ask Docker's name server
+    at = build.index("--network") + 2
+    assert build[at : at + 2] == [
+        "--mount", f"type=bind,source={conf},target=/etc/resolv.conf,readonly"]  # fmt: skip
+    label = ["--label", f"forge.job={OFFER.id}"]  # the clean-up at the next start finds it
+    image = build.index("forge/android-build:35")
+    assert build[image - 2 : image] == label
     emulator = next(c for c in docker.calls if c[:2] == ["run", "-d"])
     assert emulator[emulator.index("--device") + 1] == str(kvm)
     assert "--runtime=runsc" not in emulator  # gVisor has no KVM: hardened otherwise
     for flag in ("--read-only", "no-new-privileges", "ALL", "1000:1000", "forge-build"):
         assert flag in emulator, flag
-    assert emulator[-1] == "forge/android-emulator:34"
+    assert emulator[-3:] == [*label, "forge/android-emulator:34"]
+    assert "--mount" not in emulator  # it runs under Docker's own runtime, which can ask
     adb = docker.adb_calls()
     assert ["install", "-r", "/apk/app-debug.apk"] in adb
     launch = next(c for c in adb if c[0] == "shell" and c[1].startswith("monkey"))

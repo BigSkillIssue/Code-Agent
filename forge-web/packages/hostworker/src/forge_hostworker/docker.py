@@ -7,11 +7,17 @@ privileges and an unprivileged user. The worker refuses to start where runsc is 
 import asyncio
 import contextlib
 import json
+import os
+import signal
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
 
+from forge_hostworker.finish import awaited
+
 TAIL_CHARS = 20_000
+END_S = 10  # how long a killed docker program may take to be gone
+DAEMON_LOG = "see the Docker daemon's log"
 
 
 @dataclass(frozen=True)
@@ -45,7 +51,8 @@ class DockerCli:
     async def __call__(
         self, *args: str, timeout: float = 600, out: Path | None = None
     ) -> DockerResult:
-        """Run docker; a timeout kills it and is exit 124."""
+        """Run docker; a timeout kills it and is exit 124. A cancelled job kills it too: a
+        `docker run` that goes on would start its container after the clean-up."""
         with contextlib.ExitStack() as files:
             target = files.enter_context(out.open("wb")) if out else asyncio.subprocess.PIPE
             proc = await asyncio.create_subprocess_exec(
@@ -54,24 +61,47 @@ class DockerCli:
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=target,
                 stderr=asyncio.subprocess.PIPE,
+                start_new_session=True,  # a group of its own, so its helpers end with it
             )
             try:
                 printed, err = await asyncio.wait_for(proc.communicate(), timeout)
+            except asyncio.CancelledError:
+                await end(proc)
+                raise
             except TimeoutError:
-                proc.kill()
-                await proc.wait()
+                await end(proc)
                 return DockerResult(124, "", f"docker {args[0]} took longer than {timeout:.0f}s")
         code = proc.returncode if proc.returncode is not None else 1
         text = printed.decode(errors="replace") if printed else ""
         return DockerResult(code, text, err.decode(errors="replace"))
 
 
-class HostError(Exception):
-    """The host cannot run apps (no Docker, no runsc); `hint` says what to do."""
+async def end(proc: asyncio.subprocess.Process) -> None:
+    """Kill a docker program with its helpers and wait until it is gone."""
+    if proc.returncode is None:
+        with contextlib.suppress(ProcessLookupError):
+            if hasattr(os, "killpg"):
+                os.killpg(proc.pid, signal.SIGKILL)
+            else:
+                proc.kill()
+    gone = asyncio.create_task(asyncio.wait_for(proc.wait(), END_S))
+    cut_off = await awaited(gone)
+    gone.exception()  # a program that does not even go when it is killed is the kernel's trouble
+    if cut_off:
+        raise asyncio.CancelledError
 
-    def __init__(self, message: str, hint: str) -> None:
+
+class HostError(Exception):
+    """The host cannot do what a job needs; `hint` says what to do."""
+
+    def __init__(self, message: str, hint: str = "") -> None:
         super().__init__(message)
         self.hint = hint
+
+
+def docker_error(what: str, answer: DockerResult) -> HostError:
+    """`what` failed, with docker's own reason."""
+    return HostError(f"{what}: {answer.tail()[-300:]}", hint=DAEMON_LOG)
 
 
 def hardened(user: str) -> list[str]:

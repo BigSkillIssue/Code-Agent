@@ -16,7 +16,7 @@ from typing import Any
 import httpx
 import pytest
 
-from docker_standin import JOB_ID, FakeDocker, release_job, runner_for, tarball
+from docker_standin import JOB_ID, RESOLV_CONF, FakeDocker, release_job, runner_for, tarball
 from forge_hostworker import firewall
 from forge_hostworker.cli import main
 from forge_hostworker.docker import HostError, container_owner, mapped_id
@@ -310,12 +310,13 @@ def test_the_edge_needs_both_its_options(tmp_path: Path) -> None:
 
 
 def ready_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """A data folder with a key and a token."""
+    """A data folder with a key, a token and the containers' resolv.conf."""
     monkeypatch.delenv("FORGE_HOST_TOKEN", raising=False)
     data = tmp_path / "host"
     data.mkdir()
     (data / "host.key").write_bytes(b"k" * 32)
     (data / "token").write_text("fhw_x", encoding="utf-8")
+    (data / "resolv.conf").write_text(RESOLV_CONF, encoding="utf-8")  # `run` writes it
     return data
 
 
@@ -336,6 +337,7 @@ async def test_a_ready_host_passes_every_check(
     assert all(c.ok for c in checks), report(checks)
     names = {c.name for c in checks}
     assert {"gVisor", "user namespaces", "sandbox", "firewall", "Caddy", "disk"} <= names
+    assert "names" in names  # a gVisor container finds a public name
     sandbox = next(c for c in docker.runs() if TEST_IMAGE in c)
     assert {"--runtime=runsc", "--read-only", "--cap-drop"} <= set(sandbox)
 

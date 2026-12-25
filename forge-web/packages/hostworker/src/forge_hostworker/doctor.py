@@ -3,6 +3,7 @@ with what to do about it."""
 
 import os
 import shutil
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,7 +11,13 @@ import httpx
 
 from forge_hostworker.docker import Docker, HostError, hardened, require_runsc, uses_userns
 from forge_hostworker.edge import CADDY_ADMIN
-from forge_hostworker.firewall import BUILD_SUBNET, CHAIN, HOST_CHAIN, Run, _run
+from forge_hostworker.firewall import BUILD_NETWORK, BUILD_SUBNET, CHAIN, HOST_CHAIN, Run, _run
+from forge_hostworker.resolvconf import (
+    name_servers,
+    resolv_conf,
+    resolv_mount,
+    write_resolv_conf,
+)
 
 MIN_FREE_GB = 10
 GUIDE = "docs/EINRICHTUNG.md §11"
@@ -28,9 +35,9 @@ class Check:
 
 
 async def docker_checks(
-    docker: Docker, image: str = TEST_IMAGE, root: bool | None = None
+    docker: Docker, data: Path, image: str = TEST_IMAGE, root: bool | None = None
 ) -> list[Check]:
-    """Docker, gVisor, user namespaces, a hardened test container and the build network."""
+    """Docker, gVisor, user namespaces, a hardened test container, the build network and names."""
     try:
         await require_runsc(docker)
         checks = [Check("gVisor", True, "Docker has the runsc runtime")]
@@ -48,22 +55,60 @@ async def docker_checks(
         )
     )
     checks.append(worker_check(userns, root))
-    checks.append(await sandbox_check(docker, image))
+    checks += [await sandbox_check(docker, image), await build_network_check(docker)]
+    if all(check.ok for check in checks[-2:]):  # or it would fail for their reason
+        checks.append(await names_check(docker, data, image))
+    return checks
+
+
+async def build_network_check(docker: Docker) -> Check:
+    """Whether the build network is there, in the subnet the firewall knows."""
     subnet = await docker(
-        "network", "inspect", "forge-build", "-f", "{{(index .IPAM.Config 0).Subnet}}"
+        "network", "inspect", BUILD_NETWORK, "-f", "{{(index .IPAM.Config 0).Subnet}}"
     )
     built = subnet.code == 0 and subnet.out.strip() == BUILD_SUBNET
-    checks.append(
-        Check(
-            "build network",
-            built,
-            f"forge-build is {BUILD_SUBNET}"
-            if built
-            else "the network forge-build is missing or has another subnet",
-            "" if built else f"docker network create --subnet {BUILD_SUBNET} forge-build",
-        )
+    return Check(
+        "build network",
+        built,
+        f"forge-build is {BUILD_SUBNET}"
+        if built
+        else "the network forge-build is missing or has another subnet",
+        "" if built else f"docker network create --subnet {BUILD_SUBNET} forge-build",
     )
-    return checks
+
+
+async def names_check(docker: Docker, data: Path, image: str) -> Check:
+    """Whether a gVisor container finds a name: builds need the package registries, and apps the
+    internet. It asks the worker's own servers, or those `run` without --dns would choose."""
+    conf = resolv_conf(data)
+    try:
+        if conf.is_file() and not conf.is_symlink():
+            wrong = await looked_up(docker, conf, image)
+        else:
+            with tempfile.TemporaryDirectory(prefix="forge-doctor-") as folder:
+                write_resolv_conf(Path(folder), name_servers())
+                wrong = await looked_up(docker, resolv_conf(Path(folder)), image)
+    except OSError as error:
+        wrong = str(error)
+    if wrong is None:
+        return Check("names", True, "a gVisor container finds pypi.org")
+    return Check(
+        "names",
+        False,
+        f"a gVisor container does not find pypi.org: {wrong[-300:]}",
+        "let port 53 through this host's firewall, or name a server the containers can reach: "
+        f"`forge-host-worker run --dns ADDRESS`; see {GUIDE}",
+    )
+
+
+async def looked_up(docker: Docker, conf: Path, image: str) -> str | None:
+    """What went wrong when a container looked up a name on the build network (None: nothing)."""
+    found = await docker(
+        "run", "--rm", *hardened("1000:1000"), "--read-only", "--network", BUILD_NETWORK,
+        *resolv_mount(conf), "--pids-limit", "64", "--memory", "64m", image,
+        "nslookup", "pypi.org", timeout=300,
+    )  # fmt: skip
+    return None if found.code == 0 else found.tail()
 
 
 def is_root() -> bool:
@@ -177,7 +222,7 @@ async def doctor(
 ) -> list[Check]:
     """Every check of the host."""
     return [
-        *await docker_checks(docker, image, root),
+        *await docker_checks(docker, data, image, root),
         firewall_check(run, root),
         await caddy_check(admin, transport),
         *data_checks(data, min_free_gb),

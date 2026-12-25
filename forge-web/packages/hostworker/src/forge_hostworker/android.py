@@ -5,16 +5,19 @@ The unit tests run first; the release bundle is left in `outgoing` for the clien
 Forge Web, and nothing of the build stays on the host.
 """
 
-import asyncio
 import os
 import shutil
 import stat
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from forge_hostworker.build import SourceError, hand_over, unpack
 from forge_hostworker.docker import hardened
+from forge_hostworker.files import left_whole
+from forge_hostworker.finish import in_thread
 from forge_hostworker.firewall import BUILD_NETWORK
+from forge_hostworker.resolvconf import resolv_conf, resolv_mount
+from forge_hostworker.throwaway import job_label, run_throwaway, work_folder
+from forge_hostworker.unpack import unpack_for
 from forge_hostworker.wire import CheckState, HostJob, JobResult
 
 if TYPE_CHECKING:  # the runner calls this module, which only borrows its parts
@@ -33,7 +36,7 @@ def bundle_path(data_dir: Path, job_id: str) -> Path:
     return data_dir / "outgoing" / f"{job_id}.aab"
 
 
-def android_args(job: HostJob, folder: Path, user: str, network: str) -> list[str]:
+def android_args(job: HostJob, folder: Path, user: str, data_dir: Path) -> list[str]:
     """`docker run` for the Gradle build: tests, then the release bundle."""
     if job.android is None:
         raise ValueError("an android job says what to build with")
@@ -41,25 +44,26 @@ def android_args(job: HostJob, folder: Path, user: str, network: str) -> list[st
     return [
         "run", "--rm", *hardened(user), "--read-only",
         "--tmpfs", "/tmp:rw,exec,size=4096m",
-        "--network", network,
+        "--network", BUILD_NETWORK, *resolv_mount(resolv_conf(data_dir)),
         "--memory", MEMORY, "--cpus", CPUS, "--pids-limit", PIDS,
         "-v", f"{folder}:/app", "-w", "/app",
         "-e", "HOME=/tmp", "-e", "GRADLE_USER_HOME=/tmp/gradle",
         "--label", f"forge.app={job.app}", "--label", "forge.role=android",
+        *job_label(job.id),
         build.image,
         "./gradlew", "--no-daemon", f"-PversionCode={build.version_code}",
         f"-PversionName={build.version_name}", "testReleaseUnitTest", "bundleRelease",
     ]  # fmt: skip
 
 
-def take_bundle(folder: Path, target: Path) -> bool:
-    """Copy the release bundle out of the build's folder, if it is a plain file there. The
-    build's own code wrote that folder and this worker runs as root, so a link anywhere on the
-    way (which would send a file of the host instead) counts as no bundle."""
+def take_built(folder: Path, built: Path, target: Path) -> bool:
+    """Copy what a build made out of its folder, if it is a plain file there. The build's own
+    code wrote that folder and this worker runs as root, so a link anywhere on the way (which
+    would send a file of the host instead) counts as nothing built."""
     path = folder
     if path.is_symlink():
         return False
-    for part in BUNDLE.parts:
+    for part in built.parts:
         path = path / part
         if path.is_symlink():
             return False
@@ -78,28 +82,24 @@ def take_bundle(folder: Path, target: Path) -> bool:
 async def android_job(runner: "HostRunner", job: HostJob, source: Path) -> JobResult:
     """Build the bundle and leave it in `outgoing`; a failed build says why."""
     work = runner.data_dir / "android" / job.id
-    try:
-        await asyncio.to_thread(unpack, source, work)
+    target = bundle_path(runner.data_dir, job.id)
+    async with work_folder(runner.docker, job.id, work):
+        await unpack_for(source, work, runner.owner)
         folder = work / FOLDER
         if not (folder / "gradlew").is_file():
             return JobResult(ok=False, error="the product has no Android app (android/gradlew)",
                              hint="make one with `forge app new --android`")  # fmt: skip
-        if runner.owner is not None:
-            await asyncio.to_thread(hand_over, work, runner.owner)
-        await runner.ensure_build_network()
-        built = await runner.docker(*android_args(job, folder, runner.user, BUILD_NETWORK),
-                                    timeout=ANDROID_TIMEOUT_S)  # fmt: skip
+        await runner.networks.for_builds()
+        built = await run_throwaway(
+            runner.docker, job.id, *android_args(job, folder, runner.user, runner.data_dir),
+            timeout=ANDROID_TIMEOUT_S,
+        )  # fmt: skip
         if built.code != 0:
             return JobResult(ok=False, error="the Android build or its tests failed",
                              log_tail=built.tail())  # fmt: skip
-        target = bundle_path(runner.data_dir, job.id)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if not await asyncio.to_thread(take_bundle, folder, target):
-            return JobResult(ok=False, error="the build made no release bundle",
-                             log_tail=built.tail())  # fmt: skip
-    except SourceError as error:
-        return JobResult(ok=False, error=f"the source was refused: {error}")
-    finally:
-        await asyncio.to_thread(shutil.rmtree, work, True)
+        with left_whole(target):
+            if not await in_thread(take_built, folder, BUNDLE, target):
+                return JobResult(ok=False, error="the build made no release bundle",
+                                 log_tail=built.tail())  # fmt: skip
     made = CheckState(name="android", ok=True, detail=f"{target.stat().st_size} bytes")
     return JobResult(ok=True, checks=[made])

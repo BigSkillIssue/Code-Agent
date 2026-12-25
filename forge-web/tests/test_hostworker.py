@@ -9,6 +9,7 @@ import json
 import os
 import sys
 import tarfile
+from ipaddress import IPv4Address
 from pathlib import Path
 
 import httpx
@@ -29,6 +30,7 @@ from forge_hostworker.wire import (
     public_key,
     seal,
 )
+from hostworker_helpers import host_in
 
 
 async def test_a_release_runs_every_service_under_gvisor_hardened_and_limited(
@@ -51,7 +53,7 @@ async def test_a_release_runs_every_service_under_gvisor_hardened_and_limited(
         assert call[call.index("--network") + 1] == "forge-shop-staging"
     api = docker.env_files["forge-shop-staging-api-r1"]
     assert "PORT=8000\n" in api and "MAPS_KEY=s3cr3t\n" in api and "LOG_LEVEL=info\n" in api
-    assert "DATABASE_URL=postgresql://app:" in api and "@forge-shop-staging-db:5432/app" in api
+    assert "DATABASE_URL=postgresql://app:" in api and "@10.88.0.2:5432/app" in api  # the address
     web = next(c for c in apps if "forge.service=web" in c)
     assert web[web.index("-v") + 1].endswith(f"{os.sep}web{os.sep}dist:/srv:ro")
     assert not list((tmp_path / "host" / "tmp").iterdir())  # env files are gone again
@@ -136,8 +138,14 @@ async def test_one_network_and_one_database_per_app(tmp_path: Path) -> None:
             "create",
             "--driver",
             "bridge",
+            "--subnet",
+            "10.88.0.0/24",
+            "--ip-range",
+            "10.88.0.128/25",
             "--label",
             "forge.app=shop",
+            "--label",
+            "forge.database=10.88.0.2",
             "forge-shop-staging",
         ],
     ]
@@ -325,8 +333,8 @@ async def test_a_check_runs_migrations_and_tests_on_a_throwaway_database(tmp_pat
         assert call[call.index("--network") + 1] == network and "--runtime=runsc" in call
         assert "MAPS_KEY" not in " ".join(call)  # no secrets in a check
     for call, name in ((steps[0], "DATABASE_URL"), (steps[1], "TEST_DATABASE_URL")):
-        assert any(a.startswith(f"{name}=postgresql://app:") and f"@{network}-db:" in a
-                   for a in call)  # fmt: skip
+        [url] = [a for a in call if a.startswith(f"{name}=postgresql://app:")]
+        IPv4Address(host_in(url))  # gVisor cannot ask Docker's name server for the database
     assert ["network", "rm", network] in docker.calls  # nothing stays
     assert ["rm", "-f", f"{network}-db"] in docker.calls
     assert list((tmp_path / "host" / "checks").iterdir()) == []
@@ -377,14 +385,17 @@ async def test_migrations_run_once_and_the_release_uses_their_build(tmp_path: Pa
     assert migration[migration.index("--network") + 1] == "forge-shop-staging"
     assert "--read-only" in migration and any(a.endswith(":/app:ro") for a in migration)
     [env] = docker.once_env_files
-    assert "DATABASE_URL=postgresql://app:" in env and "@forge-shop-staging-db:5432" in env
+    assert "DATABASE_URL=postgresql://app:" in env and "@10.88.0.2:5432/app" in env
     assert "s3cr3t" not in env  # migrations get no secrets
     builds = len([c for c in docker.runs() if "forge.role=build" in c])
     assert (await runner.run(release_job(), source, {"MAPS_KEY": "s3cr3t"})).ok
     assert len([c for c in docker.runs() if "forge.role=build" in c]) == builds  # not again
     assert len([c for c in docker.runs() if "forge.role=migrate" in c]) == 1
+    # Another source is built anew. Not over the live release 1: its containers mount that folder.
+    assert (await runner.run(job_of("migrate", 2), source, {})).ok
+    builds = len([c for c in docker.runs() if "forge.role=build" in c])
     other = tarball(tmp_path / "o.tgz", {"server/app/extra.py": b"x = 1\n"})
-    assert (await runner.run(release_job(), other, {})).ok  # another source: built anew
+    assert (await runner.run(release_job(2), other, {})).ok
     assert len([c for c in docker.runs() if "forge.role=build" in c]) > builds
 
 

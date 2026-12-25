@@ -8,6 +8,7 @@
     forge-host-worker run --server URL --data DIR [--token-file FILE] [--slots N] [--docker PATH]
                           [--apps-domain DOMAIN --legal-base URL]   (with Caddy as the edge)
                           [--wg-config /etc/wireguard/forge0.conf]  (Forge's WireGuard network)
+                          [--dns ADDRESS ...]   (the containers' name servers; default: the host's)
 
 The token comes from --token-file (default DIR/token, where `join` writes it) or
 FORGE_HOST_TOKEN; without `join`, the admin makes it in Forge Web and registers the public key.
@@ -35,6 +36,7 @@ from forge_hostworker.doctor import TEST_IMAGE, doctor, is_root, report
 from forge_hostworker.downloads import DOWNLOADS, Downloads
 from forge_hostworker.edge import CADDY_DATA, Edge
 from forge_hostworker.mesh import CONFIG, WG_KEY, MeshNode
+from forge_hostworker.resolvconf import name_servers, write_resolv_conf
 from forge_hostworker.runner import HostRunner, default_user
 from forge_hostworker.wire import (
     JOIN_PREFIX,
@@ -69,31 +71,7 @@ def main(argv: list[str] | None = None) -> int:
     wall = commands.add_parser("firewall", help="the rules for app containers")
     wall.add_argument("--apply", action="store_true", help="load them (as root)")
     wall.add_argument("--allow", action="append", default=[], help="an address apps may reach")
-    run = commands.add_parser("run", help="take jobs from the server")
-    run.add_argument("--server", required=True, help="Forge Web's URL, https://...")
-    run.add_argument("--data", type=Path, required=True, help="where releases and keys live")
-    run.add_argument("--token-file", type=Path)
-    run.add_argument("--slots", type=int, default=2)
-    run.add_argument(
-        "--devices",
-        action="store_true",
-        help="run Android emulators for Forge's agent (needs /dev/kvm)",
-    )
-    run.add_argument("--docker", default="docker")
-    run.add_argument(
-        "--blob-quota-gb",
-        type=float,
-        default=0,
-        help="storage role: blobs take at most this much (0: keep 10%% disk free)",
-    )
-    run.add_argument("--apps-domain", help="apps answer at <app>.DOMAIN (Caddy is the edge)")
-    run.add_argument("--legal-base", help="Forge Web's legal pages, https://forge.../legal")
-    run.add_argument("--caddy-data", type=Path, default=CADDY_DATA,
-                     help="Caddy's storage, to remove deleted apps' certificates")  # fmt: skip
-    run.add_argument("--downloads", type=Path, default=DOWNLOADS,
-                     help="where the Windows apps' downloads go (Caddy must read it)")  # fmt: skip
-    run.add_argument("--wg-config", type=Path, default=CONFIG,
-                     help="the wg-quick file of Forge's network (forge0.conf)")  # fmt: skip
+    add_run(commands)
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     if args.command == "join":
@@ -132,6 +110,38 @@ def add_join(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") ->
     joining.add_argument("--code", required=True, help="the join code, fjn_...")
     joining.add_argument("--data", type=Path, required=True, help="where releases and keys live")
     joining.add_argument("--endpoint", help="where the other servers reach this one, IP:PORT")
+
+
+def add_run(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
+    """The `run` command's arguments."""
+    run = commands.add_parser("run", help="take jobs from the server")
+    run.add_argument("--server", required=True, help="Forge Web's URL, https://...")
+    run.add_argument("--data", type=Path, required=True, help="where releases and keys live")
+    run.add_argument("--token-file", type=Path)
+    run.add_argument("--slots", type=int, default=2)
+    run.add_argument(
+        "--devices",
+        action="store_true",
+        help="run Android emulators for Forge's agent (needs /dev/kvm)",
+    )
+    run.add_argument("--docker", default="docker")
+    run.add_argument(
+        "--blob-quota-gb",
+        type=float,
+        default=0,
+        help="storage role: blobs take at most this much (0: keep 10%% disk free)",
+    )
+    run.add_argument("--apps-domain", help="apps answer at <app>.DOMAIN (Caddy is the edge)")
+    run.add_argument("--legal-base", help="Forge Web's legal pages, https://forge.../legal")
+    run.add_argument("--caddy-data", type=Path, default=CADDY_DATA,
+                     help="Caddy's storage, to remove deleted apps' certificates")  # fmt: skip
+    run.add_argument("--downloads", type=Path, default=DOWNLOADS,
+                     help="where the Windows apps' downloads go (Caddy must read it)")  # fmt: skip
+    run.add_argument("--wg-config", type=Path, default=CONFIG,
+                     help="the wg-quick file of Forge's network (forge0.conf)")  # fmt: skip
+    run.add_argument("--dns", action="append", default=[], metavar="ADDRESS",
+                     help="a name server for the containers, a public IPv4 address (repeatable, "
+                     "at most 3; default: the host's own)")  # fmt: skip
 
 
 def make_key(data: Path) -> int:
@@ -256,30 +266,42 @@ def read_token(args: argparse.Namespace) -> str:
     return token or os.environ.get("FORGE_HOST_TOKEN", "").strip()
 
 
+async def ready_runner(args: argparse.Namespace, servers: list[str]) -> HostRunner:
+    """Check Docker, write the containers' resolv.conf and remove what a crash left: a runner
+    ready for its first job (HostError: this host cannot run apps)."""
+    docker, user = DockerCli(args.docker), default_user()
+    await require_runsc(docker)
+    owner = await container_owner(docker, user, is_root())
+    try:
+        write_resolv_conf(args.data, servers)
+    except OSError as error:
+        raise HostError(f"the containers' resolv.conf cannot be written: {error}") from error
+    runner = HostRunner(docker, args.data, user=user, owner=owner)
+    await runner.clean_up()  # before the first job, or it would remove what that one has made
+    return runner
+
+
 async def serve(args: argparse.Namespace) -> int:
     """Check the host, then take jobs until a signal stops the worker."""
+    try:
+        servers = name_servers(args.dns)
+    except ValueError as error:
+        return failed(str(error))
     token = read_token(args)
     if not token.startswith(TOKEN_PREFIX):
-        print(
-            f"error: no host token (it starts with {TOKEN_PREFIX}); make one in Forge Web's "
-            "admin pages and put it into --token-file or FORGE_HOST_TOKEN",
-            file=sys.stderr,
-        )
-        return 2
+        return failed(f"no host token (it starts with {TOKEN_PREFIX}); make one in Forge Web's "
+                      "admin pages and put it into --token-file or FORGE_HOST_TOKEN")  # fmt: skip
     if not (args.data / KEY).is_file():
-        print(
-            "error: no host key; run `forge-host-worker keygen --data ...` first", file=sys.stderr
-        )
-        return 2
-    docker = DockerCli(args.docker)
-    user = default_user()
+        return failed("no host key; run `forge-host-worker keygen --data ...` first")
     try:
-        await require_runsc(docker)
-        owner = await container_owner(docker, user, is_root())
+        runner = await ready_runner(args, servers)
     except HostError as error:
-        print(f"error: {error}\nhint: {error.hint}", file=sys.stderr)
-        return 2
-    runner = HostRunner(docker, args.data, user=user, owner=owner)
+        return failed(f"{error}\nhint: {error.hint}" if error.hint else str(error))
+    return await take_jobs(args, token, runner)
+
+
+async def take_jobs(args: argparse.Namespace, token: str, runner: HostRunner) -> int:
+    """Take jobs, and keep Caddy's configuration, until a signal stops the worker."""
     client = HostClient(
         args.server,
         token,
@@ -297,8 +319,10 @@ async def serve(args: argparse.Namespace) -> int:
     if args.apps_domain is None:
         await client.serve(stop)
         return 0
-    edge = Edge(runner, docker, args.apps_domain, args.legal_base, certificates=args.caddy_data,
-                downloads=Downloads(client.http, args.downloads))  # fmt: skip
+    edge = Edge(
+        runner, runner.docker, args.apps_domain, args.legal_base,
+        certificates=args.caddy_data, downloads=Downloads(client.http, args.downloads),
+    )  # fmt: skip
     runner.on_change = edge.changed
     ask = await edge.serve_ask()
     try:

@@ -13,18 +13,22 @@ import asyncio
 import os
 import re
 import shlex
-import shutil
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from forge_hostworker.android import FOLDER
-from forge_hostworker.build import SourceError, hand_over, unpack
+from forge_hostworker.android import FOLDER, take_built
+from forge_hostworker.containers import remove_containers
 from forge_hostworker.device_wire import DeviceAction, DeviceAnswer, DeviceOffer
-from forge_hostworker.docker import DockerResult, hardened
+from forge_hostworker.docker import DockerResult, HostError, hardened
+from forge_hostworker.files import fresh_folder, remove_tree
+from forge_hostworker.finish import attempt, in_thread, tidy
 from forge_hostworker.firewall import BUILD_NETWORK
+from forge_hostworker.resolvconf import resolv_conf, resolv_mount
 from forge_hostworker.screens import encoded, png_size
+from forge_hostworker.throwaway import job_label, run_throwaway
+from forge_hostworker.unpack import SourceError, unpack_for
 
 if TYPE_CHECKING:
     from forge_hostworker.runner import HostRunner
@@ -34,6 +38,7 @@ APK = Path("app/build/outputs/apk/debug/app-debug.apk")
 BUILD_TIMEOUT_S = 1800
 BOOT_TIMEOUT_S = 600
 ADB_TIMEOUT_S = 60
+REMOVE_S = 60
 SETTLE_S = 0.8  # the screen after an action, once animations have run
 MEMORY, CPUS, PIDS = "4g", "4", "2048"
 KEYCODES = {"back": "4", "home": "3", "enter": "66", "tab": "61", "escape": "111",
@@ -148,26 +153,27 @@ class AndroidDevice:
 
     async def build(self, source: Path) -> Path:
         """The debug APK of the packed source, built in gVisor without secrets."""
-        await asyncio.to_thread(shutil.rmtree, self.work, True)  # nothing of an earlier try
+        await in_thread(fresh_folder, self.work)  # nothing of an earlier try
+        folder = self.work / "src" / FOLDER
         try:
-            await asyncio.to_thread(unpack, source, self.work / "src")
+            await unpack_for(source, self.work / "src", self.runner.owner)
+            if not (folder / "gradlew").is_file():
+                raise DeviceProblem("the product has no Android app (android/gradlew)")
+            await self.runner.networks.for_builds()
         except SourceError as error:
             raise DeviceProblem(f"the source was refused: {error}") from error
-        folder = self.work / "src" / FOLDER
-        if not (folder / "gradlew").is_file():
-            raise DeviceProblem("the product has no Android app (android/gradlew)")
-        if self.runner.owner is not None:
-            await asyncio.to_thread(hand_over, self.work, self.runner.owner)
-        await self.runner.ensure_build_network()
-        built = await self.runner.docker(*self.build_args(folder), timeout=BUILD_TIMEOUT_S)
+        except HostError as error:
+            raise DeviceProblem(str(error), error.hint) from error
+        built = await run_throwaway(self.runner.docker, self.offer.id, *self.build_args(folder),
+                                    timeout=BUILD_TIMEOUT_S)  # fmt: skip
         if built.code != 0:
             raise DeviceProblem("the Android debug build failed:\n" + built.tail()[-3000:])
         target = self.work / "apk" / "app-debug.apk"
         target.parent.mkdir(parents=True, exist_ok=True)
-        apk = folder / APK
-        if apk.is_symlink() or not apk.is_file():
+        if not await in_thread(take_built, folder, APK, target):
             raise DeviceProblem("the build made no debug APK")
-        await asyncio.to_thread(shutil.copyfile, apk, target)
+        for path, mode in ((target.parent, 0o755), (target, 0o644)):
+            path.chmod(mode)  # the emulator's user reads both, whatever the worker's umask
         return target
 
     def build_args(self, folder: Path) -> list[str]:
@@ -175,10 +181,12 @@ class AndroidDevice:
         return [
             "run", "--rm", *hardened(self.runner.user), "--read-only",
             "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", BUILD_NETWORK,
+            *resolv_mount(resolv_conf(self.runner.data_dir)),
             "--memory", "6g", "--cpus", CPUS, "--pids-limit", "4096",
             "-v", f"{folder}:/app", "-w", "/app",
             "-e", "HOME=/tmp", "-e", "GRADLE_USER_HOME=/tmp/gradle",
             "--label", f"forge.app={self.offer.app}", "--label", "forge.role=device-build",
+            *job_label(self.offer.id),
             self.offer.build_image, "./gradlew", "--no-daemon", "assembleDebug",
         ]  # fmt: skip
 
@@ -193,7 +201,7 @@ class AndroidDevice:
             "--network", BUILD_NETWORK, "--memory", MEMORY, "--cpus", CPUS, "--pids-limit", PIDS,
             "-v", f"{apk_dir}:/apk:ro",
             "--label", f"forge.app={self.offer.app}", "--label", "forge.role=device",
-            self.offer.device_image,
+            *job_label(self.offer.id), self.offer.device_image,
         ]  # fmt: skip
 
     async def boot(self, apk_dir: Path) -> None:
@@ -293,6 +301,12 @@ class AndroidDevice:
                             height=self.size[1])  # fmt: skip
 
     async def close(self) -> None:
-        """Stop the emulator and forget the session's files."""
-        await self.runner.docker("rm", "-f", self.name, timeout=60)
-        await asyncio.to_thread(shutil.rmtree, self.work, True)
+        """Stop the emulator and forget the session's files, also when the worker ends."""
+        await tidy("a device session's work stays", self.remove(), limit_s=None)
+
+    async def remove(self) -> None:
+        """The emulator first, since it mounts the folder."""
+        emulator = remove_containers(self.runner.docker, [self.name])
+        await attempt("an emulator stays", emulator, REMOVE_S)
+        await attempt("a device session's folder stays",
+                      in_thread(remove_tree, self.work), limit_s=None)  # fmt: skip

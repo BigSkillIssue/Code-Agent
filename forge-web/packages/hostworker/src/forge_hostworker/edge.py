@@ -27,7 +27,9 @@ import httpx
 from forge_hostworker.docker import Docker
 from forge_hostworker.downloads import MANIFEST, Downloads
 from forge_hostworker.lifecycle import saved_domains
-from forge_hostworker.runner import HostRunner, network, service_container
+from forge_hostworker.networks import network
+from forge_hostworker.runner import HostRunner
+from forge_hostworker.service import service_container
 from forge_hostworker.wire import DeployPlan, app_host
 
 LEGAL_PATHS = ("/impressum", "/datenschutz", "/melden", "/downloads")

@@ -3,20 +3,33 @@ anyone is asked to approve, the host builds the commit itself (with its dev depe
 the build network) and runs every service's migrations and tests against a throwaway
 PostgreSQL, on a throwaway network that reaches nothing else. Nothing of it stays."""
 
-import asyncio
 import secrets
-import shutil
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from forge_hostworker.build import build_release, hand_over, unpack
-from forge_hostworker.docker import Docker, hardened
+from forge_hostworker.build import build_release
+from forge_hostworker.docker import hardened
+from forge_hostworker.networks import internal_network
 from forge_hostworker.postgres import throwaway_database
-from forge_hostworker.wire import CheckState, DeployPlan, JobResult, ServicePlan
+from forge_hostworker.service import check_mount
+from forge_hostworker.throwaway import job_label, run_throwaway, work_folder
+from forge_hostworker.unpack import unpack_for
+from forge_hostworker.wire import (
+    MAX_LOG_CHARS,
+    CheckState,
+    DeployPlan,
+    JobResult,
+    ServicePlan,
+)
+
+if TYPE_CHECKING:  # the runner imports this module
+    from forge_hostworker.runner import HostRunner
 
 PATH = ":".join(("/app/.venv/bin", "/app/node_modules/.bin", "/usr/local/sbin", "/usr/local/bin",
                  "/usr/sbin", "/usr/bin", "/sbin", "/bin"))  # fmt: skip
 STEP_TIMEOUT_S = 1800
 DETAIL_CHARS = 1500
+ROLE = "check"  # tells a check's steps from its database
 
 
 def with_dev_builds(plan: DeployPlan) -> DeployPlan:
@@ -29,8 +42,9 @@ def with_dev_builds(plan: DeployPlan) -> DeployPlan:
 
 
 def step_args(plan: DeployPlan, service: ServicePlan, folder: Path, network: str, url: str,
-              user: str) -> list[str]:  # fmt: skip
-    """`docker run` for one migration or test run of a check."""
+              user: str, job_id: str) -> list[str]:  # fmt: skip
+    """`docker run` for one migration or test run of a check. The settings go in as arguments:
+    none is a secret, and the database they name lives as long as the check."""
     env = {**service.env, "PORT": str(service.port), "PATH": PATH, "HOME": "/tmp"}
     env |= {"DATABASE_URL": url, "TEST_DATABASE_URL": url} if url else {}  # as `forge app check`
     return [
@@ -38,61 +52,56 @@ def step_args(plan: DeployPlan, service: ServicePlan, folder: Path, network: str
         "--tmpfs", "/data:rw,size=256m", "--network", network, "--memory", "2048m",
         "--cpus", "2", "--pids-limit", "1024", "-v", f"{folder / service.root}:/app", "-w", "/app",
         *[arg for key, value in env.items() for arg in ("-e", f"{key}={value}")],
-        "--label", f"forge.app={plan.app}", "--label", "forge.role=check", service.image,
+        "--label", f"forge.app={plan.app}", "--label", f"forge.role={ROLE}", *job_label(job_id),
+        service.image,
     ]  # fmt: skip
 
 
-class Check:
-    """One check job: its folder, network and database, all removed at the end."""
-
-    def __init__(self, docker: Docker, root: Path, user: str, owner: tuple[int, int] | None):
-        token = secrets.token_hex(6)
-        self.docker, self.user, self.owner = docker, user, owner
-        self.folder = root / "checks" / token
-        self.network = f"forge-check-{token}"
-        self.database = f"forge-check-{token}-db"
-
-    async def run(self, plan: DeployPlan, source: Path) -> JobResult:
-        """Build, then migrations and tests of every service."""
-        try:
-            return await self.checked(plan, source)
-        finally:
-            await self.docker("rm", "-f", self.database)
-            await self.docker("network", "rm", self.network)
-            await asyncio.to_thread(shutil.rmtree, self.folder, True)
-
-    async def checked(self, plan: DeployPlan, source: Path) -> JobResult:
-        await asyncio.to_thread(unpack, source, self.folder)
-        if self.owner is not None:
-            await asyncio.to_thread(hand_over, self.folder, self.owner)
-        failed = await build_release(self.docker, with_dev_builds(plan), self.folder, self.user)
+async def check_job(runner: "HostRunner", job_id: str, plan: DeployPlan, source: Path) -> JobResult:
+    """Build the release in a folder of its own, then the migrations and tests of every service."""
+    await runner.networks.for_builds()
+    token = secrets.token_hex(6)
+    network, folder = f"forge-check-{token}", runner.data_dir / "checks" / token
+    async with work_folder(runner.docker, job_id, folder, network):
+        await unpack_for(source, folder, runner.owner)
+        failed = await build_release(
+            runner.docker, job_id, with_dev_builds(plan), folder, runner.user, runner.data_dir
+        )
         if failed is not None:
             service, output = failed
             state = CheckState(name=f"{service.name}: build", ok=False,
                                detail=output.tail()[-DETAIL_CHARS:])  # fmt: skip
             return JobResult(ok=False, checks=[state], log_tail=output.tail(),
                              error=f"the build of {service.name} failed")  # fmt: skip
-        await self.docker("network", "create", "--internal", "--label", f"forge.app={plan.app}",
-                          self.network)  # fmt: skip
+        await internal_network(runner.docker, job_id, plan.app, network)
         url = ""
         if plan.database:
-            url = await throwaway_database(self.docker, self.database, self.network, plan.app,
-                                           self.folder.parent)  # fmt: skip
-        return await self.steps(plan, url)
+            url = await throwaway_database(
+                runner.docker, runner.data_dir, job_id, network, plan.app
+            )
+        return await check_steps(runner, job_id, plan, folder, network, url)
 
-    async def steps(self, plan: DeployPlan, url: str) -> JobResult:
-        states: list[CheckState] = []
-        logs: list[str] = []
-        for service in plan.services:
-            for label, command in (("migrations", service.migrate), ("tests", service.test)):
-                if not command or (label == "migrations" and not url):
-                    continue
-                args = step_args(plan, service, self.folder, self.network, url, self.user)
-                done = await self.docker(*args, *command, timeout=STEP_TIMEOUT_S)
-                tail = done.tail()
-                states.append(CheckState(name=f"{service.name}: {label}", ok=done.code == 0,
-                                         detail=tail[-DETAIL_CHARS:]))  # fmt: skip
-                logs.append(f"--- {service.name}: {label}\n{tail[-6000:]}")
-        failing = [state.name for state in states if not state.ok]
-        return JobResult(ok=not failing, checks=states, log_tail="\n".join(logs)[-20_000:],
-                         error=f"failed: {', '.join(failing)}" if failing else "")  # fmt: skip
+
+async def check_steps(runner: "HostRunner", job_id: str, plan: DeployPlan, folder: Path,
+                      network: str, url: str) -> JobResult:  # fmt: skip
+    """Every service's migrations (only with a database) and tests. A failed step does not stop
+    the next one: people see everything that is wrong at once."""
+    states: list[CheckState] = []
+    logs: list[str] = []
+    for service in plan.services:
+        for label, command in (("migrations", service.migrate), ("tests", service.test)):
+            if not command or (label == "migrations" and not url):
+                continue
+            # Before every step: the one before may write the folder, and put a link there.
+            check_mount(service, folder, service.root)
+            args = step_args(plan, service, folder, network, url, runner.user, job_id)
+            # Only the steps' containers go when one fails; the next step needs the database.
+            done = await run_throwaway(runner.docker, job_id, *args, *command,
+                                       timeout=STEP_TIMEOUT_S, role=ROLE)  # fmt: skip
+            tail = done.tail()
+            states.append(CheckState(name=f"{service.name}: {label}", ok=done.code == 0,
+                                     detail=tail[-DETAIL_CHARS:]))  # fmt: skip
+            logs.append(f"--- {service.name}: {label}\n{tail[-6000:]}")
+    failing = [state.name for state in states if not state.ok]
+    return JobResult(ok=not failing, checks=states, log_tail="\n".join(logs)[-MAX_LOG_CHARS:],
+                     error=f"failed: {', '.join(failing)}" if failing else "")  # fmt: skip

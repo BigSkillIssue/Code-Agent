@@ -6,18 +6,26 @@ The key is the app's own (32 bytes), made and kept by Forge Web and sealed to th
 job. The file format (`encrypt_file`, `decrypt_chunks`) is in `wire`, since Forge Web reads it too.
 """
 
-import asyncio
 import base64
 import binascii
 import secrets
-import shutil
 import tarfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from forge_hostworker.docker import Docker, HostError
-from forge_hostworker.postgres import container, throwaway_database, wait_ready
+from forge_hostworker.docker import Docker, HostError, docker_error
+from forge_hostworker.files import left_whole
+from forge_hostworker.finish import in_thread
+from forge_hostworker.networks import internal_network
+from forge_hostworker.postgres import (
+    DUMP_TIMEOUT_S,
+    container,
+    pg_dump,
+    throwaway_database,
+    wait_ready,
+)
 from forge_hostworker.storage import files_volume
+from forge_hostworker.throwaway import job_label, run_throwaway, work_folder
 from forge_hostworker.wire import (
     BackupError,
     CheckState,
@@ -31,74 +39,70 @@ if TYPE_CHECKING:  # the runner imports this module
     from forge_hostworker.runner import HostRunner
 
 KEY_SECRET = "BACKUP_KEY"  # the app's backup key (base64), sealed to the host like a secret
-DUMP_TIMEOUT_S = 3600
 
 
-async def make_archive(docker: Docker, app: str, environment: str, folder: Path, work: Path,
-                       image: str, key: bytes) -> Path:  # fmt: skip
+async def make_archive(docker: Docker, job: HostJob, work: Path, image: str,
+                       key: bytes) -> Path:  # fmt: skip
     """The app's database and files packed and encrypted in `work`; the encrypted file."""
-    work.mkdir(parents=True, exist_ok=True)
-    name = container(app, environment)
+    name = container(job.app, job.environment)
     state = await docker("container", "inspect", "-f", "{{.State.Running}}", name)
     if state.code != 0:
         raise HostError("the app has no database on this host", hint="nothing to back up")
     await wait_ready(docker, name)
     dump, files = work / "db.dump", work / "files.tar"
-    dumped = await docker("exec", name, "pg_dump", "-U", "app", "-d", "app", "-Fc",
-                          timeout=DUMP_TIMEOUT_S, out=dump)  # fmt: skip
-    if dumped.code != 0:
-        raise HostError(f"pg_dump failed: {dumped.tail()[-500:]}", hint=f"see `docker logs {name}`")
-    await pack_files(docker, app, environment, image, files)
-    packed = work / "backup.tar"
-    with tarfile.open(packed, "w") as tar:
-        tar.add(dump, "db.dump")
-        tar.add(files, "files.tar")
+    await pg_dump(docker, name, dump)
+    await pack_files(docker, job, image, files)
     sealed = work / "backup.fbk"
-    encrypt_file(key, packed, sealed)
-    for plain in (dump, files, packed):
-        plain.unlink(missing_ok=True)  # nothing readable stays behind
+    await in_thread(seal, key, (dump, files), sealed)
     return sealed
 
 
-async def pack_files(docker: Docker, app: str, environment: str, image: str, target: Path) -> None:
+def seal(key: bytes, parts: tuple[Path, ...], sealed: Path) -> None:
+    """Pack the parts and encrypt them; nothing readable stays behind."""
+    packed = sealed.with_name("backup.tar")
+    with tarfile.open(packed, "w") as tar:
+        for part in parts:
+            tar.add(part, part.name)
+    encrypt_file(key, packed, sealed)
+    for plain in (*parts, packed):
+        plain.unlink(missing_ok=True)
+
+
+async def pack_files(docker: Docker, job: HostJob, image: str, target: Path) -> None:
     """The app's files volume as a tar (an empty tar when the app keeps no files)."""
-    volume = files_volume(app, environment)
+    volume = files_volume(job.app, job.environment)
     if (await docker("volume", "inspect", volume)).code != 0:
         with tarfile.open(target, "w"):
             return
-    packed = await docker(
-        "run", "--rm", "--runtime=runsc", "--cap-drop", "ALL", "--network", "none",
-        "--security-opt", "no-new-privileges", "-v", f"{volume}:/data:ro", image,
-        "tar", "-C", "/data", "-cf", "-", ".", timeout=DUMP_TIMEOUT_S, out=target,
+    packed = await run_throwaway(
+        docker, job.id, "run", "--rm", "--runtime=runsc", "--cap-drop", "ALL", "--network", "none",
+        "--security-opt", "no-new-privileges", "-v", f"{volume}:/data:ro", *job_label(job.id),
+        image, "tar", "-C", "/data", "-cf", "-", ".", timeout=DUMP_TIMEOUT_S, out=target,
     )  # fmt: skip
     if packed.code != 0:
-        raise HostError(f"the app's files could not be packed: {packed.tail()[-300:]}",
-                        hint="see the Docker daemon's log")  # fmt: skip
+        raise docker_error("the app's files could not be packed", packed)
 
 
-async def restore_drill(docker: Docker, app: str, source: Path, work: Path,
-                        key: bytes) -> JobResult:  # fmt: skip
-    """Open the backup and restore its database into a throwaway PostgreSQL: it can be read."""
-    token = secrets.token_hex(6)
-    network, database = f"forge-drill-{token}", f"forge-drill-{token}-db"
-    work.mkdir(parents=True, exist_ok=True)
+def take_dump(key: bytes, source: Path, work: Path) -> int:
+    """Open the backup and write its database's dump into `work`; how many files it holds."""
+    plain = work / "backup.tar"
     try:
-        plain = work / "backup.tar"
-        try:
-            decrypt_file(key, source, plain)
-        except BackupError as err:
-            return JobResult(ok=False, error=str(err))
+        decrypt_file(key, source, plain)
+    except BackupError as error:
+        raise HostError(str(error)) from error
+    try:
         with tarfile.open(plain) as tar:
             names = set(tar.getnames())
             if "db.dump" not in names:
-                return JobResult(ok=False, error="the backup holds no database")
+                raise HostError("the backup holds no database")
             tar.extract("db.dump", work, filter="data")
             kept = count_files(tar) if "files.tar" in names else 0
-        return await restored(docker, app, work, network, database, kept)
-    finally:
-        await docker("rm", "-f", database)
-        await docker("network", "rm", network)
-        shutil.rmtree(work, ignore_errors=True)
+    except tarfile.TarError as error:
+        raise HostError("the backup cannot be read as an archive") from error
+    # Under userns-remap the database's root is another user than the worker; the folder around
+    # it (0700) keeps everybody else out.
+    (work / "db.dump").chmod(0o644)
+    return kept
 
 
 def count_files(tar: tarfile.TarFile) -> int:
@@ -110,12 +114,13 @@ def count_files(tar: tarfile.TarFile) -> int:
         return sum(1 for _ in inner)
 
 
-async def restored(docker: Docker, app: str, work: Path, network: str, database: str,
+async def restored(docker: Docker, job: HostJob, data_dir: Path, work: Path, network: str,
                    kept: int) -> JobResult:  # fmt: skip
-    """pg_restore into the throwaway database, then count what came back."""
-    await docker("network", "create", "--internal", "--label", f"forge.app={app}", network)
-    await throwaway_database(docker, database, network, app, work,
+    """pg_restore into a throwaway database, then count what came back."""
+    await internal_network(docker, job.id, job.app, network)
+    await throwaway_database(docker, data_dir, job.id, network, job.app,
                              mounts=(f"{work / 'db.dump'}:/restore/db.dump:ro",))  # fmt: skip
+    database = f"{network}-db"
     done = await docker("exec", database, "pg_restore", "--no-owner", "-U", "app", "-d", "app",
                         "/restore/db.dump", timeout=DUMP_TIMEOUT_S)  # fmt: skip
     if done.code != 0:
@@ -151,16 +156,14 @@ async def archive_job(runner: "HostRunner", job: HostJob, values: dict[str, str]
     plan = runner.saved_plan(job.app, job.environment, live)
     if plan is None:
         return JobResult(ok=False, error="the app has no live release on this host")
-    work = runner.data_dir / "archives" / job.id
-    try:
-        sealed = await make_archive(runner.docker, job.app, job.environment,
-                                    runner.folder(job.app, job.environment), work,
-                                    plan.services[0].image, backup_key(values))  # fmt: skip
-        target = outgoing(runner.data_dir, job.id)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        await asyncio.to_thread(sealed.replace, target)
-    finally:
-        await asyncio.to_thread(shutil.rmtree, work, True)
+    key = backup_key(values)
+    target = outgoing(runner.data_dir, job.id)
+    with left_whole(target):
+        async with work_folder(
+            runner.docker, job.id, runner.data_dir / "archives" / job.id
+        ) as work:
+            sealed = await make_archive(runner.docker, job, work, plan.services[0].image, key)
+            sealed.replace(target)
     packed = CheckState(name="archive", ok=True, detail=f"{target.stat().st_size} bytes")
     return JobResult(ok=True, release=live or 0, checks=[packed])
 
@@ -168,6 +171,10 @@ async def archive_job(runner: "HostRunner", job: HostJob, values: dict[str, str]
 async def drill_job(
     runner: "HostRunner", job: HostJob, source: Path, values: dict[str, str]
 ) -> JobResult:
-    """Restore the backup (the job's source) into a throwaway database."""
-    work = runner.data_dir / "drills" / job.id
-    return await restore_drill(runner.docker, job.app, source, work, backup_key(values))
+    """Restore the backup (the job's source) into a throwaway database: it can be read back."""
+    key, network = backup_key(values), f"forge-drill-{secrets.token_hex(6)}"
+    folder = runner.data_dir / "drills" / job.id
+    async with work_folder(runner.docker, job.id, folder, network) as work:
+        # Whatever is wrong with the backup itself is found before a container starts.
+        kept = await in_thread(take_dump, key, source, work)
+        return await restored(runner.docker, job, runner.data_dir, work, network, kept)
