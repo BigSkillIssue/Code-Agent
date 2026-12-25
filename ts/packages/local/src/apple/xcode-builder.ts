@@ -23,11 +23,10 @@ import {
   GENERIC,
   imagePart,
   listArgv,
+  ownCopy,
   PRODUCTS,
   parseBuild,
   parseToolJson,
-  pyHead,
-  pyLastLines,
   pyStrip,
   releaseArgv,
   SIMCTL_LIST_ARGV,
@@ -43,10 +42,20 @@ import { closeFd } from "../runtime/fd.js";
 import { forgeHome } from "../runtime/forge-home.js";
 import { stopTree } from "../runtime/process-tree.js";
 import { findProject, isFile, namesWithEnding, PROJECT_SPEC } from "./apple-project.js";
-import { clearPlace, openAnew, readLog, readPicture } from "./data-files.js";
-import { endWithin, pause, type RunOptions, type RunResult, runTool, toolEnv } from "./run-tool.js";
+import { clearApps, clearPlace, openAnew, readLog, readPicture } from "./data-files.js";
+import {
+  endWithin,
+  expectSuccess,
+  lastLine,
+  pause,
+  type RunOptions,
+  type RunResult,
+  runTool,
+  toolEnv,
+} from "./run-tool.js";
+import { Simulators } from "./simulators.js";
+import { StepQueue } from "./step-queue.js";
 
-const BOOT_TIMEOUT_S = 600; // a cold simulator on a busy Mac
 const INSTALL_TIMEOUT_S = 300;
 const CAMERA_TIMEOUT_S = 60;
 const APP_GRACE_MS = 10_000; // for the Mac app to quit by itself
@@ -63,14 +72,18 @@ export interface XcodeBuilderOptions {
   env?: Readonly<Record<string, string>>;
 }
 
-/** Builds the project at `root` with the Xcode of this Mac. */
+/**
+ * Builds the project at `root` with the Xcode of this Mac. `build`, `releaseArchive`, `screenshot` and `close` run
+ * one after the other, in the order of the calls.
+ */
 export class XcodeBuilder implements AppleReleaseBuilder {
   /** The folder of everything the builder makes. */
   readonly data: string;
   private readonly launchWaitS: number;
   private readonly signal: AbortSignal | undefined;
   private readonly env: Readonly<Record<string, string>>;
-  private booted: string[] = []; // simulators this builder started
+  private readonly steps = new StepQueue();
+  private readonly simulators: Simulators;
 
   /** A builder for the project at `root`; nothing runs yet. */
   constructor(
@@ -84,21 +97,12 @@ export class XcodeBuilder implements AppleReleaseBuilder {
     this.launchWaitS = options.launchWaitS ?? 4;
     this.signal = options.signal;
     this.env = options.env ?? {};
+    this.simulators = new Simulators((argv, timeoutS, how) => this.run(argv, timeoutS, how), this.signal);
   }
 
   /** Build, test or archive for one platform. */
   async build(platform: ApplePlatform, action: AppleAction, scheme?: string): Promise<AppleBuildResult> {
-    const target = await this.target(platform, scheme);
-    if (action === "archive") {
-      const archive = this.archivePath(archiveName(target.scheme, platform));
-      return this.archive(platform, target, archiveArgv(target, platform, archive), archive);
-    }
-    const destination =
-      action === "test" && platform !== "macos"
-        ? simulatorDestination(platform, (await this.device(platform)).udid)
-        : GENERIC[platform];
-    const { code, output } = await this.run(buildArgv(target, destination, action), this.cfg.timeout_s);
-    return parseBuild(output, code === 0, platform, action, target.scheme, "");
+    return this.steps.run(() => this.buildNow(platform, action, scheme), this.signal);
   }
 
   /**
@@ -110,51 +114,20 @@ export class XcodeBuilder implements AppleReleaseBuilder {
     buildNumber: number,
     scheme?: string,
   ): Promise<AppleBuildResult> {
-    const target = await this.target(platform, scheme);
-    const archive = this.archivePath(archiveName(target.scheme, platform, buildNumber));
-    return this.archive(platform, target, releaseArgv(target, platform, archive, buildNumber), archive);
+    return this.steps.run(() => this.releaseNow(platform, buildNumber, scheme), this.signal);
   }
 
   /** Build the app, start it and take a picture of the device's screen (or the Mac's). */
   async screenshot(platform: ApplePlatform, device?: string, dark = false): Promise<AppleScreen> {
-    if (platform === "macos") {
-      return this.macScreenshot(dark);
-    }
-    const { udid, name } = await this.device(platform, device);
-    // Built for any simulator: Xcode then need not know the device, and the device boots only once the app is
-    // ready.
-    const app = await this.builtApp(platform);
-    const bundle = checkedBundleId(await this.plistValue(join(app, "Info.plist"), "CFBundleIdentifier"));
-    await this.boot(udid);
-    if (platform !== "watchos") {
-      // The Watch has no light appearance.
-      await this.checked(["xcrun", "simctl", "ui", udid, "appearance", dark ? "dark" : "light"]);
-    }
-    await this.checked(["xcrun", "simctl", "install", udid, app], INSTALL_TIMEOUT_S);
-    await this.checked(["xcrun", "simctl", "launch", "--terminate-running-process", udid, bundle]);
-    await pause(this.launchWaitS, this.signal);
-    const shot = this.shotPath(`${platform}-${udid}.png`);
-    await clearPlace(this.data, shot); // an older picture must never pass for the new one
-    await this.checked(["xcrun", "simctl", "io", udid, "screenshot", "--type=png", shot]);
-    return this.screen(platform, name, dark || platform === "watchos", shot);
+    const take =
+      platform === "macos" ? () => this.macScreen(dark) : () => this.simulatorScreen(platform, device, dark);
+    return this.steps.run(take, this.signal);
   }
 
   /** Shut down the simulators this builder started, also after an abort. */
   async close(): Promise<void> {
-    const mine = this.booted;
-    this.booted = [];
-    const errors: unknown[] = [];
-    for (const udid of mine) {
-      try {
-        await this.shutdown(udid);
-      } catch (error) {
-        errors.push(error); // the other simulators still have to go down
-        this.booted.push(udid);
-      }
-    }
-    if (errors.length > 0) {
-      throw errors[0];
-    }
+    // Without the signal: an abort must not keep the simulators from going down.
+    return this.steps.run(() => this.simulators.shutDownAll());
   }
 
   /** Exit code and output (stdout and stderr together) of one command in the project. */
@@ -171,6 +144,38 @@ export class XcodeBuilder implements AppleReleaseBuilder {
       signal: options.ignoreAbort ? undefined : this.signal,
       split: options.split ?? false,
     });
+  }
+
+  // the steps --------------------------------------------------------------------------------------------------
+
+  /** `build`, once it is its turn. */
+  private async buildNow(
+    platform: ApplePlatform,
+    action: AppleAction,
+    scheme: string | undefined,
+  ): Promise<AppleBuildResult> {
+    const target = await this.target(platform, scheme);
+    if (action === "archive") {
+      const archive = this.archivePath(archiveName(target.scheme, platform));
+      return this.archive(platform, target, archiveArgv(target, platform, archive), archive);
+    }
+    const destination =
+      action === "test" && platform !== "macos"
+        ? simulatorDestination(platform, (await this.device(platform)).udid)
+        : GENERIC[platform];
+    const { code, output } = await this.run(buildArgv(target, destination, action), this.cfg.timeout_s);
+    return parseBuild(output, code === 0, platform, action, target.scheme, "");
+  }
+
+  /** `releaseArchive`, once it is its turn. */
+  private async releaseNow(
+    platform: ApplePlatform,
+    buildNumber: number,
+    scheme: string | undefined,
+  ): Promise<AppleBuildResult> {
+    const target = await this.target(platform, scheme);
+    const archive = this.archivePath(archiveName(target.scheme, platform, buildNumber));
+    return this.archive(platform, target, releaseArgv(target, platform, archive, buildNumber), archive);
   }
 
   // project, scheme, device ------------------------------------------------------------------------------------
@@ -218,9 +223,38 @@ export class XcodeBuilder implements AppleReleaseBuilder {
 
   // screenshots ------------------------------------------------------------------------------------------------
 
+  /** Runs the app in a simulator and takes a picture of its screen. */
+  private async simulatorScreen(
+    platform: ApplePlatform,
+    device: string | undefined,
+    dark: boolean,
+  ): Promise<AppleScreen> {
+    const simulator = await this.device(platform, device);
+    const { udid, name } = simulator;
+    // Built for any simulator: Xcode then need not know the device, and the device boots only once the app is
+    // ready.
+    const app = await this.builtApp(platform);
+    const bundle = checkedBundleId(await this.plistValue(join(app, "Info.plist"), "CFBundleIdentifier"));
+    await this.simulators.start(simulator);
+    if (platform !== "watchos") {
+      // The Watch has no light appearance.
+      await this.checked(["xcrun", "simctl", "ui", udid, "appearance", dark ? "dark" : "light"]);
+    }
+    await this.checked(["xcrun", "simctl", "install", udid, app], INSTALL_TIMEOUT_S);
+    await this.checked(["xcrun", "simctl", "launch", "--terminate-running-process", udid, bundle]);
+    await pause(this.launchWaitS, this.signal);
+    const shot = this.shotPath(`${platform}-${udid}.png`);
+    await clearPlace(this.data, shot); // an older picture must never pass for the new one
+    await this.checked(["xcrun", "simctl", "io", udid, "screenshot", "--type=png", shot]);
+    return this.screen(platform, name, dark || platform === "watchos", shot);
+  }
+
   /** Builds for any device of the platform and finds the app it made. */
   private async builtApp(platform: ApplePlatform): Promise<string> {
     const target = await this.target(platform);
+    const products = join(target.derived, "Build", "Products", PRODUCTS[platform]);
+    // An app from before a renaming would stay there, and could be taken for the new one.
+    await clearApps(this.data, products);
     const argv = buildArgv(target, GENERIC[platform], "build");
     const { code, output } = await this.run(argv, this.cfg.timeout_s);
     if (code !== 0) {
@@ -231,7 +265,6 @@ export class XcodeBuilder implements AppleReleaseBuilder {
         "fix the build with apple_build first",
       );
     }
-    const products = join(target.derived, "Build", "Products", PRODUCTS[platform]);
     const [app] = await namesWithEnding(products, ".app");
     if (app === undefined) {
       throw new AppleBuildError(`the build made no app in ${products}`);
@@ -242,42 +275,11 @@ export class XcodeBuilder implements AppleReleaseBuilder {
   /** A value of an Info.plist. */
   private async plistValue(plist: string, key: string): Promise<string> {
     const { output } = await this.checked(["plutil", "-extract", key, "raw", "-o", "-", plist]);
-    return pyStrip(output);
-  }
-
-  /**
-   * Starts a simulator and waits until it is up. One at a time: simulators Forge started for other devices are
-   * shut down first (several at once can take minutes to start).
-   */
-  private async boot(udid: string): Promise<void> {
-    for (const other of this.booted.filter((booted) => booted !== udid)) {
-      await this.run(["xcrun", "simctl", "shutdown", other]);
-      this.forget(other);
-    }
-    if (!this.booted.includes(udid)) {
-      this.signal?.throwIfAborted();
-      // Ours before the start: an abort or the time limit in the middle of it leaves it booting.
-      this.booted.push(udid);
-      const { code } = await this.run(["xcrun", "simctl", "boot", udid]);
-      if (code !== 0) {
-        this.forget(udid); // it was running already, and stays so
-      }
-    }
-    await this.checked(["xcrun", "simctl", "bootstatus", udid, "-b"], BOOT_TIMEOUT_S);
-  }
-
-  /** Leaves a simulator to whoever started it. */
-  private forget(udid: string): void {
-    this.booted = this.booted.filter((booted) => booted !== udid);
-  }
-
-  /** Shuts a simulator down, aborted or not. */
-  private async shutdown(udid: string): Promise<void> {
-    await this.run(["xcrun", "simctl", "shutdown", udid], STEP_TIMEOUT_S, { ignoreAbort: true });
+    return ownCopy(pyStrip(output));
   }
 
   /** Starts the Mac app in the wanted appearance and takes a picture of the screen. */
-  private async macScreenshot(dark: boolean): Promise<AppleScreen> {
+  private async macScreen(dark: boolean): Promise<AppleScreen> {
     const app = join(await this.builtApp("macos"), "Contents");
     const program = checkedExecutable(await this.plistValue(join(app, "Info.plist"), "CFBundleExecutable"));
     const shot = this.shotPath("macos.png");
@@ -347,17 +349,6 @@ export class XcodeBuilder implements AppleReleaseBuilder {
     timeoutS: number = STEP_TIMEOUT_S,
     options: RunOptions = {},
   ): Promise<RunResult> {
-    const result = await this.run(argv, timeoutS, options);
-    if (result.code !== 0) {
-      const last = lastLine(result.stderr ?? "") || lastLine(result.output) || `exit code ${result.code}`;
-      throw new AppleBuildError(`${argv.slice(0, 3).join(" ")} failed: ${last}`);
-    }
-    return result;
+    return expectSuccess(argv, await this.run(argv, timeoutS, options));
   }
-}
-
-/** The last line of an output, at most 300 characters of it; "" for one without text. */
-function lastLine(output: string): string {
-  const [last = ""] = pyLastLines(pyStrip(output), 1);
-  return pyHead(last, 300);
 }

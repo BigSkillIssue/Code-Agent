@@ -1,7 +1,7 @@
 // What the builder refuses although Python passed it on (decisions 5 and 8 of docs/umbau/u41bc-port-note.md):
 // answers of the Apple tools that are no JSON, and names from the project that would leave a folder or be read as
 // an option. The project is somebody else's code.
-import { existsSync, readdirSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -115,6 +115,16 @@ describe.skipIf(WINDOWS)(`checks ${POSIX_ONLY}`, SLOW, () => {
     expect((await buildError(builder.build("ios", "test"))).message).toBe(message);
     expect((await buildError(builder.screenshot("ios"))).message).toBe(message);
     expect(builds()).toEqual([]);
+  });
+
+  it("refuses a project that would be read as an option (A8 of docs/umbau/review-phase2.md)", async () => {
+    mkdirSync(join(root, "-quiet.xcodeproj"));
+    const builder = newBuilder(root, folder);
+    const message = "a project may not start with a dash: '-quiet.xcodeproj'";
+    expect((await buildError(builder.build("ios", "build"))).message).toBe(message);
+    expect((await buildError(builder.releaseArchive("ios", 1))).message).toBe(message);
+    expect((await buildError(builder.screenshot("macos"))).message).toBe(message);
+    expect(fakes.calls("xcodebuild")).toEqual([]);
   });
 
   it.each(["-com.example.demo", "com.example/demo", "com example", ""])(

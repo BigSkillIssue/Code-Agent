@@ -21,13 +21,19 @@ const FAMILY: Readonly<Record<Simulated, string>> = { ios: "iPhone", ipados: "iP
 export interface SimDevice {
   readonly udid: string;
   readonly name: string;
+  /** It ran already, or was starting, when simctl listed it. */
+  readonly running: boolean;
 }
+
+/** What Forge reads of a device in simctl's list; every field may be missing or of another type. */
+type Listed = Partial<Record<"isAvailable" | "name" | "udid" | "state", unknown>>;
 
 /** An available device of the platform's runtimes, as simctl listed it. */
 interface Candidate {
   readonly version: number[];
   readonly name: string;
   readonly udid: unknown;
+  readonly state: unknown;
 }
 
 /** `...SimRuntime.iOS-18-2` -> [18, 2], for picking the newest. */
@@ -62,10 +68,10 @@ function candidatesOf(devices: unknown, platform: Simulated): Candidate[] {
       if (!isTable(device)) {
         continue;
       }
-      const { isAvailable = true, name, udid } = device as Record<"isAvailable" | "name" | "udid", unknown>;
+      const { isAvailable = true, name, udid, state } = device as Listed;
       // A device whose name is no text can never be chosen: neither by its name nor by its family.
       if (isTruthy(isAvailable) && typeof name === "string") {
-        found.push({ version, name, udid });
+        found.push({ version, name, udid, state });
       }
     }
   }
@@ -100,7 +106,11 @@ export function chooseDevice(
     );
   }
   const udid = chosen.udid ?? "";
-  return { udid: checkedUdid(typeof udid === "string" ? udid : JSON.stringify(udid)), name: chosen.name };
+  return {
+    udid: checkedUdid(typeof udid === "string" ? udid : JSON.stringify(udid)),
+    name: chosen.name,
+    running: chosen.state === "Booted" || chosen.state === "Booting",
+  };
 }
 
 /** xcodebuild's destination for a simulator. */

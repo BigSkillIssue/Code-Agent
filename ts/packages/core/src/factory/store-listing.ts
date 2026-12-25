@@ -5,7 +5,8 @@
 import { z } from "zod";
 import { ApplePlatform } from "../models/index.js";
 import { laxBool } from "./manifest-lax.js";
-import { modelText, patternText, pydanticText } from "./store-listing-problems.js";
+import { modelText, patternText } from "./pydantic-text.js";
+import { pydanticText } from "./store-listing-problems.js";
 
 export { type ListingProblem, listingProblems, problemsText } from "./store-listing-problems.js";
 

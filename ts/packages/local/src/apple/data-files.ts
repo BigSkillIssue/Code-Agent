@@ -4,7 +4,7 @@
 import { constants as bufferConstants } from "node:buffer";
 import { randomBytes } from "node:crypto";
 import { constants, read } from "node:fs";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, readdir, rm } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { AppleBuildError } from "@forge/core";
@@ -18,6 +18,7 @@ const NEW_FILE = constants.O_RDWR | constants.O_CREAT | constants.O_EXCL;
 const PRIVATE = 0o600;
 // Without it, opening a named pipe planted at a picture's place would wait for ever (absent on Windows).
 const NONBLOCK: number = constants.O_NONBLOCK ?? 0;
+const PICTURE_LIMIT = 50 * 1024 * 1024; // bytes
 
 /** Runs `use` with the descriptor of a new, private log in `<data>/logs/`, which is gone afterwards. */
 export async function withLog<T>(data: string, use: (fd: number) => Promise<T>): Promise<T> {
@@ -63,21 +64,41 @@ export async function clearPlace(data: string, path: string): Promise<void> {
   );
 }
 
+/** Removes every app in `folder` below `data`, a link itself and never its target; a missing folder has none. */
+export async function clearApps(data: string, folder: string): Promise<void> {
+  try {
+    await withFolderBelow(data, folder, false, async (products) => {
+      const names = await readdir(products.entry("."));
+      for (const name of names.filter((entry) => entry.endsWith(".app"))) {
+        await rm(products.entry(name), { recursive: true, force: true });
+      }
+    });
+  } catch (error) {
+    if (codeOf(error) !== "ENOENT") {
+      throw error;
+    }
+  }
+}
+
 /** Opens a new, private file at `path` below `data`, in place of whatever was there; the caller closes it. */
 export async function openAnew(data: string, path: string): Promise<number> {
   await clearPlace(data, path);
   return openBelow(data, path, NEW_FILE, PRIVATE);
 }
 
-/** The bytes of a picture a tool wrote to `path` below `data`; an AppleBuildError when there is none. */
+/** The bytes of a picture a tool wrote to `path` below `data`; an AppleBuildError for none or a huge one. */
 export async function readPicture(data: string, path: string): Promise<Buffer> {
   const missing = new AppleBuildError("the screenshot was not written");
   const fd = await openBelow(data, path, constants.O_RDONLY | NONBLOCK).catch((error: unknown) => {
     throw codeOf(error) === "ENOENT" ? missing : error;
   });
   try {
-    if (!(await statFd(fd)).isFile()) {
+    const info = await statFd(fd);
+    if (!info.isFile()) {
       throw missing;
+    }
+    if (info.size > PICTURE_LIMIT) {
+      throw new AppleBuildError("the screenshot is larger than 50 MB");
     }
     return await readAllFd(fd);
   } finally {

@@ -112,6 +112,14 @@ export function pyLastLines(text: string, count: number): string[] {
   return last;
 }
 
+/**
+ * A copy of a text that shares no memory with it. V8 makes a part of a text a view of the whole: one short message
+ * would keep a build log of half a gigabyte alive for as long as it lives.
+ */
+export function ownCopy(text: string): string {
+  return Buffer.from(text, "utf16le").toString("utf16le"); // UTF-16 keeps every text, also half a surrogate pair
+}
+
 /** The first `count` characters of a text, counted in code points as Python's `text[:count]`. */
 export function pyHead(text: string, count: number): string {
   let end = 0;

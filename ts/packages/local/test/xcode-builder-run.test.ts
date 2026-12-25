@@ -1,7 +1,8 @@
 // How the builder runs programs (Python: XcodeBuilder.run, start and checked), and what the decisions at the end of
 // docs/umbau/u41bc-port-note.md add: one log file for stdout and stderr (2), the whole process tree stops at the
-// time limit (3), and no secrets in the environment (4). Aborting is in xcode-builder-abort.test.ts.
-import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+// time limit (3), and no secrets in the environment (4). Aborting is in xcode-builder-abort.test.ts. Decisions A4
+// and A7 of docs/umbau/review-phase2.md are here, too: what a program leaves behind, EACCES and long time limits.
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AppleConfig } from "@forge/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +16,7 @@ import {
   POSIX_ONLY,
   SLOW,
 } from "./support/apple-tools.js";
-import { allGone, makeRoot, nodeArgv, removeRoot, treePids } from "./support/processes.js";
+import { allGone, isRunning, makeRoot, nodeArgv, removeRoot, treePids } from "./support/processes.js";
 
 const WINDOWS = process.platform === "win32";
 
@@ -193,6 +194,51 @@ describe.skipIf(WINDOWS)(`the time limit ${POSIX_ONLY}`, SLOW, () => {
     const error = await buildError(new XcodeBuilder(root, cfg, options).build("ios", "build"));
     expect(error.message).toBe("xcodebuild took longer than 0 s"); // f"{0.5:.0f}" rounds to even
     expect(fakes.calls("xcodegen")).toHaveLength(1); // the short steps have limits of their own
+  });
+});
+
+describe.skipIf(WINDOWS)(`a time limit of years ${POSIX_ONLY}`, SLOW, () => {
+  it("is no time limit of a moment (A7)", async () => {
+    // setTimeout takes a wait of more than 2^31 - 1 ms for 1 ms.
+    new AppleFakes(folder);
+    const cfg = AppleConfig.parse({ timeout_s: 1e10 });
+    const builder = new XcodeBuilder(root, cfg, { dataDir: join(folder, "data"), launchWaitS: 0 });
+    expect((await builder.build("ios", "build")).ok).toBe(true);
+    expect((await builder.run(["/bin/sleep", "0.3"], 1e10)).code).toBe(0);
+  });
+});
+
+describe.skipIf(WINDOWS)(`what a program leaves behind ${POSIX_ONLY}`, SLOW, () => {
+  /** A shell that starts a child in the background, writes its pid to `pidFile`, says a word and ends. */
+  function leaves(pidFile: string, exit: number, child = "/bin/sleep 60"): string[] {
+    return ["/bin/sh", "-c", `${child} & echo $! > '${pidFile}'; echo done; exit ${exit}`];
+  }
+
+  it.each([
+    [0, false],
+    [3, false],
+    [0, true],
+  ])("is stopped once the program ended (exit code %i, split %s) (A4)", async (exit, split) => {
+    const pidFile = join(folder, "left.pid");
+    const result = await newBuilder(root, folder).run(leaves(pidFile, exit), 120, { split });
+    const pid = Number(readFileSync(pidFile, "utf8"));
+    expect(pid).toBeGreaterThan(0);
+    expect(isRunning(pid)).toBe(false); // gone before the step is over, not some time later
+    expect(result).toMatchObject({ code: exit, output: "done\n" });
+    expect(logsLeft(folder)).toEqual([]);
+  });
+});
+
+describe.skipIf(WINDOWS)(`a program that may not be run ${POSIX_ONLY}`, SLOW, () => {
+  it("is reported with the reason, not as missing (A7)", async () => {
+    const bin = join(folder, "no-bin");
+    mkdirSync(bin);
+    writeFileSync(join(bin, "xcodegen"), "#!/bin/sh\n");
+    chmodSync(join(bin, "xcodegen"), 0o644);
+    vi.stubEnv("PATH", bin);
+    const error = await buildError(newBuilder(root, folder).build("ios", "build"));
+    expect([error.message, error.hint]).toEqual(["xcodegen could not be started: EACCES", ""]);
+    expect(logsLeft(folder)).toEqual([]);
   });
 });
 

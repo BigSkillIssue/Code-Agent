@@ -10,10 +10,20 @@ const UDID = /^[A-Za-z0-9][A-Za-z0-9-]*$/;
 
 /** The scheme, unless xcodebuild would read it as an option. */
 export function checkedScheme(scheme: string): string {
-  if (scheme.startsWith("-")) {
-    throw new AppleBuildError(`a scheme may not start with a dash: ${pyRepr(scheme)}`);
+  return noOption("scheme", scheme);
+}
+
+/** The file name of the project or workspace, unless xcodebuild would read it as an option. */
+export function checkedProject(name: string): string {
+  return noOption("project", name);
+}
+
+/** The name of a `what`, unless it starts like an option. */
+function noOption(what: string, name: string): string {
+  if (name.startsWith("-")) {
+    throw new AppleBuildError(`a ${what} may not start with a dash: ${pyRepr(name)}`);
   }
-  return scheme;
+  return name;
 }
 
 /** The bundle ID, if it is one. */

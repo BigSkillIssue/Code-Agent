@@ -24,11 +24,30 @@ export function coerceLax(data: Record<string, unknown>): void {
   coerce(payments, "digital_goods", laxBool);
 }
 
+/**
+ * Replaces the dates that stand where a table belongs by texts, in place. zod takes a JavaScript Date for an object
+ * and would fill in the table's defaults; a text it refuses, as pydantic refuses a Python date.
+ */
+export function datesAsTexts(data: Record<string, unknown>): void {
+  for (const key of ["database", "storage", "mail", "payments"]) {
+    coerce(data, key, dateText);
+  }
+  const { services } = data;
+  if (Array.isArray(services)) {
+    Object.assign(data, { services: services.map((service: unknown) => dateText(service) ?? service) });
+  }
+}
+
+/** A date as a text; undefined for anything else. */
+function dateText(value: unknown): string | undefined {
+  return value instanceof Date ? String(value) : undefined;
+}
+
 /** Replaces one field of a table by its coerced value, if the table has the field and pydantic would coerce it. */
 function coerce(
   table: unknown,
   key: string,
-  convert: (value: unknown) => number | boolean | undefined,
+  convert: (value: unknown) => string | number | boolean | undefined,
 ): void {
   if (!isTable(table) || !Object.hasOwn(table, key)) {
     return;

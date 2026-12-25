@@ -1,7 +1,8 @@
-// The app manifest at its edges (card U39, review follow-up): keys named like JavaScript's object internals,
-// pydantic's lax coercion of the int and bool fields, names ending in a newline, read errors and a BOM. Every
-// expected value and text comes from Python (src/forge/app_manifest.py, pydantic 2) unless a comment marks a
-// deliberate deviation. Expected API: test/factory/API.md.
+// The app manifest at its edges (card U39, review follow-up; B1 and B2 of docs/umbau/review-phase2.md): keys named
+// like JavaScript's object internals, pydantic's lax coercion of the int and bool fields, names ending in a newline,
+// read errors, a BOM, values of the wrong type and a service's folders. Every expected value and text comes from Python
+// (src/forge/app_manifest.py, pydantic 2) unless a comment marks a deliberate deviation. Expected API:
+// test/factory/API.md and docs/umbau/phase2-round1-api.md.
 import { chmod, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -152,6 +153,109 @@ describe("names ending in a newline (decision 3, extends decision 5)", () => {
   it("refuses secret names with a final newline", () => {
     const text = MINIMAL.replace('name = "notes"', 'name = "notes"\nsecrets = ["SMTP\\n"]');
     expect(problems(text)).toEqual([problem("secrets.0", "SMTP\n: use A-Z, 0-9 and _")]);
+  });
+});
+
+describe("a value of the wrong type (B1 of docs/umbau/review-phase2.md)", () => {
+  // zod also measures the length of anything that has one; pydantic stops at the type. Texts and fields are
+  // pydantic's (measured with 20 wrong values for each of the manifest's fields).
+  const HEAD = 'name = "notes"\n';
+
+  it.each(['""', "{}", "{length = 0}", '{length = ""}', "5", "1979-05-27"])(
+    "is reported once for services = %s",
+    (value) => {
+      expect(problems(`${HEAD}services = ${value}\n`)).toEqual([
+        problem("services", "Input should be a valid list"),
+      ]);
+    },
+  );
+
+  it("still has its length checked when the type is right", () => {
+    expect(problems(`${HEAD}services = []\n`)).toEqual([
+      problem("services", "List should have at least 1 item after validation, not 0"),
+    ]);
+  });
+
+  it("does not hide the other problems next to it", () => {
+    const text = 'name = 5\ncolour = 1\nflavour = 2\nservices = ""\nclients = ["web", 1, "fax"]\n';
+    const client = "Input should be 'web', 'apple', 'android' or 'windows'";
+    expect(problems(`${text}[env]\nA = 1\nB = 2\n`)).toEqual([
+      problem("clients.1", client),
+      problem("clients.2", client),
+      problem("colour", "unknown key"),
+      problem("env.A", "Input should be a valid string"),
+      problem("env.B", "Input should be a valid string"),
+      problem("flavour", "unknown key"),
+      problem("name", "Input should be a valid string"),
+      problem("services", "Input should be a valid list"),
+    ]);
+  });
+});
+
+describe("a date where a table belongs (review-phase2.md, addition to B1)", () => {
+  // zod takes a JavaScript Date for an object; pydantic does not take a Python date for a dictionary.
+  const DATES = ["1979-05-27", "1979-05-27T07:32:00Z", "1979-05-27T07:32:00", "07:32:00"];
+  const tables = { database: "Database", storage: "Storage", mail: "Mail", payments: "Payments" };
+  const cases = Object.entries(tables).flatMap(([key, model]) => DATES.map((date) => ({ key, model, date })));
+
+  it.each(cases)("is refused for $key = $date", ({ key, model, date }) => {
+    expect(problems(`${key} = ${date}\n${MINIMAL}`)).toEqual([
+      problem(key, `Input should be a valid dictionary or instance of ${model}`),
+    ]);
+  });
+
+  it.each(DATES)("is refused for a service and for env, too: %s", (date) => {
+    expect(problems(`name = "notes"\nservices = [${date}]\n`)).toEqual([
+      problem("services.0", "Input should be a valid dictionary or instance of Service"),
+    ]);
+    expect(problems(`env = ${date}\n${MINIMAL}`)).toEqual([
+      problem("env", "Input should be a valid dictionary"),
+    ]);
+  });
+});
+
+describe.each(["root", "output"] as const)("a service's %s (B2 of docs/umbau/review-phase2.md)", (field) => {
+  // Deliberate deviation: Python takes any text, although hosting mounts `<release>/<root>/<output>` into the
+  // service's container (its wire model refuses such a folder, but only when the product is deployed). The contract
+  // keeps both fields plain strings, so the rule is one of Forge's own, not of the schema.
+  const withFolder = (value: string): string => `${MINIMAL}${field} = '${value}'\n`;
+  const refusal = (shown: string): string =>
+    `${shown} is not a folder inside the product: use a relative path without ..`;
+
+  it.each([
+    ["..", "'..'"],
+    ["../other", "'../other'"],
+    ["web/../../other", "'web/../../other'"],
+    ["web/..", "'web/..'"],
+    ["/", "'/'"],
+    ["/etc", "'/etc'"],
+    ["..\\other", "'..\\\\other'"],
+    ["web\\..\\..", "'web\\\\..\\\\..'"],
+    ["\\Windows", "'\\\\Windows'"],
+    ["\\\\host\\share", "'\\\\\\\\host\\\\share'"],
+    ["C:\\Windows", "'C:\\\\Windows'"],
+    ["C:/Windows", "'C:/Windows'"],
+    ["c:web", "'c:web'"],
+  ])("is refused as %s on every system", (value, shown) => {
+    expect(problems(withFolder(value))).toEqual([problem(`services.0.${field}`, refusal(shown))]);
+  });
+
+  it.each([".", "server", "./web", "web/", "apps/web", "..web", "web..", "a..b/c", ".web", "Meine App"])(
+    "may be %s",
+    (value) => {
+      expect(manifestOf(withFolder(value)).services[0]?.[field]).toBe(value);
+    },
+  );
+
+  it("is reported next to the service's other problems, for each service", () => {
+    const second = MINIMAL.slice(MINIMAL.indexOf("[[services]]")).replace('name = "api"', 'name = "web"');
+    expect(problems(`${withFolder("../a")}\n${second}${field} = "/b"\n`)).toEqual([
+      problem(`services.0.${field}`, refusal("'../a'")),
+      ...[
+        problem("services.1.port", "port 3000 is already used by service 'api'"),
+        problem(`services.1.${field}`, refusal("'/b'")),
+      ].sort((a, b) => (a.field < b.field ? -1 : 1)), // the report is sorted by field
+    ]);
   });
 });
 

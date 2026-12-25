@@ -45,12 +45,24 @@ export interface FakeState {
   exit?: number;
   /** The build makes no app. */
   no_app?: boolean;
+  /** The name of the app a build makes, without its ending; default Demo. */
+  app_name?: string;
+  /** The mode of the Mac app's program; default 0755. */
+  app_mode?: number;
+  /** Once asked to quit, the Mac app takes this long, then writes `app.saved` and ends. */
+  app_quit_ms?: number;
   /** The cameras end well but write no picture. */
   no_png?: boolean;
+  /** What the cameras make instead: a named pipe, a folder, or a file of this size (a hole after the picture). */
+  picture?: "pipe" | "folder" | { bytes: number };
+  /** The Mac's camera adds the appearances of the Mac apps that run to its picture, joined by "+". */
+  show_apps?: boolean;
   /** What the calls that start with a key print to stderr before they answer. */
   warnings?: Record<string, string>;
-  /** Every simulator runs already. */
+  /** Every simulator runs already, although `simctl list` does not say so yet. */
   booted?: boolean;
+  /** How long a simulator boots; default 0. */
+  boot_ms?: number;
   bundle_id?: string;
   executable?: string;
   app_crashes?: boolean;
@@ -58,6 +70,8 @@ export interface FakeState {
   answers?: Record<string, { output: string; exit?: number }>;
   /** Calls that start with a key never end; they write their pids to `hung.pids`. */
   hangs?: Record<string, true>;
+  /** The calls that start with a key wait this long (milliseconds) before they do anything. */
+  delays?: Record<string, number>;
   /** Variables whose values each call writes down. */
   watch_env?: string[];
 }
@@ -88,6 +102,7 @@ export class AppleFakes {
       png: PNG.toString("base64"),
       bundle_id: "com.example.demo",
       executable: "Demo",
+      app_name: "Demo",
     };
     this.set({});
     vi.stubEnv("PATH", bin);
@@ -123,6 +138,19 @@ export class AppleFakes {
     return this.simctl()
       .filter(([verb]) => verb === "shutdown")
       .map((call) => call[1]);
+  }
+
+  /** The simulators that run now (or are booting), whoever started them. */
+  running(): string[] {
+    const folder = join(this.#folder, "simulators");
+    return existsSync(folder) ? readdirSync(folder).filter((name) => !name.endsWith(".part")) : [];
+  }
+
+  /** Somebody else starts a simulator: `simctl list` shows it as Booted. */
+  start(udid: string): void {
+    const folder = join(this.#folder, "simulators");
+    mkdirSync(folder, { recursive: true });
+    writeFileSync(join(folder, udid), "0");
   }
 
   /** The watched variables a tool saw, one record per call. */

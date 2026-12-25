@@ -3,7 +3,7 @@
 // build log can be very large: it is read line by line, with patterns that never look at a line twice.
 import { AppleBuildError } from "../models/errors.js";
 import type { AppleAction, AppleBuildResult, AppleIssue, ApplePlatform } from "../models/ports.js";
-import { pyHead, pyLastLines, pyLines, pyStrip } from "../models/pystr.js";
+import { ownCopy, pyHead, pyLastLines, pyLines, pyStrip } from "../models/pystr.js";
 import { checkedScheme } from "./apple-checks.js";
 import { isTable } from "./manifest-lax.js";
 
@@ -64,7 +64,8 @@ export function parseToolJson(tool: string, stdout: string, stderr = ""): Record
     // No JSON: reported below, together with JSON that is no object.
   }
   const [line = ""] = pyLines(pyStrip(stdout) || problem);
-  throw new AppleBuildError(`${tool} did not print JSON${line === "" ? "" : `: ${pyHead(line, 300)}`}`);
+  const shown = ownCopy(pyHead(line, 300));
+  throw new AppleBuildError(`${tool} did not print JSON${shown === "" ? "" : `: ${shown}`}`);
 }
 
 /**
@@ -129,7 +130,7 @@ function severityOf(word: string): AppleIssue["severity"] {
   return word === "error" ? "error" : "warning";
 }
 
-/** The messages of a log, each once, in the order they came. */
+/** The messages of a log, each once, in the order they came; none of them keeps the log in memory. */
 function issuesOf(out: string): AppleIssue[] {
   const issues = new Map<string, AppleIssue>();
   for (const line of pyLines(out)) {
@@ -137,7 +138,7 @@ function issuesOf(out: string): AppleIssue[] {
     if (issue !== null) {
       const key = JSON.stringify([issue.severity, issue.file, issue.line, issue.message]);
       if (!issues.has(key)) {
-        issues.set(key, issue);
+        issues.set(key, { ...issue, message: ownCopy(issue.message), file: ownCopy(issue.file) });
       }
     }
   }
@@ -163,6 +164,6 @@ export function parseBuild(
   artifact: string,
 ): AppleBuildResult {
   const [tests_run, tests_failed] = testCounts(out);
-  const log_tail = pyLastLines(pyStrip(out), LOG_TAIL_LINES).join("\n");
+  const log_tail = ownCopy(pyLastLines(pyStrip(out), LOG_TAIL_LINES).join("\n"));
   return { ok, platform, action, scheme, issues: issuesOf(out), tests_run, tests_failed, log_tail, artifact };
 }

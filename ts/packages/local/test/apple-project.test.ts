@@ -80,6 +80,22 @@ describe("findProject", () => {
     expect(await findProject(root)).toEqual(["-project", ".Demo.xcodeproj"]);
   });
 
+  it.each([
+    ["-quiet.xcworkspace", "Demo.xcodeproj"],
+    ["-quiet.xcodeproj", "Package.swift"],
+    ["--help.xcodeproj", "Demo.xcodeproj"], // "-" sorts before letters, so it is the one Python takes, too
+  ])("refuses %s, which xcodebuild could read as an option (A8)", async (name, other) => {
+    folders(name, other);
+    const error = await findProject(root).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(AppleBuildError);
+    expect(error).toMatchObject({ message: `a project may not start with a dash: '${name}'`, hint: "" });
+  });
+
+  it("minds only the name it takes", async () => {
+    folders("Demo.xcworkspace", "-quiet.xcodeproj");
+    expect(await findProject(root)).toEqual(["-workspace", "Demo.xcworkspace"]);
+  });
+
   it("says so when there is none", async () => {
     folders("Package.swift"); // a folder is no package
     const error = await findProject(root).catch((caught: unknown) => caught);

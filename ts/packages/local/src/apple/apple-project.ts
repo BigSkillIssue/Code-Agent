@@ -2,7 +2,7 @@
 // XcodeBuilder.project in xcode_builder.py). Nothing runs here.
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
-import { AppleBuildError, compareCodePoints } from "@forge/core";
+import { AppleBuildError, checkedProject, compareCodePoints } from "@forge/core";
 
 /** XcodeGen's description of a project. */
 export const PROJECT_SPEC = "project.yml";
@@ -35,11 +35,11 @@ export async function isAppleProject(root: string): Promise<boolean> {
 export async function findProject(root: string): Promise<string[]> {
   const [workspace] = await namesWithEnding(root, ".xcworkspace");
   if (workspace !== undefined) {
-    return ["-workspace", workspace];
+    return ["-workspace", checkedProject(workspace)];
   }
   const [project] = await namesWithEnding(root, ".xcodeproj");
   if (project !== undefined) {
-    return ["-project", project];
+    return ["-project", checkedProject(project)];
   }
   if (await isFile(join(root, "Package.swift"))) {
     return [];

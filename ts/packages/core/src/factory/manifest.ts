@@ -8,8 +8,9 @@ import { parse as parseToml, TomlError } from "smol-toml";
 import { z } from "zod";
 import { compareCodePoints } from "../models/pystr.js";
 import { issueProblems, problem } from "./manifest-issues.js";
-import { coerceLax, isTable } from "./manifest-lax.js";
-import { SLUG } from "./names.js";
+import { coerceLax, datesAsTexts, isTable } from "./manifest-lax.js";
+import { pyRepr, SLUG } from "./names.js";
+import { oncePerValue } from "./pydantic-text.js";
 
 /** The manifest's file name in a product folder. */
 export const MANIFEST = "forge.app.toml";
@@ -17,6 +18,8 @@ const ENV_NAME = /^[A-Z][A-Z0-9_]*$/;
 const SECRET_LIKE = /SECRET|TOKEN|PASSWORD|PASSWD|PRIVATE|_KEY$|^KEY$/;
 const RESERVED = ["PORT", "DATABASE_URL"]; // hosting sets these for every service
 const PATH = /^\//;
+// Absolute on any system: the product is built on one and hosted on another.
+const ABSOLUTE = /^(?:[/\\]|[A-Za-z]:)/;
 // The libc texts Python's OSError.strerror gives for the errors a reader meets.
 const STRERROR: Readonly<Record<string, string>> = {
   ENOENT: "No such file or directory",
@@ -133,9 +136,11 @@ export function parseManifest(text: string): AppManifest | ManifestProblem[] {
   }
   const problems = secretValues(data);
   const env = takeEnv(data);
+  datesAsTexts(data);
   coerceLax(data);
   const checked = AppManifest.safeParse(data);
-  const schema = checked.success ? [] : checked.error.issues.flatMap((issue) => issueProblems(issue, data));
+  const issues = checked.success ? [] : oncePerValue(checked.error.issues);
+  const schema = issues.flatMap((issue) => issueProblems(issue, data));
   schema.push(...(env?.problems ?? []));
   if (!checked.success || schema.length > 0) {
     return sortedProblems([...problems, ...schema]);
@@ -240,11 +245,24 @@ function serviceProblems(manifest: AppManifest): ManifestProblem[] {
         routes.set(service.route, service.name);
       }
     }
+    problems.push(...folderProblems(service, at));
     if (service.runtime !== "static" && service.command.length === 0) {
       problems.push(problem(`${at}.command`, `a ${service.runtime} service needs a command to start it`));
     }
   });
   return problems;
+}
+
+/**
+ * The folders of a service that lie outside the product (stricter than Python): hosting mounts them into the
+ * service's container, and its host worker refuses them only when the product is deployed.
+ */
+function folderProblems(service: Service, at: string): ManifestProblem[] {
+  const outside = (path: string): boolean => ABSOLUTE.test(path) || path.split(/[/\\]/).includes("..");
+  const reason = "is not a folder inside the product: use a relative path without ..";
+  return (["root", "output"] as const)
+    .filter((field) => outside(service[field]))
+    .map((field) => problem(`${at}.${field}`, `${pyRepr(service[field])} ${reason}`));
 }
 
 /** Env and secret names that are malformed, reserved or given twice. */

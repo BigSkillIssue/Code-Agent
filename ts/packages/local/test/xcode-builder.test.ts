@@ -318,6 +318,14 @@ describe("the builder itself", () => {
     expect([dirname(one.data), dirname(two.data)]).toEqual([join(folder, "apple"), join(folder, "apple")]);
   });
 
+  it("names that folder by 12 characters of the project's hash, as Python does (A7)", () => {
+    vi.stubEnv("FORGE_HOME", folder);
+    // hashlib.sha256(b"/p/Demo").hexdigest()[:12]
+    expect(new XcodeBuilder("/p/Demo", AppleConfig.parse({})).data).toBe(
+      join(folder, "apple", "191f17eb2ea1"),
+    );
+  });
+
   it("is an AppleReleaseBuilder, which a builder without releaseArchive is not (decision 7)", () => {
     const builder: AppleReleaseBuilder = newBuilder(join(folder, "a"), folder);
     expect(isAppleReleaseBuilder(builder)).toBe(true);

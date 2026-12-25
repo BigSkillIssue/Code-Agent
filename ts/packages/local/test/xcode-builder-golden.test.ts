@@ -193,9 +193,12 @@ describe("the time limits of a screenshot (port note, A2)", () => {
     chmodSync(program, 0o755);
   }
 
-  /** The tools of a screenshot: `plutil` names the app, the camera writes a picture. */
+  /** The tools of a screenshot: the build makes the app, `plutil` names it, the camera writes a picture. */
   function camera(line: string): RunResult | undefined {
-    if (line.startsWith("plutil")) {
+    if (line.startsWith("xcodebuild -project")) {
+      // Now, not before: the builder removes the apps of earlier builds (A5 of docs/umbau/review-phase2.md).
+      makeApp(line.includes("platform=macOS") ? "Debug" : "Debug-iphonesimulator");
+    } else if (line.startsWith("plutil")) {
       return { code: 0, output: line.includes("CFBundleExecutable") ? "Demo\n" : "com.example.demo\n" };
     }
     if (line.startsWith("screencapture") || line.startsWith("xcrun simctl io")) {
@@ -209,7 +212,6 @@ describe("the time limits of a screenshot (port note, A2)", () => {
   });
 
   it("are Python's for a simulator, also for shutting it down", async () => {
-    makeApp("Debug-iphonesimulator");
     const builder = recorder(camera);
     await builder.screenshot("ios");
     await builder.close();
@@ -230,7 +232,6 @@ describe("the time limits of a screenshot (port note, A2)", () => {
   });
 
   it.skipIf(process.platform === "win32")(`are Python's for the Mac ${POSIX_ONLY}`, async () => {
-    makeApp("Debug");
     const builder = recorder(camera);
     await builder.screenshot("macos");
     expect(builder.calls.map(({ argv, timeout }) => [argv[0], timeout])).toEqual([
@@ -243,7 +244,6 @@ describe("the time limits of a screenshot (port note, A2)", () => {
 
   it("leave a simulator to close() that did not boot in time", async () => {
     // Only an exit code says that Forge did not start it (addendum 4): a time limit does not.
-    makeApp("Debug-iphonesimulator");
     const late = new AppleBuildError("xcrun took longer than 120 s");
     const builder = recorder((line) => {
       if (line === "xcrun simctl boot PHONE") {

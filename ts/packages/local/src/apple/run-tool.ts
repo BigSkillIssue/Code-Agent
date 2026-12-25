@@ -2,7 +2,7 @@
 // Always an argument list, never a shell; without Forge's secrets in the environment; and at the time limit or an
 // abort the program stops with everything it started.
 import { setTimeout as sleep } from "node:timers/promises";
-import { AppleBuildError, pyRound, XCODE_HINT } from "@forge/core";
+import { AppleBuildError, ownCopy, pyHead, pyLastLines, pyRound, pyStrip, XCODE_HINT } from "@forge/core";
 import { type Ending, exitCodeOf, launch, type Started } from "../executor/launch.js";
 import { stopTree } from "../runtime/process-tree.js";
 import type { Env } from "../runtime/which.js";
@@ -107,15 +107,29 @@ async function follow(
   try {
     ending = await endWithin(started, setup.timeoutS, setup.signal);
   } finally {
-    if (ending === null) {
-      await stopTree(started.child);
-    }
+    // After a normal end, too: a child left behind would go on writing to a log that is read and deleted.
+    await stopTree(started.child);
   }
   if (ending === null) {
     throw new AppleBuildError(`${program} took longer than ${pyRound(setup.timeoutS)} s`);
   }
   const result = { code: exitCodeOf(ending), output: await readLog(out, program) };
   return err === null ? result : { ...result, stderr: await readLog(err, program) };
+}
+
+/** The result of a program that has to work; an AppleBuildError with its last line when it failed. */
+export function expectSuccess(argv: readonly string[], result: RunResult): RunResult {
+  if (result.code !== 0) {
+    const last = lastLine(result.stderr ?? "") || lastLine(result.output) || `exit code ${result.code}`;
+    throw new AppleBuildError(`${argv.slice(0, 3).join(" ")} failed: ${last}`);
+  }
+  return result;
+}
+
+/** The last line of an output, at most 300 characters of it, as a text of its own; "" for one without text. */
+export function lastLine(output: string): string {
+  const [last = ""] = pyLastLines(pyStrip(output), 1);
+  return ownCopy(pyHead(last, 300));
 }
 
 /** Why a program did not start, with how to install it when it is missing. */
