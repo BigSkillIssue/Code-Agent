@@ -122,6 +122,18 @@ def test_the_server_image_and_release_bring_every_package_of_ours() -> None:
             assert f"--out-dir dist {folder}\n" in release, name
 
 
+def test_the_images_install_the_versions_the_tests_ran_with() -> None:
+    """Without the lockfile an image gets the newest release of everything, which nobody tested."""
+    for name, package in (("server", "forge-web"), ("sandbox", "forge-sandbox")):
+        dockerfile = (ROOT / "docker" / f"{name}.Dockerfile").read_text()
+        assert f"--package {package} --frozen" in dockerfile, name
+        for command in dockerfile.split("bin/pip install ")[1:]:
+            line = command.split("&&", 1)[0]
+            assert "-c /src/constraints.txt" in line or "--no-deps" in line, line
+        ignored = (ROOT / "docker" / f"{name}.Dockerfile.dockerignore").read_text().splitlines()
+        assert "!forge-web/uv.lock" in ignored, name
+
+
 # Keeping a server current -----------------------------------------------------------------------
 
 POSIX_ONLY = pytest.mark.skipif(os.name == "nt", reason="the scripts are bash")

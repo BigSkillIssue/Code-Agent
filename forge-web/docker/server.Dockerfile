@@ -27,6 +27,16 @@ RUN --mount=type=secret,id=ca,required=false \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
  && pip wheel --no-cache-dir --no-deps --wheel-dir /wheels /build/forge-hostworker
 
+# The versions the tests ran with (uv.lock), as constraints for pip: without them an image gets the
+# newest release of every dependency, tested by nobody (tree-sitter-language-pack 2.1 broke the build).
+FROM ${PYTHON_IMAGE} AS locked
+COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/
+COPY pyproject.toml /build/pyproject.toml
+COPY forge-web/pyproject.toml forge-web/uv.lock /build/forge-web/
+COPY forge-web/packages /build/forge-web/packages
+RUN uv export --project /build/forge-web --package forge-web --frozen --offline --no-dev \
+      --no-emit-local --no-hashes --no-header --no-annotate --output-file /constraints.txt >/dev/null
+
 FROM ${PYTHON_IMAGE}
 COPY --from=docker-cli /usr/local/bin/docker /usr/local/bin/docker
 
@@ -44,13 +54,15 @@ COPY forge-web/packages/winworker /src/forge-winworker
 COPY forge-web/packages/server /src/forge-web
 COPY --from=ui /build/forge-web/packages/server/src/forge_web/static /src/forge-web/src/forge_web/static
 COPY --from=hostworker-wheel /wheels /opt/forge-web/wheels
+COPY --from=locked /constraints.txt /src/constraints.txt
 # The server uses only the workers' wire formats; the workers run elsewhere. Every package of ours is named
 # here by its folder: pip would look for a missing one on PyPI, where anybody can take the name.
 RUN --mount=type=secret,id=ca,required=false \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
  && python -m venv /opt/forge-web \
- && /opt/forge-web/bin/pip install --no-cache-dir /src/forge /src/forge-sandbox \
-    /src/forge-macworker /src/forge-hostworker /src/forge-winworker /src/forge-web \
+ && /opt/forge-web/bin/pip install --no-cache-dir -c /src/constraints.txt \
+    /src/forge /src/forge-sandbox /src/forge-macworker /src/forge-hostworker \
+    /src/forge-winworker /src/forge-web \
  && rm -rf /src
 
 ENV PATH=/opt/forge-web/bin:/usr/local/bin:/usr/bin:/bin \

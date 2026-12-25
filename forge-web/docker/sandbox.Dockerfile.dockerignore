@@ -2,5 +2,8 @@
 !pyproject.toml
 !src/forge/**
 !forge-web/packages/sandbox/**
+!forge-web/pyproject.toml
+!forge-web/uv.lock
+!forge-web/packages/*/pyproject.toml
 **/__pycache__
 **/*.pyc

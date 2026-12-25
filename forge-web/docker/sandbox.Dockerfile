@@ -3,6 +3,16 @@
 #   docker build -f forge-web/docker/sandbox.Dockerfile -t forge-web-sandbox .
 # Behind a registry mirror: --build-arg PYTHON_IMAGE=mirror.gcr.io/library/python:3.12-slim-bookworm
 ARG PYTHON_IMAGE=python:3.12-slim-bookworm
+# The versions the tests ran with (uv.lock), as constraints for pip: without them an image gets the
+# newest release of every dependency, tested by nobody (tree-sitter-language-pack 2.1 broke the build).
+FROM ${PYTHON_IMAGE} AS locked
+COPY --from=ghcr.io/astral-sh/uv:0.11.32 /uv /usr/local/bin/
+COPY pyproject.toml /build/pyproject.toml
+COPY forge-web/pyproject.toml forge-web/uv.lock /build/forge-web/
+COPY forge-web/packages /build/forge-web/packages
+RUN uv export --project /build/forge-web --package forge-sandbox --frozen --offline --no-dev \
+      --no-emit-local --no-hashes --no-header --no-annotate --output-file /constraints.txt >/dev/null
+
 FROM ${PYTHON_IMAGE}
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -46,10 +56,11 @@ RUN useradd --create-home --uid 1000 --shell /bin/bash forge \
 COPY pyproject.toml /src/forge/pyproject.toml
 COPY src/forge /src/forge/src/forge
 COPY forge-web/packages/sandbox /src/forge-sandbox
+COPY --from=locked /constraints.txt /src/constraints.txt
 RUN --mount=type=secret,id=ca,required=false \
     if [ -f /run/secrets/ca ]; then export PIP_CERT=/run/secrets/ca; fi \
  && python -m venv /opt/forge \
- && /opt/forge/bin/pip install --no-cache-dir /src/forge \
+ && /opt/forge/bin/pip install --no-cache-dir -c /src/constraints.txt /src/forge \
  && /opt/forge/bin/pip install --no-cache-dir --no-deps /src/forge-sandbox \
  && rm -rf /src
 
