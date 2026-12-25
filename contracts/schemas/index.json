@@ -209,8 +209,20 @@
       "source": "forge.ports:Turn"
     },
     {
+      "file": "structured/apple_listing.AgeRating.json",
+      "source": "forge.apple_listing:AgeRating"
+    },
+    {
+      "file": "structured/apple_listing.ListingDraft.json",
+      "source": "forge.apple_listing:ListingDraft"
+    },
+    {
       "file": "structured/apple_listing.PrivacyAnswer.json",
       "source": "forge.apple_listing:PrivacyAnswer"
+    },
+    {
+      "file": "structured/apple_listing.StoreListing.json",
+      "source": "forge.apple_listing:StoreListing"
     },
     {
       "file": "structured/apple_review.ReviewAnswer.json",

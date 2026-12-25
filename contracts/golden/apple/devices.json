@@ -1,0 +1,1919 @@
+{
+  "cases": [
+    {
+      "configured_devices": null,
+      "name": "the configured iPhone, one runtime",
+      "platform": "ios",
+      "result": [
+        "ONE",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "ONE"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "the configured iPhone",
+      "platform": "ios",
+      "result": [
+        "OLD16",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "the first of two with the wanted name wins, not the newest",
+      "platform": "ios",
+      "result": [
+        "OLD16",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPhone 16"
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name that is the second one in its runtime",
+      "platform": "ios",
+      "result": [
+        "PRO",
+        "iPhone 16 Pro"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPhone 16 Pro"
+    },
+    {
+      "configured_devices": null,
+      "name": "the configured iPad",
+      "platform": "ipados",
+      "result": [
+        "TABLET",
+        "iPad Pro 13-inch (M4)"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "the configured Watch",
+      "platform": "watchos",
+      "result": [
+        "WATCH",
+        "Apple Watch Series 10 (46mm)"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name overrides the configured one",
+      "platform": "ios",
+      "result": [
+        "OLD1",
+        "iPhone 15"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPhone 15"
+    },
+    {
+      "configured_devices": null,
+      "name": "an empty wanted name counts as none",
+      "platform": "ios",
+      "result": [
+        "OLD16",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": ""
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name that does not exist",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator called 'iPhone 99'",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPhone 99"
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name with quotes",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator called \"iPhone 'X'\"",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPhone 'X'"
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name with both quotes",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator called 'a\\'b\"c'",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "a'b\"c"
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name with a backslash and a newline",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator called 'a\\\\b\\nc'",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "a\\b\nc"
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name with non-ASCII",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator called 'iPhone größer é 😀'",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPhone größer é 😀"
+    },
+    {
+      "configured_devices": null,
+      "name": "a wanted name of another family is taken as is",
+      "platform": "ios",
+      "result": [
+        "TABLET",
+        "iPad Pro 13-inch (M4)"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iPad Pro 13-inch (M4)"
+    },
+    {
+      "configured_devices": null,
+      "name": "wanted names are not matched by case",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator called 'iphone 16'",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "iphone 16"
+    },
+    {
+      "configured_devices": null,
+      "name": "the family's newest when the configured name is missing",
+      "platform": "ios",
+      "result": [
+        "E",
+        "iPhone 16e"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16e",
+              "state": "Shutdown",
+              "udid": "E"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ios": "none"
+      },
+      "name": "family order within one runtime is the file order",
+      "platform": "ios",
+      "result": [
+        "B",
+        "iPhone 16 Pro"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "B"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Plus",
+              "state": "Shutdown",
+              "udid": "A"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ios": "none"
+      },
+      "name": "a newer runtime listed first or last",
+      "platform": "ios",
+      "result": [
+        "TEN",
+        "iPhone A"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18": [
+            {
+              "isAvailable": true,
+              "name": "iPhone C",
+              "state": "Shutdown",
+              "udid": "BARE"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-10": [
+            {
+              "isAvailable": true,
+              "name": "iPhone A",
+              "state": "Shutdown",
+              "udid": "TEN"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone B",
+              "state": "Shutdown",
+              "udid": "TWO"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ios": "none"
+      },
+      "name": "a runtime with more numbers is newer",
+      "platform": "ios",
+      "result": [
+        "LONG",
+        "iPhone B"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone A",
+              "state": "Shutdown",
+              "udid": "SHORT"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2-1": [
+            {
+              "isAvailable": true,
+              "name": "iPhone B",
+              "state": "Shutdown",
+              "udid": "LONG"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ios": "none"
+      },
+      "name": "an equal runtime keeps the file order",
+      "platform": "ios",
+      "result": [
+        "SECOND",
+        "iPhone B"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone A",
+              "state": "Shutdown",
+              "udid": "FIRST"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2-0": [
+            {
+              "isAvailable": true,
+              "name": "iPhone B",
+              "state": "Shutdown",
+              "udid": "SECOND"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "unavailable devices are skipped",
+      "platform": "ios",
+      "result": [
+        "HERE",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": false,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "GONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "HERE"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "a missing isAvailable counts as available",
+      "platform": "ios",
+      "result": [
+        "NOFLAG",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "name": "iPhone 16",
+              "udid": "NOFLAG"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "a null isAvailable counts as unavailable",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": null,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "NULL"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "entries that are not objects are skipped",
+      "platform": "ios",
+      "result": [
+        "OBJ",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            "iPhone 16",
+            5,
+            null,
+            [
+              "x"
+            ],
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OBJ"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ios": "none"
+      },
+      "name": "a device without a name can only be chosen by the family",
+      "platform": "ios",
+      "result": [
+        "HAS",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "udid": "NONAME"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "HAS"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "other runtimes are ignored",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.tvOS-18": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "TV"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "W"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.xrOS-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "XR"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "iPad also uses the iOS runtimes and no iPhone",
+      "platform": "ipados",
+      "result": {
+        "error": "no iPad simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "a Watch is not found in the iOS runtimes",
+      "platform": "watchos",
+      "result": {
+        "error": "no Apple Watch simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10",
+              "state": "Shutdown",
+              "udid": "W"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "the Mac has no simulator",
+      "platform": "macos",
+      "result": {
+        "error": "macos apps run on the Mac itself, not in a simulator",
+        "hint": ""
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "the Mac has no simulator even with a name",
+      "platform": "macos",
+      "result": {
+        "error": "macos apps run on the Mac itself, not in a simulator",
+        "hint": ""
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": "Mac"
+    },
+    {
+      "configured_devices": null,
+      "name": "no devices at all",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {}
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "no answer",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": "",
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "an empty object",
+      "platform": "ios",
+      "result": {
+        "error": "no iPhone simulator is installed",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {},
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "no iPad installed",
+      "platform": "ipados",
+      "result": {
+        "error": "no iPad simulator called 'iPad Pro'",
+        "hint": "xcrun simctl list devices available; Xcode > Settings > Platforms"
+      },
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "P"
+            }
+          ]
+        }
+      },
+      "wanted": "iPad Pro"
+    },
+    {
+      "configured_devices": {
+        "ipados": "iPad Air"
+      },
+      "name": "a configured name of another platform",
+      "platform": "ios",
+      "result": [
+        "PHONE",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ipados": "iPad Air 11-inch (M2)"
+      },
+      "name": "custom configured names",
+      "platform": "ipados",
+      "result": [
+        "AIR",
+        "iPad Air 11-inch (M2)"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {
+        "ios": "iPhone 15"
+      },
+      "name": "a custom configuration without the platform",
+      "platform": "watchos",
+      "result": [
+        "WATCH",
+        "Apple Watch Series 10 (46mm)"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": {},
+      "name": "an empty configuration",
+      "platform": "ios",
+      "result": [
+        "PHONE",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 15",
+              "state": "Shutdown",
+              "udid": "OLD1"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "OLD16"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "PHONE"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPhone 16 Pro",
+              "state": "Shutdown",
+              "udid": "PRO"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Pro 13-inch (M4)",
+              "state": "Shutdown",
+              "udid": "TABLET"
+            },
+            {
+              "isAvailable": true,
+              "name": "iPad Air 11-inch (M2)",
+              "state": "Shutdown",
+              "udid": "AIR"
+            }
+          ],
+          "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 10 (46mm)",
+              "state": "Shutdown",
+              "udid": "WATCH"
+            },
+            {
+              "isAvailable": true,
+              "name": "Apple Watch Series 9 (45mm)",
+              "state": "Shutdown",
+              "udid": "WATCH9"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    },
+    {
+      "configured_devices": null,
+      "name": "a udid that looks like a UUID",
+      "platform": "ios",
+      "result": [
+        "2A7C0E64-1F0B-4C5F-9B1B-3D0B3F2C8E11",
+        "iPhone 16"
+      ],
+      "simctl": {
+        "devices": {
+          "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+            {
+              "isAvailable": true,
+              "name": "iPhone 16",
+              "state": "Shutdown",
+              "udid": "2A7C0E64-1F0B-4C5F-9B1B-3D0B3F2C8E11"
+            }
+          ]
+        }
+      },
+      "wanted": null
+    }
+  ],
+  "default_devices": {
+    "ios": "iPhone 16",
+    "ipados": "iPad Pro 13-inch (M4)",
+    "watchos": "Apple Watch Series 10 (46mm)"
+  },
+  "runtime_version": [
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18-2",
+      "version": [
+        18,
+        2
+      ]
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18-2-1",
+      "version": [
+        18,
+        2,
+        1
+      ]
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18",
+      "version": [
+        18
+      ]
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18-10",
+      "version": [
+        18,
+        10
+      ]
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.watchOS-11-2",
+      "version": [
+        11,
+        2
+      ]
+    },
+    {
+      "runtime": "x",
+      "version": []
+    },
+    {
+      "runtime": "",
+      "version": []
+    },
+    {
+      "runtime": "iOS-17-5",
+      "version": [
+        17,
+        5
+      ]
+    },
+    {
+      "runtime": "a.b.c.iOS-9",
+      "version": [
+        9
+      ]
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.iOS-18-0",
+      "version": [
+        18,
+        0
+      ]
+    },
+    {
+      "runtime": "com.apple.CoreSimulator.SimRuntime.xrOS-2-1",
+      "version": [
+        2,
+        1
+      ]
+    }
+  ]
+}

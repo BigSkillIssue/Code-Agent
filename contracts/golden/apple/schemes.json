@@ -1,0 +1,587 @@
+{
+  "listing": [
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "a project listing",
+      "output": {
+        "project": {
+          "name": "Demo",
+          "schemes": [
+            "Demo_iOS",
+            "Demo_macOS"
+          ]
+        }
+      },
+      "platform": "macos",
+      "result": {
+        "value": "Demo_macOS"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "a workspace listing",
+      "output": {
+        "workspace": {
+          "name": "W",
+          "schemes": [
+            "W_iOS",
+            "W_macOS"
+          ]
+        }
+      },
+      "platform": "ios",
+      "result": {
+        "value": "W_iOS"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "a workspace wins over a project",
+      "output": {
+        "project": {
+          "schemes": [
+            "Ps"
+          ]
+        },
+        "workspace": {
+          "schemes": [
+            "Ws"
+          ]
+        }
+      },
+      "platform": "ios",
+      "result": {
+        "value": "Ws"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "an empty workspace falls back to the project",
+      "output": {
+        "project": {
+          "schemes": [
+            "Ps"
+          ]
+        },
+        "workspace": {}
+      },
+      "platform": "ios",
+      "result": {
+        "value": "Ps"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "a list without schemes",
+      "output": {
+        "project": {
+          "name": "Demo"
+        }
+      },
+      "platform": "ios",
+      "result": {
+        "error": "which scheme builds ios? found: none",
+        "hint": "pass scheme, or name schemes after their platform (App_iOS, App_macOS)"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "an empty object",
+      "output": {},
+      "platform": "ios",
+      "result": {
+        "error": "which scheme builds ios? found: none",
+        "hint": "pass scheme, or name schemes after their platform (App_iOS, App_macOS)"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "no output at all",
+      "output": "",
+      "platform": "ios",
+      "result": {
+        "error": "which scheme builds ios? found: none",
+        "hint": "pass scheme, or name schemes after their platform (App_iOS, App_macOS)"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "numbers are made text",
+      "output": {
+        "project": {
+          "schemes": [
+            1,
+            2
+          ]
+        }
+      },
+      "platform": "ios",
+      "result": {
+        "error": "which scheme builds ios? found: 1, 2",
+        "hint": "pass scheme, or name schemes after their platform (App_iOS, App_macOS)"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "one scheme is taken",
+      "output": {
+        "project": {
+          "schemes": [
+            "Only"
+          ]
+        }
+      },
+      "platform": "watchos",
+      "result": {
+        "value": "Only"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 0,
+      "name": "two unrelated schemes",
+      "output": {
+        "project": {
+          "schemes": [
+            "Alpha",
+            "Beta"
+          ]
+        }
+      },
+      "platform": "ios",
+      "result": {
+        "error": "which scheme builds ios? found: Alpha, Beta",
+        "hint": "pass scheme, or name schemes after their platform (App_iOS, App_macOS)"
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 66,
+      "name": "a failing list",
+      "output": "xcodebuild: error: 'Demo.xcodeproj' does not exist.\nsecond line",
+      "platform": "ios",
+      "result": {
+        "error": "xcodebuild -list -json failed: second line",
+        "hint": ""
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 1,
+      "name": "a failing list without output",
+      "output": "",
+      "platform": "ios",
+      "result": {
+        "error": "xcodebuild -list -json failed: exit code 1",
+        "hint": ""
+      }
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "D"
+          ],
+          "timeout": 120
+        }
+      ],
+      "exit_code": 1,
+      "name": "a failing list with a long last line",
+      "output": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "platform": "ios",
+      "result": {
+        "error": "xcodebuild -list -json failed: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "hint": ""
+      }
+    }
+  ],
+  "pick": [
+    {
+      "picked": {
+        "ios": null,
+        "ipados": null,
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": []
+    },
+    {
+      "picked": {
+        "ios": "Machine",
+        "ipados": "Machine",
+        "macos": "Machine",
+        "watchos": "Machine"
+      },
+      "schemes": [
+        "Machine"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "Only",
+        "ipados": "Only",
+        "macos": "Only",
+        "watchos": "Only"
+      },
+      "schemes": [
+        "Only"
+      ]
+    },
+    {
+      "picked": {
+        "ios": null,
+        "ipados": null,
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "picked": {
+        "ios": null,
+        "ipados": null,
+        "macos": "Mac_Tools",
+        "watchos": null
+      },
+      "schemes": [
+        "App",
+        "Mac_Tools"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "App_iOS",
+        "ipados": "App_iOS",
+        "macos": "App_macOS",
+        "watchos": null
+      },
+      "schemes": [
+        "App_iOS",
+        "App_macOS"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "Demo_iOS",
+        "ipados": "Demo_iOS",
+        "macos": "Demo_macOS",
+        "watchos": "Demo_watchOS"
+      },
+      "schemes": [
+        "Demo_iOS",
+        "Demo_macOS",
+        "Demo_watchOS"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "Stopwatch_iOS",
+        "ipados": "Stopwatch_iOS",
+        "macos": null,
+        "watchos": "Stopwatch_watchOS"
+      },
+      "schemes": [
+        "Stopwatch_iOS",
+        "Stopwatch_watchOS"
+      ]
+    },
+    {
+      "picked": {
+        "ios": null,
+        "ipados": null,
+        "macos": null,
+        "watchos": "Stopwatch"
+      },
+      "schemes": [
+        "Stopwatch",
+        "Stopwatch Watch App"
+      ]
+    },
+    {
+      "picked": {
+        "ios": null,
+        "ipados": "Notes_iPad",
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": [
+        "Notes",
+        "NotesWidget",
+        "Notes_iPad"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "App_iPhone",
+        "ipados": "App_iPad",
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": [
+        "App_iPhone",
+        "App_iPad"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "App_iOS",
+        "ipados": "App_iPad",
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": [
+        "App_iOS",
+        "App_iPad"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "app_ios",
+        "ipados": "app_ios",
+        "macos": "APP_MACOS",
+        "watchos": null
+      },
+      "schemes": [
+        "APP_MACOS",
+        "app_ios"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "iOS App",
+        "ipados": "iOS App",
+        "macos": "macOS App",
+        "watchos": "watchOS App"
+      },
+      "schemes": [
+        "iOS App",
+        "macOS App",
+        "watchOS App"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "iosApp",
+        "ipados": "iosApp",
+        "macos": "MacApp",
+        "watchos": null
+      },
+      "schemes": [
+        "MacApp",
+        "iosApp"
+      ]
+    },
+    {
+      "picked": {
+        "ios": null,
+        "ipados": null,
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": [
+        "Zed",
+        "Alpha",
+        "Mid"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "Tests_iOS",
+        "ipados": "Tests_iOS",
+        "macos": null,
+        "watchos": null
+      },
+      "schemes": [
+        "Tests_iOS_Tests",
+        "Tests_iOS"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "iPhone",
+        "ipados": null,
+        "macos": "Mac",
+        "watchos": "Watch"
+      },
+      "schemes": [
+        "Watch",
+        "Mac",
+        "iPhone"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "Tally iOS",
+        "ipados": "Tally iOS",
+        "macos": "Tally Mac",
+        "watchos": "Tally Watch App"
+      },
+      "schemes": [
+        "Tally",
+        "Tally Mac",
+        "Tally iOS",
+        "Tally Watch App"
+      ]
+    },
+    {
+      "picked": {
+        "ios": "ünï_iOS",
+        "ipados": "ünï_iOS",
+        "macos": "ünï_macOS",
+        "watchos": null
+      },
+      "schemes": [
+        "ünï_iOS",
+        "ünï_macOS"
+      ]
+    }
+  ]
+}

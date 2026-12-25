@@ -1,0 +1,967 @@
+{
+  "cases": [
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": true,
+        "out": "",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "empty output",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "\n  \n\t\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "only blank lines",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": true,
+        "out": "** BUILD SUCCEEDED **\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "a green build",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "** BUILD SUCCEEDED **",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "Command line invocation:\n    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Demo.xcodeproj -scheme Demo_iOS -destination \"generic/platform=iOS Simulator\" build\n\nBuild settings from command line:\n    CODE_SIGNING_ALLOWED = NO\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\nUser defaults from command line:\n    IDEFileSystemSynchronized = YES\n\nCompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Demo' from project 'Demo')\n    cd /Users/builder/Demo\n    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Demo -Onone -enforce-exclusivity=checked\n/Users/builder/Demo/Sources/ContentView.swift:12:9: error: cannot find 'counter' in scope\n        counter += 1\n        ^~~~~~~\n/Users/builder/Demo/Sources/Model.swift:4:7: warning: variable 'unused' was never used; consider replacing with '_' or removing it\n    var unused = 1\n    ~~~ ^\n/Users/builder/Demo/Sources/Model.swift:4:7: note: remove the unused variable\nerror: emit-module command failed with exit code 1 (use -v to see invocation)\n\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftEmitModule normal arm64 Emitting\\ module\\ for\\ Demo (in target 'Demo')\n(1 failure)\n",
+        "platform": "ios",
+        "scheme": "Demo_iOS"
+      },
+      "name": "a real-looking failed build",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/Users/builder/Demo/Sources/ContentView.swift",
+            "line": 12,
+            "message": "cannot find 'counter' in scope",
+            "severity": "error"
+          },
+          {
+            "file": "/Users/builder/Demo/Sources/Model.swift",
+            "line": 4,
+            "message": "variable 'unused' was never used; consider replacing with '_' or removing it",
+            "severity": "warning"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "emit-module command failed with exit code 1 (use -v to see invocation)",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "Command line invocation:\n    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Demo.xcodeproj -scheme Demo_iOS -destination \"generic/platform=iOS Simulator\" build\n\nBuild settings from command line:\n    CODE_SIGNING_ALLOWED = NO\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\nUser defaults from command line:\n    IDEFileSystemSynchronized = YES\n\nCompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Demo' from project 'Demo')\n    cd /Users/builder/Demo\n    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Demo -Onone -enforce-exclusivity=checked\n/Users/builder/Demo/Sources/ContentView.swift:12:9: error: cannot find 'counter' in scope\n        counter += 1\n        ^~~~~~~\n/Users/builder/Demo/Sources/Model.swift:4:7: warning: variable 'unused' was never used; consider replacing with '_' or removing it\n    var unused = 1\n    ~~~ ^\n/Users/builder/Demo/Sources/Model.swift:4:7: note: remove the unused variable\nerror: emit-module command failed with exit code 1 (use -v to see invocation)\n\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftEmitModule normal arm64 Emitting\\ module\\ for\\ Demo (in target 'Demo')\n(1 failure)",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo_iOS",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "test",
+        "artifact": "",
+        "ok": false,
+        "out": "Command line invocation:\n    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Demo.xcodeproj -scheme Demo_iOS -destination \"generic/platform=iOS Simulator\" build\n\nBuild settings from command line:\n    CODE_SIGNING_ALLOWED = NO\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\nUser defaults from command line:\n    IDEFileSystemSynchronized = YES\n\nTest Suite 'All tests' started at 2026-12-25 10:00:00.000.\nTest Suite 'DemoTests.xctest' started at 2026-12-25 10:00:00.001.\nTest Suite 'CounterTests' started at 2026-12-25 10:00:00.001.\nTest Case '-[DemoTests.CounterTests testIncrement]' started.\nTest Case '-[DemoTests.CounterTests testIncrement]' passed (0.001 seconds).\nTest Case '-[DemoTests.CounterTests testReset]' started.\n/Users/builder/Demo/Tests/CounterTests.swift:21: error: -[DemoTests.CounterTests testReset] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")\nTest Case '-[DemoTests.CounterTests testReset]' failed (0.002 seconds).\nTest Suite 'CounterTests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.003) seconds\nTest Suite 'DemoTests.xctest' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.004) seconds\nTest Suite 'All tests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.005) seconds\n\n** TEST FAILED **\n",
+        "platform": "ios",
+        "scheme": "Demo_iOS"
+      },
+      "name": "a real-looking failed test run",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/Users/builder/Demo/Tests/CounterTests.swift",
+            "line": 21,
+            "message": "-[DemoTests.CounterTests testReset] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "Command line invocation:\n    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Demo.xcodeproj -scheme Demo_iOS -destination \"generic/platform=iOS Simulator\" build\n\nBuild settings from command line:\n    CODE_SIGNING_ALLOWED = NO\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\nUser defaults from command line:\n    IDEFileSystemSynchronized = YES\n\nTest Suite 'All tests' started at 2026-12-25 10:00:00.000.\nTest Suite 'DemoTests.xctest' started at 2026-12-25 10:00:00.001.\nTest Suite 'CounterTests' started at 2026-12-25 10:00:00.001.\nTest Case '-[DemoTests.CounterTests testIncrement]' started.\nTest Case '-[DemoTests.CounterTests testIncrement]' passed (0.001 seconds).\nTest Case '-[DemoTests.CounterTests testReset]' started.\n/Users/builder/Demo/Tests/CounterTests.swift:21: error: -[DemoTests.CounterTests testReset] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")\nTest Case '-[DemoTests.CounterTests testReset]' failed (0.002 seconds).\nTest Suite 'CounterTests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.003) seconds\nTest Suite 'DemoTests.xctest' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.004) seconds\nTest Suite 'All tests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.005) seconds\n\n** TEST FAILED **",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo_iOS",
+        "tests_failed": 1,
+        "tests_run": 2
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "error: Signing for \"Demo\" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'Demo' from project 'Demo')\nxcodebuild: error: Failed to build project Demo with scheme Demo_iOS.\n\t Reason: This scheme builds nothing\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "signing and plain errors",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "Signing for \"Demo\" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'Demo' from project 'Demo')",
+            "severity": "error"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "Failed to build project Demo with scheme Demo_iOS.",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "error: Signing for \"Demo\" requires a development team. Select a development team in the Signing & Capabilities editor. (in target 'Demo' from project 'Demo')\nxcodebuild: error: Failed to build project Demo with scheme Demo_iOS.\n\t Reason: This scheme builds nothing",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "Ld /Users/builder/Demo/build/Demo normal arm64\nld: Undefined symbols for architecture arm64\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n/Users/builder/Demo/Sources/Legacy.m:3:10: fatal error: 'Missing.h' file not found\n** BUILD FAILED **\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "linker and fatal errors are not messages",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "Ld /Users/builder/Demo/build/Demo normal arm64\nld: Undefined symbols for architecture arm64\nclang: error: linker command failed with exit code 1 (use -v to see invocation)\n/Users/builder/Demo/Sources/Legacy.m:3:10: fatal error: 'Missing.h' file not found\n** BUILD FAILED **",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "archive",
+        "artifact": "<data>/archives/Demo_macOS-macos.xcarchive",
+        "ok": true,
+        "out": "Command line invocation:\n    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Demo.xcodeproj -scheme Demo_iOS -destination \"generic/platform=iOS Simulator\" build\n\nBuild settings from command line:\n    CODE_SIGNING_ALLOWED = NO\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\nUser defaults from command line:\n    IDEFileSystemSynchronized = YES\n\n** ARCHIVE SUCCEEDED **\n",
+        "platform": "macos",
+        "scheme": "Demo_macOS"
+      },
+      "name": "a green Mac archive",
+      "result": {
+        "action": "archive",
+        "artifact": "<data>/archives/Demo_macOS-macos.xcarchive",
+        "issues": [],
+        "log_tail": "Command line invocation:\n    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project Demo.xcodeproj -scheme Demo_iOS -destination \"generic/platform=iOS Simulator\" build\n\nBuild settings from command line:\n    CODE_SIGNING_ALLOWED = NO\n\n--- xcodebuild: WARNING: Using the first of multiple matching destinations:\nUser defaults from command line:\n    IDEFileSystemSynchronized = YES\n\n** ARCHIVE SUCCEEDED **",
+        "ok": true,
+        "platform": "macos",
+        "scheme": "Demo_macOS",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "test",
+        "artifact": "",
+        "ok": true,
+        "out": "◇ Test run started.\n◇ Testing Library Version: 1400\n◇ Suite Counter started.\n◇ Test increments() started.\n✔ Test increments() passed after 0.001 seconds.\n✔ Suite Counter passed after 0.002 seconds.\n✔ Test run with 2 tests passed after 0.003 seconds.\n** TEST SUCCEEDED **\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "Swift Testing counts no tests",
+      "note": "tests_run stays 0: only XCTest's `Executed N tests` line is read",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "◇ Test run started.\n◇ Testing Library Version: 1400\n◇ Suite Counter started.\n◇ Test increments() started.\n✔ Test increments() passed after 0.001 seconds.\n✔ Suite Counter passed after 0.002 seconds.\n✔ Test run with 2 tests passed after 0.003 seconds.\n** TEST SUCCEEDED **",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "test",
+        "artifact": "",
+        "ok": false,
+        "out": "Test Suite 'All tests' started at 2026-12-25 10:00:00.000.\nTest Suite 'DemoTests.xctest' started at 2026-12-25 10:00:00.001.\nTest Suite 'CounterTests' started at 2026-12-25 10:00:00.001.\nTest Case '-[DemoTests.CounterTests testIncrement]' started.\nTest Case '-[DemoTests.CounterTests testIncrement]' passed (0.001 seconds).\nTest Case '-[DemoTests.CounterTests testReset]' started.\n/Users/builder/Demo/Tests/CounterTests.swift:21: error: -[DemoTests.CounterTests testReset] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")\nTest Case '-[DemoTests.CounterTests testReset]' failed (0.002 seconds).\nTest Suite 'CounterTests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.003) seconds\nTest Suite 'DemoTests.xctest' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.004) seconds\nTest Suite 'All tests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.005) seconds\n\n** TEST FAILED **\n◇ Test run started.\n◇ Testing Library Version: 1400\n◇ Suite Counter started.\n◇ Test increments() started.\n✔ Test increments() passed after 0.001 seconds.\n✔ Suite Counter passed after 0.002 seconds.\n✔ Test run with 2 tests passed after 0.003 seconds.\n** TEST SUCCEEDED **\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "XCTest and Swift Testing together",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/Users/builder/Demo/Tests/CounterTests.swift",
+            "line": 21,
+            "message": "-[DemoTests.CounterTests testReset] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "Test Suite 'All tests' started at 2026-12-25 10:00:00.000.\nTest Suite 'DemoTests.xctest' started at 2026-12-25 10:00:00.001.\nTest Suite 'CounterTests' started at 2026-12-25 10:00:00.001.\nTest Case '-[DemoTests.CounterTests testIncrement]' started.\nTest Case '-[DemoTests.CounterTests testIncrement]' passed (0.001 seconds).\nTest Case '-[DemoTests.CounterTests testReset]' started.\n/Users/builder/Demo/Tests/CounterTests.swift:21: error: -[DemoTests.CounterTests testReset] : XCTAssertEqual failed: (\"1\") is not equal to (\"0\")\nTest Case '-[DemoTests.CounterTests testReset]' failed (0.002 seconds).\nTest Suite 'CounterTests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.003) seconds\nTest Suite 'DemoTests.xctest' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.004) seconds\nTest Suite 'All tests' failed at 2026-12-25 10:00:00.004.\n\t Executed 2 tests, with 1 failure (0 unexpected) in 0.003 (0.005) seconds\n\n** TEST FAILED **\n◇ Test run started.\n◇ Testing Library Version: 1400\n◇ Suite Counter started.\n◇ Test increments() started.\n✔ Test increments() passed after 0.001 seconds.\n✔ Suite Counter passed after 0.002 seconds.\n✔ Test run with 2 tests passed after 0.003 seconds.\n** TEST SUCCEEDED **",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 1,
+        "tests_run": 2
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:1:2: error: x\n/a/b.swift:3: warning:  spaced  \n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "column is optional and the message is stripped",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 1,
+            "message": "x",
+            "severity": "error"
+          },
+          {
+            "file": "/a/b.swift",
+            "line": 3,
+            "message": "spaced",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "/a/b.swift:1:2: error: x\n/a/b.swift:3: warning:  spaced",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "error: top\nwarning: w\nxcodebuild: error: bad\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "plain messages",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "top",
+            "severity": "error"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "w",
+            "severity": "warning"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "bad",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "error: top\nwarning: w\nxcodebuild: error: bad",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "error:  \nwarning:\t\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "plain message with only blanks",
+      "note": "`.+` matches the blanks, strip() leaves an empty message",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "error:  \nwarning:",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "  error: indented\n/a:b/c.swift:1:1: error: colon path\n/a/b.m:1:1: fatal error: 'x.h' file not found\nclang: error: linker command failed\n/a/b.swift:1:1: note: a note\nError: capital\nwarning:no space\nrelative/a.swift:1:1: error: relative path\nxcodebuild: warning: no prefix for warnings\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "lines that are not messages",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "no prefix for warnings",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "error: indented\n/a:b/c.swift:1:1: error: colon path\n/a/b.m:1:1: fatal error: 'x.h' file not found\nclang: error: linker command failed\n/a/b.swift:1:1: note: a note\nError: capital\nwarning:no space\nrelative/a.swift:1:1: error: relative path\nxcodebuild: warning: no prefix for warnings",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a b/c.swift:1:1: error: space path\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "a space in the path is fine",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a b/c.swift",
+            "line": 1,
+            "message": "space path",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "/a b/c.swift:1:1: error: space path",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/Users/josé/Demo/Ünï.swift:7:1: error: größer ✓\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "non-ASCII path and message",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/Users/josé/Demo/Ünï.swift",
+            "line": 7,
+            "message": "größer ✓",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "/Users/josé/Demo/Ünï.swift:7:1: error: größer ✓",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:١٢:3: error: arabic digits\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "Arabic-Indic digits are digits in Python",
+      "note": "Python's \\d is Unicode; JS's is not",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 12,
+            "message": "arabic digits",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "/a/b.swift:١٢:3: error: arabic digits",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:99999999999999999999:1: error: huge\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "a line number beyond 2^53",
+      "note": "the number does not survive JSON.parse; compare as text or skip",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 99999999999999999999,
+            "message": "huge",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "/a/b.swift:99999999999999999999:1: error: huge",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:007:1: warning: zeros\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "line number with leading zeros",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 7,
+            "message": "zeros",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "/a/b.swift:007:1: warning: zeros",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:1:1: error: x\n/a/b.swift:2:1: warning: w\n/a/b.swift:1:9: error: x\n/a/b.swift:1:1: error: x\n/a/b.swift:3:1: error: x\nerror: x\nerror: x\n/a/b.swift:1:1: warning: x\n/c/d.swift:1:1: error: x\n/a/b.swift:2:1: warning: w\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "each message once, in order",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 1,
+            "message": "x",
+            "severity": "error"
+          },
+          {
+            "file": "/a/b.swift",
+            "line": 2,
+            "message": "w",
+            "severity": "warning"
+          },
+          {
+            "file": "/a/b.swift",
+            "line": 3,
+            "message": "x",
+            "severity": "error"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "x",
+            "severity": "error"
+          },
+          {
+            "file": "/a/b.swift",
+            "line": 1,
+            "message": "x",
+            "severity": "warning"
+          },
+          {
+            "file": "/c/d.swift",
+            "line": 1,
+            "message": "x",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "/a/b.swift:1:1: error: x\n/a/b.swift:2:1: warning: w\n/a/b.swift:1:9: error: x\n/a/b.swift:1:1: error: x\n/a/b.swift:3:1: error: x\nerror: x\nerror: x\n/a/b.swift:1:1: warning: x\n/c/d.swift:1:1: error: x\n/a/b.swift:2:1: warning: w",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "test",
+        "artifact": "",
+        "ok": false,
+        "out": "\t Executed 3 tests, with 1 failure (0 unexpected) in 1 (1) seconds\n\t Executed 1 test, with 0 failures (0 unexpected) in 1 (1) seconds\n\t Executed 4 tests, with 1 failures (0 unexpected) in 1 (1) seconds\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "the last test count counts",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "Executed 3 tests, with 1 failure (0 unexpected) in 1 (1) seconds\n\t Executed 1 test, with 0 failures (0 unexpected) in 1 (1) seconds\n\t Executed 4 tests, with 1 failures (0 unexpected) in 1 (1) seconds",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 1,
+        "tests_run": 4
+      }
+    },
+    {
+      "input": {
+        "action": "test",
+        "artifact": "",
+        "ok": false,
+        "out": "Executed 1 test, with 1 failure\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "a singular test",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "Executed 1 test, with 1 failure",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 1,
+        "tests_run": 1
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "Executed no tests\nExecuted 3 tests, with failures\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "test counts without counts",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "Executed no tests\nExecuted 3 tests, with failures",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "xx Executed 12 tests, with 3 failures yy\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "test counts in the middle of a line",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "xx Executed 12 tests, with 3 failures yy",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 3,
+        "tests_run": 12
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "x\r\n/a/b.swift:1:2: error: x\r\nExecuted 2 tests, with 0 failures\r\ny\r\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "CRLF lines",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 1,
+            "message": "x",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "x\n/a/b.swift:1:2: error: x\nExecuted 2 tests, with 0 failures\ny",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 2
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": true,
+        "out": "a\u000bb\fc de\u001cf\u001dg\u001eh i\rj\n\n  \n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "every Python line break",
+      "note": "str.splitlines breaks at these, so does log_tail",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "a\nb\nc\nd\ne\nf\ng\nh\ni\nj",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:1:1: error: first second\nwarning: onetwo\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "a message with a line break inside",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 1,
+            "message": "first",
+            "severity": "error"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "one",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "/a/b.swift:1:1: error: first\nsecond\nwarning: one\ntwo",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": true,
+        "out": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "59 log lines",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": true,
+        "out": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "60 log lines",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": true,
+        "out": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60\nline 61\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "61 log lines",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "line 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60\nline 61",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "/a/b.swift:1:1: error: early\nline 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15\nline 16\nline 17\nline 18\nline 19\nline 20\nline 21\nline 22\nline 23\nline 24\nline 25\nline 26\nline 27\nline 28\nline 29\nline 30\nline 31\nline 32\nline 33\nline 34\nline 35\nline 36\nline 37\nline 38\nline 39\nline 40\nline 41\nline 42\nline 43\nline 44\nline 45\nline 46\nline 47\nline 48\nline 49\nline 50\nline 51\nline 52\nline 53\nline 54\nline 55\nline 56\nline 57\nline 58\nline 59\nline 60\nline 61\nline 62\nline 63\nline 64\nline 65\nline 66\nline 67\nline 68\nline 69\nline 70\nline 71\nline 72\nline 73\nline 74\nline 75\nline 76\nline 77\nline 78\nline 79\nline 80\nline 81\nline 82\nline 83\nline 84\nline 85\nline 86\nline 87\nline 88\nline 89\nline 90\nline 91\nline 92\nline 93\nline 94\nline 95\nline 96\nline 97\nline 98\nline 99\nline 100\nline 101\nline 102\nline 103\nline 104\nline 105\nline 106\nline 107\nline 108\nline 109\nline 110\nline 111\nline 112\nline 113\nline 114\nline 115\nline 116\nline 117\nline 118\nline 119\nline 120\nline 121\nline 122\nline 123\nline 124\nline 125\nline 126\nline 127\nline 128\nline 129\nline 130\nline 131\nline 132\nline 133\nline 134\nline 135\nline 136\nline 137\nline 138\nline 139\nline 140\nline 141\nline 142\nline 143\nline 144\nline 145\nline 146\nline 147\nline 148\nline 149\nline 150\nline 151\nline 152\nline 153\nline 154\nline 155\nline 156\nline 157\nline 158\nline 159\nline 160\nline 161\nline 162\nline 163\nline 164\nline 165\nline 166\nline 167\nline 168\nline 169\nline 170\nline 171\nline 172\nline 173\nline 174\nline 175\nline 176\nline 177\nline 178\nline 179\nline 180\nline 181\nline 182\nline 183\nline 184\nline 185\nline 186\nline 187\nline 188\nline 189\nline 190\nline 191\nline 192\nline 193\nline 194\nline 195\nline 196\nline 197\nline 198\nline 199\nline 200\n** BUILD FAILED **\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "a long log keeps its early error and the last 60 lines",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/a/b.swift",
+            "line": 1,
+            "message": "early",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "line 142\nline 143\nline 144\nline 145\nline 146\nline 147\nline 148\nline 149\nline 150\nline 151\nline 152\nline 153\nline 154\nline 155\nline 156\nline 157\nline 158\nline 159\nline 160\nline 161\nline 162\nline 163\nline 164\nline 165\nline 166\nline 167\nline 168\nline 169\nline 170\nline 171\nline 172\nline 173\nline 174\nline 175\nline 176\nline 177\nline 178\nline 179\nline 180\nline 181\nline 182\nline 183\nline 184\nline 185\nline 186\nline 187\nline 188\nline 189\nline 190\nline 191\nline 192\nline 193\nline 194\nline 195\nline 196\nline 197\nline 198\nline 199\nline 200\n** BUILD FAILED **",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "build",
+        "artifact": "",
+        "ok": false,
+        "out": "\n\n  first\nlast  \n\n\n",
+        "platform": "ios",
+        "scheme": "Demo"
+      },
+      "name": "surrounding blanks are cut off the log",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "first\nlast",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "archive",
+        "artifact": "",
+        "ok": false,
+        "out": "CompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Demo' from project 'Demo')\n    cd /Users/builder/Demo\n    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Demo -Onone -enforce-exclusivity=checked\n/Users/builder/Demo/Sources/ContentView.swift:12:9: error: cannot find 'counter' in scope\n        counter += 1\n        ^~~~~~~\n/Users/builder/Demo/Sources/Model.swift:4:7: warning: variable 'unused' was never used; consider replacing with '_' or removing it\n    var unused = 1\n    ~~~ ^\n/Users/builder/Demo/Sources/Model.swift:4:7: note: remove the unused variable\nerror: emit-module command failed with exit code 1 (use -v to see invocation)\n\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftEmitModule normal arm64 Emitting\\ module\\ for\\ Demo (in target 'Demo')\n(1 failure)\n",
+        "platform": "watchos",
+        "scheme": "Demo_watchOS"
+      },
+      "name": "an archive that failed has no artifact",
+      "result": {
+        "action": "archive",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/Users/builder/Demo/Sources/ContentView.swift",
+            "line": 12,
+            "message": "cannot find 'counter' in scope",
+            "severity": "error"
+          },
+          {
+            "file": "/Users/builder/Demo/Sources/Model.swift",
+            "line": 4,
+            "message": "variable 'unused' was never used; consider replacing with '_' or removing it",
+            "severity": "warning"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "emit-module command failed with exit code 1 (use -v to see invocation)",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "CompileSwiftSources normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Demo' from project 'Demo')\n    cd /Users/builder/Demo\n    /Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Demo -Onone -enforce-exclusivity=checked\n/Users/builder/Demo/Sources/ContentView.swift:12:9: error: cannot find 'counter' in scope\n        counter += 1\n        ^~~~~~~\n/Users/builder/Demo/Sources/Model.swift:4:7: warning: variable 'unused' was never used; consider replacing with '_' or removing it\n    var unused = 1\n    ~~~ ^\n/Users/builder/Demo/Sources/Model.swift:4:7: note: remove the unused variable\nerror: emit-module command failed with exit code 1 (use -v to see invocation)\n\n** BUILD FAILED **\n\n\nThe following build commands failed:\n\tSwiftEmitModule normal arm64 Emitting\\ module\\ for\\ Demo (in target 'Demo')\n(1 failure)",
+        "ok": false,
+        "platform": "watchos",
+        "scheme": "Demo_watchOS",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    },
+    {
+      "input": {
+        "action": "archive",
+        "artifact": "<data>/archives/Demo_iOS-ipados-7.xcarchive",
+        "ok": true,
+        "out": "** ARCHIVE SUCCEEDED **",
+        "platform": "ipados",
+        "scheme": "Demo_iOS"
+      },
+      "name": "an artifact is passed through",
+      "result": {
+        "action": "archive",
+        "artifact": "<data>/archives/Demo_iOS-ipados-7.xcarchive",
+        "issues": [],
+        "log_tail": "** ARCHIVE SUCCEEDED **",
+        "ok": true,
+        "platform": "ipados",
+        "scheme": "Demo_iOS",
+        "tests_failed": 0,
+        "tests_run": 0
+      }
+    }
+  ]
+}

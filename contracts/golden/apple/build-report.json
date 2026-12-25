@@ -1,0 +1,1365 @@
+{
+  "cases": [
+    {
+      "name": "green build",
+      "report": "build for ios (scheme Demo): succeeded",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "green build with warnings",
+      "report": "build for ios (scheme Demo): succeeded\nA.swift:3: warning: w",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/A.swift",
+            "line": 3,
+            "message": "w",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "green tests",
+      "report": "test for ios (scheme Demo): succeeded\ntests: 5 run, 0 failed",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 5
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "red tests with a log",
+      "report": "test for ios (scheme Demo): failed\ntests: 2 run, 1 failed\nTests/T.swift:21: error: XCTAssertEqual failed\n\nend of the build log:\nline a\nline b\n** TEST FAILED **",
+      "result": {
+        "action": "test",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/Tests/T.swift",
+            "line": 21,
+            "message": "XCTAssertEqual failed",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "line a\r\nline b\n** TEST FAILED **",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 1,
+        "tests_run": 2
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "red build without a log",
+      "report": "build for ios (scheme Demo): failed\nerror: boom",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "boom",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a failed build with a log and no messages",
+      "report": "build for ios (scheme Demo): failed\n\nend of the build log:\nonly the log",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "only the log",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a green build does not show its log",
+      "report": "build for ios (scheme Demo): succeeded",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "hidden",
+        "ok": true,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "archive",
+      "report": "archive for macos (scheme Demo_macOS): succeeded\narchive: <data>/archives/Demo_macOS-macos.xcarchive",
+      "result": {
+        "action": "archive",
+        "artifact": "<data>/archives/Demo_macOS-macos.xcarchive",
+        "issues": [],
+        "log_tail": "",
+        "ok": true,
+        "platform": "macos",
+        "scheme": "Demo_macOS",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a failed archive",
+      "report": "archive for watchos (scheme W): failed\nerror: no team",
+      "result": {
+        "action": "archive",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "no team",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "watchos",
+        "scheme": "W",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "33 errors and 16 warnings",
+      "report": "build for ios (scheme Demo): failed\nSources/F1.swift:1: error: error 1\nSources/F2.swift:2: error: error 2\nSources/F3.swift:3: error: error 3\nSources/F4.swift:4: error: error 4\nSources/F5.swift:5: error: error 5\nSources/F6.swift:6: error: error 6\nSources/F7.swift:7: error: error 7\nSources/F8.swift:8: error: error 8\nSources/F9.swift:9: error: error 9\nSources/F10.swift:10: error: error 10\nSources/F11.swift:11: error: error 11\nSources/F12.swift:12: error: error 12\nSources/F13.swift:13: error: error 13\nSources/F14.swift:14: error: error 14\nSources/F15.swift:15: error: error 15\nSources/F16.swift:16: error: error 16\nSources/F17.swift:17: error: error 17\nSources/F18.swift:18: error: error 18\nSources/F19.swift:19: error: error 19\nSources/F20.swift:20: error: error 20\nSources/F21.swift:21: error: error 21\nSources/F22.swift:22: error: error 22\nSources/F23.swift:23: error: error 23\nSources/F24.swift:24: error: error 24\nSources/F25.swift:25: error: error 25\nSources/F26.swift:26: error: error 26\nSources/F27.swift:27: error: error 27\nSources/F28.swift:28: error: error 28\nSources/F29.swift:29: error: error 29\nSources/F30.swift:30: error: error 30\n... and 3 more errors\nSources/W1.swift:1: warning: warning 1\nSources/W2.swift:2: warning: warning 2\nSources/W3.swift:3: warning: warning 3\nSources/W4.swift:4: warning: warning 4\nSources/W5.swift:5: warning: warning 5\nSources/W6.swift:6: warning: warning 6\nSources/W7.swift:7: warning: warning 7\nSources/W8.swift:8: warning: warning 8\nSources/W9.swift:9: warning: warning 9\nSources/W10.swift:10: warning: warning 10\nSources/W11.swift:11: warning: warning 11\nSources/W12.swift:12: warning: warning 12\nSources/W13.swift:13: warning: warning 13\nSources/W14.swift:14: warning: warning 14\nSources/W15.swift:15: warning: warning 15\n... and 1 more warnings",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/Sources/F1.swift",
+            "line": 1,
+            "message": "error 1",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F2.swift",
+            "line": 2,
+            "message": "error 2",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F3.swift",
+            "line": 3,
+            "message": "error 3",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F4.swift",
+            "line": 4,
+            "message": "error 4",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F5.swift",
+            "line": 5,
+            "message": "error 5",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F6.swift",
+            "line": 6,
+            "message": "error 6",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F7.swift",
+            "line": 7,
+            "message": "error 7",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F8.swift",
+            "line": 8,
+            "message": "error 8",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F9.swift",
+            "line": 9,
+            "message": "error 9",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F10.swift",
+            "line": 10,
+            "message": "error 10",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F11.swift",
+            "line": 11,
+            "message": "error 11",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F12.swift",
+            "line": 12,
+            "message": "error 12",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F13.swift",
+            "line": 13,
+            "message": "error 13",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F14.swift",
+            "line": 14,
+            "message": "error 14",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F15.swift",
+            "line": 15,
+            "message": "error 15",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F16.swift",
+            "line": 16,
+            "message": "error 16",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F17.swift",
+            "line": 17,
+            "message": "error 17",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F18.swift",
+            "line": 18,
+            "message": "error 18",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F19.swift",
+            "line": 19,
+            "message": "error 19",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F20.swift",
+            "line": 20,
+            "message": "error 20",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F21.swift",
+            "line": 21,
+            "message": "error 21",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F22.swift",
+            "line": 22,
+            "message": "error 22",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F23.swift",
+            "line": 23,
+            "message": "error 23",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F24.swift",
+            "line": 24,
+            "message": "error 24",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F25.swift",
+            "line": 25,
+            "message": "error 25",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F26.swift",
+            "line": 26,
+            "message": "error 26",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F27.swift",
+            "line": 27,
+            "message": "error 27",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F28.swift",
+            "line": 28,
+            "message": "error 28",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F29.swift",
+            "line": 29,
+            "message": "error 29",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F30.swift",
+            "line": 30,
+            "message": "error 30",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F31.swift",
+            "line": 31,
+            "message": "error 31",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F32.swift",
+            "line": 32,
+            "message": "error 32",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F33.swift",
+            "line": 33,
+            "message": "error 33",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/W1.swift",
+            "line": 1,
+            "message": "warning 1",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W2.swift",
+            "line": 2,
+            "message": "warning 2",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W3.swift",
+            "line": 3,
+            "message": "warning 3",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W4.swift",
+            "line": 4,
+            "message": "warning 4",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W5.swift",
+            "line": 5,
+            "message": "warning 5",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W6.swift",
+            "line": 6,
+            "message": "warning 6",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W7.swift",
+            "line": 7,
+            "message": "warning 7",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W8.swift",
+            "line": 8,
+            "message": "warning 8",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W9.swift",
+            "line": 9,
+            "message": "warning 9",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W10.swift",
+            "line": 10,
+            "message": "warning 10",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W11.swift",
+            "line": 11,
+            "message": "warning 11",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W12.swift",
+            "line": 12,
+            "message": "warning 12",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W13.swift",
+            "line": 13,
+            "message": "warning 13",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W14.swift",
+            "line": 14,
+            "message": "warning 14",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W15.swift",
+            "line": 15,
+            "message": "warning 15",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W16.swift",
+            "line": 16,
+            "message": "warning 16",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "30 errors and 15 warnings",
+      "report": "build for ios (scheme Demo): failed\nSources/F1.swift:1: error: error 1\nSources/F2.swift:2: error: error 2\nSources/F3.swift:3: error: error 3\nSources/F4.swift:4: error: error 4\nSources/F5.swift:5: error: error 5\nSources/F6.swift:6: error: error 6\nSources/F7.swift:7: error: error 7\nSources/F8.swift:8: error: error 8\nSources/F9.swift:9: error: error 9\nSources/F10.swift:10: error: error 10\nSources/F11.swift:11: error: error 11\nSources/F12.swift:12: error: error 12\nSources/F13.swift:13: error: error 13\nSources/F14.swift:14: error: error 14\nSources/F15.swift:15: error: error 15\nSources/F16.swift:16: error: error 16\nSources/F17.swift:17: error: error 17\nSources/F18.swift:18: error: error 18\nSources/F19.swift:19: error: error 19\nSources/F20.swift:20: error: error 20\nSources/F21.swift:21: error: error 21\nSources/F22.swift:22: error: error 22\nSources/F23.swift:23: error: error 23\nSources/F24.swift:24: error: error 24\nSources/F25.swift:25: error: error 25\nSources/F26.swift:26: error: error 26\nSources/F27.swift:27: error: error 27\nSources/F28.swift:28: error: error 28\nSources/F29.swift:29: error: error 29\nSources/F30.swift:30: error: error 30\nSources/W1.swift:1: warning: warning 1\nSources/W2.swift:2: warning: warning 2\nSources/W3.swift:3: warning: warning 3\nSources/W4.swift:4: warning: warning 4\nSources/W5.swift:5: warning: warning 5\nSources/W6.swift:6: warning: warning 6\nSources/W7.swift:7: warning: warning 7\nSources/W8.swift:8: warning: warning 8\nSources/W9.swift:9: warning: warning 9\nSources/W10.swift:10: warning: warning 10\nSources/W11.swift:11: warning: warning 11\nSources/W12.swift:12: warning: warning 12\nSources/W13.swift:13: warning: warning 13\nSources/W14.swift:14: warning: warning 14\nSources/W15.swift:15: warning: warning 15",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/Sources/F1.swift",
+            "line": 1,
+            "message": "error 1",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F2.swift",
+            "line": 2,
+            "message": "error 2",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F3.swift",
+            "line": 3,
+            "message": "error 3",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F4.swift",
+            "line": 4,
+            "message": "error 4",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F5.swift",
+            "line": 5,
+            "message": "error 5",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F6.swift",
+            "line": 6,
+            "message": "error 6",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F7.swift",
+            "line": 7,
+            "message": "error 7",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F8.swift",
+            "line": 8,
+            "message": "error 8",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F9.swift",
+            "line": 9,
+            "message": "error 9",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F10.swift",
+            "line": 10,
+            "message": "error 10",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F11.swift",
+            "line": 11,
+            "message": "error 11",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F12.swift",
+            "line": 12,
+            "message": "error 12",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F13.swift",
+            "line": 13,
+            "message": "error 13",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F14.swift",
+            "line": 14,
+            "message": "error 14",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F15.swift",
+            "line": 15,
+            "message": "error 15",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F16.swift",
+            "line": 16,
+            "message": "error 16",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F17.swift",
+            "line": 17,
+            "message": "error 17",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F18.swift",
+            "line": 18,
+            "message": "error 18",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F19.swift",
+            "line": 19,
+            "message": "error 19",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F20.swift",
+            "line": 20,
+            "message": "error 20",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F21.swift",
+            "line": 21,
+            "message": "error 21",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F22.swift",
+            "line": 22,
+            "message": "error 22",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F23.swift",
+            "line": 23,
+            "message": "error 23",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F24.swift",
+            "line": 24,
+            "message": "error 24",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F25.swift",
+            "line": 25,
+            "message": "error 25",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F26.swift",
+            "line": 26,
+            "message": "error 26",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F27.swift",
+            "line": 27,
+            "message": "error 27",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F28.swift",
+            "line": 28,
+            "message": "error 28",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F29.swift",
+            "line": 29,
+            "message": "error 29",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F30.swift",
+            "line": 30,
+            "message": "error 30",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/W1.swift",
+            "line": 1,
+            "message": "warning 1",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W2.swift",
+            "line": 2,
+            "message": "warning 2",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W3.swift",
+            "line": 3,
+            "message": "warning 3",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W4.swift",
+            "line": 4,
+            "message": "warning 4",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W5.swift",
+            "line": 5,
+            "message": "warning 5",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W6.swift",
+            "line": 6,
+            "message": "warning 6",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W7.swift",
+            "line": 7,
+            "message": "warning 7",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W8.swift",
+            "line": 8,
+            "message": "warning 8",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W9.swift",
+            "line": 9,
+            "message": "warning 9",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W10.swift",
+            "line": 10,
+            "message": "warning 10",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W11.swift",
+            "line": 11,
+            "message": "warning 11",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W12.swift",
+            "line": 12,
+            "message": "warning 12",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W13.swift",
+            "line": 13,
+            "message": "warning 13",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W14.swift",
+            "line": 14,
+            "message": "warning 14",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W15.swift",
+            "line": 15,
+            "message": "warning 15",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "31 errors",
+      "report": "build for ios (scheme Demo): failed\nSources/F1.swift:1: error: error 1\nSources/F2.swift:2: error: error 2\nSources/F3.swift:3: error: error 3\nSources/F4.swift:4: error: error 4\nSources/F5.swift:5: error: error 5\nSources/F6.swift:6: error: error 6\nSources/F7.swift:7: error: error 7\nSources/F8.swift:8: error: error 8\nSources/F9.swift:9: error: error 9\nSources/F10.swift:10: error: error 10\nSources/F11.swift:11: error: error 11\nSources/F12.swift:12: error: error 12\nSources/F13.swift:13: error: error 13\nSources/F14.swift:14: error: error 14\nSources/F15.swift:15: error: error 15\nSources/F16.swift:16: error: error 16\nSources/F17.swift:17: error: error 17\nSources/F18.swift:18: error: error 18\nSources/F19.swift:19: error: error 19\nSources/F20.swift:20: error: error 20\nSources/F21.swift:21: error: error 21\nSources/F22.swift:22: error: error 22\nSources/F23.swift:23: error: error 23\nSources/F24.swift:24: error: error 24\nSources/F25.swift:25: error: error 25\nSources/F26.swift:26: error: error 26\nSources/F27.swift:27: error: error 27\nSources/F28.swift:28: error: error 28\nSources/F29.swift:29: error: error 29\nSources/F30.swift:30: error: error 30\n... and 1 more errors",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/Sources/F1.swift",
+            "line": 1,
+            "message": "error 1",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F2.swift",
+            "line": 2,
+            "message": "error 2",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F3.swift",
+            "line": 3,
+            "message": "error 3",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F4.swift",
+            "line": 4,
+            "message": "error 4",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F5.swift",
+            "line": 5,
+            "message": "error 5",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F6.swift",
+            "line": 6,
+            "message": "error 6",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F7.swift",
+            "line": 7,
+            "message": "error 7",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F8.swift",
+            "line": 8,
+            "message": "error 8",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F9.swift",
+            "line": 9,
+            "message": "error 9",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F10.swift",
+            "line": 10,
+            "message": "error 10",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F11.swift",
+            "line": 11,
+            "message": "error 11",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F12.swift",
+            "line": 12,
+            "message": "error 12",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F13.swift",
+            "line": 13,
+            "message": "error 13",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F14.swift",
+            "line": 14,
+            "message": "error 14",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F15.swift",
+            "line": 15,
+            "message": "error 15",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F16.swift",
+            "line": 16,
+            "message": "error 16",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F17.swift",
+            "line": 17,
+            "message": "error 17",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F18.swift",
+            "line": 18,
+            "message": "error 18",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F19.swift",
+            "line": 19,
+            "message": "error 19",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F20.swift",
+            "line": 20,
+            "message": "error 20",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F21.swift",
+            "line": 21,
+            "message": "error 21",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F22.swift",
+            "line": 22,
+            "message": "error 22",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F23.swift",
+            "line": 23,
+            "message": "error 23",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F24.swift",
+            "line": 24,
+            "message": "error 24",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F25.swift",
+            "line": 25,
+            "message": "error 25",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F26.swift",
+            "line": 26,
+            "message": "error 26",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F27.swift",
+            "line": 27,
+            "message": "error 27",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F28.swift",
+            "line": 28,
+            "message": "error 28",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F29.swift",
+            "line": 29,
+            "message": "error 29",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F30.swift",
+            "line": 30,
+            "message": "error 30",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/F31.swift",
+            "line": 31,
+            "message": "error 31",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "16 warnings",
+      "report": "build for ios (scheme Demo): failed\nSources/W1.swift:1: warning: warning 1\nSources/W2.swift:2: warning: warning 2\nSources/W3.swift:3: warning: warning 3\nSources/W4.swift:4: warning: warning 4\nSources/W5.swift:5: warning: warning 5\nSources/W6.swift:6: warning: warning 6\nSources/W7.swift:7: warning: warning 7\nSources/W8.swift:8: warning: warning 8\nSources/W9.swift:9: warning: warning 9\nSources/W10.swift:10: warning: warning 10\nSources/W11.swift:11: warning: warning 11\nSources/W12.swift:12: warning: warning 12\nSources/W13.swift:13: warning: warning 13\nSources/W14.swift:14: warning: warning 14\nSources/W15.swift:15: warning: warning 15\n... and 1 more warnings",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/Sources/W1.swift",
+            "line": 1,
+            "message": "warning 1",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W2.swift",
+            "line": 2,
+            "message": "warning 2",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W3.swift",
+            "line": 3,
+            "message": "warning 3",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W4.swift",
+            "line": 4,
+            "message": "warning 4",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W5.swift",
+            "line": 5,
+            "message": "warning 5",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W6.swift",
+            "line": 6,
+            "message": "warning 6",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W7.swift",
+            "line": 7,
+            "message": "warning 7",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W8.swift",
+            "line": 8,
+            "message": "warning 8",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W9.swift",
+            "line": 9,
+            "message": "warning 9",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W10.swift",
+            "line": 10,
+            "message": "warning 10",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W11.swift",
+            "line": 11,
+            "message": "warning 11",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W12.swift",
+            "line": 12,
+            "message": "warning 12",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W13.swift",
+            "line": 13,
+            "message": "warning 13",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W14.swift",
+            "line": 14,
+            "message": "warning 14",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W15.swift",
+            "line": 15,
+            "message": "warning 15",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/Sources/W16.swift",
+            "line": 16,
+            "message": "warning 16",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a log of 100 lines shows 40",
+      "report": "build for ios (scheme Demo): failed\n\nend of the build log:\nlog 61\nlog 62\nlog 63\nlog 64\nlog 65\nlog 66\nlog 67\nlog 68\nlog 69\nlog 70\nlog 71\nlog 72\nlog 73\nlog 74\nlog 75\nlog 76\nlog 77\nlog 78\nlog 79\nlog 80\nlog 81\nlog 82\nlog 83\nlog 84\nlog 85\nlog 86\nlog 87\nlog 88\nlog 89\nlog 90\nlog 91\nlog 92\nlog 93\nlog 94\nlog 95\nlog 96\nlog 97\nlog 98\nlog 99\nlog 100",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "log 1\nlog 2\nlog 3\nlog 4\nlog 5\nlog 6\nlog 7\nlog 8\nlog 9\nlog 10\nlog 11\nlog 12\nlog 13\nlog 14\nlog 15\nlog 16\nlog 17\nlog 18\nlog 19\nlog 20\nlog 21\nlog 22\nlog 23\nlog 24\nlog 25\nlog 26\nlog 27\nlog 28\nlog 29\nlog 30\nlog 31\nlog 32\nlog 33\nlog 34\nlog 35\nlog 36\nlog 37\nlog 38\nlog 39\nlog 40\nlog 41\nlog 42\nlog 43\nlog 44\nlog 45\nlog 46\nlog 47\nlog 48\nlog 49\nlog 50\nlog 51\nlog 52\nlog 53\nlog 54\nlog 55\nlog 56\nlog 57\nlog 58\nlog 59\nlog 60\nlog 61\nlog 62\nlog 63\nlog 64\nlog 65\nlog 66\nlog 67\nlog 68\nlog 69\nlog 70\nlog 71\nlog 72\nlog 73\nlog 74\nlog 75\nlog 76\nlog 77\nlog 78\nlog 79\nlog 80\nlog 81\nlog 82\nlog 83\nlog 84\nlog 85\nlog 86\nlog 87\nlog 88\nlog 89\nlog 90\nlog 91\nlog 92\nlog 93\nlog 94\nlog 95\nlog 96\nlog 97\nlog 98\nlog 99\nlog 100",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a log of 40 lines",
+      "report": "build for ios (scheme Demo): failed\n\nend of the build log:\nlog 1\nlog 2\nlog 3\nlog 4\nlog 5\nlog 6\nlog 7\nlog 8\nlog 9\nlog 10\nlog 11\nlog 12\nlog 13\nlog 14\nlog 15\nlog 16\nlog 17\nlog 18\nlog 19\nlog 20\nlog 21\nlog 22\nlog 23\nlog 24\nlog 25\nlog 26\nlog 27\nlog 28\nlog 29\nlog 30\nlog 31\nlog 32\nlog 33\nlog 34\nlog 35\nlog 36\nlog 37\nlog 38\nlog 39\nlog 40",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [],
+        "log_tail": "log 1\nlog 2\nlog 3\nlog 4\nlog 5\nlog 6\nlog 7\nlog 8\nlog 9\nlog 10\nlog 11\nlog 12\nlog 13\nlog 14\nlog 15\nlog 16\nlog 17\nlog 18\nlog 19\nlog 20\nlog 21\nlog 22\nlog 23\nlog 24\nlog 25\nlog 26\nlog 27\nlog 28\nlog 29\nlog 30\nlog 31\nlog 32\nlog 33\nlog 34\nlog 35\nlog 36\nlog 37\nlog 38\nlog 39\nlog 40",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "paths outside the root",
+      "report": "build for ios (scheme Demo): failed\n/q/Other/A.swift:1: error: other project\n/p/DemoExtra/B.swift:2: error: sibling with the same start\nSources/C.swift:3: error: inside",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/q/Other/A.swift",
+            "line": 1,
+            "message": "other project",
+            "severity": "error"
+          },
+          {
+            "file": "/p/DemoExtra/B.swift",
+            "line": 2,
+            "message": "sibling with the same start",
+            "severity": "error"
+          },
+          {
+            "file": "/p/Demo/Sources/C.swift",
+            "line": 3,
+            "message": "inside",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a path with dots stays lexical",
+      "report": "build for ios (scheme Demo): failed\n../x/A.swift:4: error: dots",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/../x/A.swift",
+            "line": 4,
+            "message": "dots",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "the root itself",
+      "report": "build for ios (scheme Demo): failed\n.:1: warning: root",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo",
+            "line": 1,
+            "message": "root",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a root with a trailing slash",
+      "report": "build for ios (scheme Demo): failed\nA.swift:1: error: x",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/A.swift",
+            "line": 1,
+            "message": "x",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo/"
+    },
+    {
+      "name": "a relative path",
+      "report": "build for ios (scheme Demo): failed\nrel/A.swift:1: error: rel",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "rel/A.swift",
+            "line": 1,
+            "message": "rel",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "line 0",
+      "report": "build for ios (scheme Demo): failed\nA.swift:0: warning: no line",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/A.swift",
+            "line": 0,
+            "message": "no line",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "a message without a file",
+      "report": "build for ios (scheme Demo): failed\nerror: plain\nwarning: plain w",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "",
+            "line": 0,
+            "message": "plain",
+            "severity": "error"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "plain w",
+            "severity": "warning"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "errors come before warnings",
+      "report": "build for ios (scheme Demo): failed\nA.swift:2: error: e1\nerror: e2\nA.swift:1: warning: w1\nwarning: w2",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/A.swift",
+            "line": 1,
+            "message": "w1",
+            "severity": "warning"
+          },
+          {
+            "file": "/p/Demo/A.swift",
+            "line": 2,
+            "message": "e1",
+            "severity": "error"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "w2",
+            "severity": "warning"
+          },
+          {
+            "file": "",
+            "line": 0,
+            "message": "e2",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    },
+    {
+      "name": "non-ASCII",
+      "report": "build for ios (scheme Demo): failed\nÜnï.swift:1: error: größer ✓",
+      "result": {
+        "action": "build",
+        "artifact": "",
+        "issues": [
+          {
+            "file": "/p/Demo/Ünï.swift",
+            "line": 1,
+            "message": "größer ✓",
+            "severity": "error"
+          }
+        ],
+        "log_tail": "",
+        "ok": false,
+        "platform": "ios",
+        "scheme": "Demo",
+        "tests_failed": 0,
+        "tests_run": 0
+      },
+      "root": "/p/Demo"
+    }
+  ]
+}

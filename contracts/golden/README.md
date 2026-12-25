@@ -4,7 +4,8 @@ Generated from the Python Forge, never edited by hand. Regenerate with `uv run p
 (`--check` changes nothing and fails when a file is missing, stale or orphaned). The TypeScript port is held to
 these files: its CLI must reproduce the event streams, and its `prompts.ts` must render the prompt texts
 character for character. Providers and templates are described in `providers/README.md` and
-`templates/README.md`.
+`templates/README.md`; the Apple build and store listing data (`apple/`, `uv run python
+scripts/export_golden_apple.py`) in `apple/README.md`.
 
 All files are UTF-8 with `\n` line endings. JSON has sorted keys, two-space indent and a final newline.
 

@@ -88,6 +88,9 @@ STRUCTURED_MODELS: tuple[type[BaseModel], ...] = (
     apple_review.ReviewAnswer,
     release_review.ReviewAnswer,
     apple_listing.PrivacyAnswer,
+    apple_listing.AgeRating,
+    apple_listing.ListingDraft,
+    apple_listing.StoreListing,
 )
 # Literal fields that tell a reader which variant a JSON object is; the parser rejects objects
 # without them, so the schema must require them although pydantic gives them a default.

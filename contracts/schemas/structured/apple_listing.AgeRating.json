@@ -1,0 +1,162 @@
+{
+  "description": "Answers to App Store Connect's age rating questions.",
+  "properties": {
+    "advertising": {
+      "default": false,
+      "title": "Advertising",
+      "type": "boolean"
+    },
+    "alcohol_tobacco_or_drug_use_or_references": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Alcohol Tobacco Or Drug Use Or References",
+      "type": "string"
+    },
+    "contests": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Contests",
+      "type": "string"
+    },
+    "gambling": {
+      "default": false,
+      "title": "Gambling",
+      "type": "boolean"
+    },
+    "gambling_simulated": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Gambling Simulated",
+      "type": "string"
+    },
+    "guns_or_other_weapons": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Guns Or Other Weapons",
+      "type": "string"
+    },
+    "horror_or_fear_themes": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Horror Or Fear Themes",
+      "type": "string"
+    },
+    "mature_or_suggestive_themes": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Mature Or Suggestive Themes",
+      "type": "string"
+    },
+    "medical_or_treatment_information": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Medical Or Treatment Information",
+      "type": "string"
+    },
+    "messaging_and_chat": {
+      "default": false,
+      "title": "Messaging And Chat",
+      "type": "boolean"
+    },
+    "profanity_or_crude_humor": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Profanity Or Crude Humor",
+      "type": "string"
+    },
+    "sexual_content_graphic_and_nudity": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Sexual Content Graphic And Nudity",
+      "type": "string"
+    },
+    "sexual_content_or_nudity": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Sexual Content Or Nudity",
+      "type": "string"
+    },
+    "unrestricted_web_access": {
+      "default": false,
+      "title": "Unrestricted Web Access",
+      "type": "boolean"
+    },
+    "user_generated_content": {
+      "default": false,
+      "title": "User Generated Content",
+      "type": "boolean"
+    },
+    "violence_cartoon_or_fantasy": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Violence Cartoon Or Fantasy",
+      "type": "string"
+    },
+    "violence_realistic": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Violence Realistic",
+      "type": "string"
+    },
+    "violence_realistic_prolonged_graphic_or_sadistic": {
+      "default": "NONE",
+      "enum": [
+        "NONE",
+        "INFREQUENT",
+        "FREQUENT"
+      ],
+      "title": "Violence Realistic Prolonged Graphic Or Sadistic",
+      "type": "string"
+    }
+  },
+  "title": "AgeRating",
+  "type": "object"
+}

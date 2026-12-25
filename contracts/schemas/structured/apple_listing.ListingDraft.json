@@ -1,0 +1,349 @@
+{
+  "$defs": {
+    "AgeRating": {
+      "description": "Answers to App Store Connect's age rating questions.",
+      "properties": {
+        "advertising": {
+          "default": false,
+          "title": "Advertising",
+          "type": "boolean"
+        },
+        "alcohol_tobacco_or_drug_use_or_references": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Alcohol Tobacco Or Drug Use Or References",
+          "type": "string"
+        },
+        "contests": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Contests",
+          "type": "string"
+        },
+        "gambling": {
+          "default": false,
+          "title": "Gambling",
+          "type": "boolean"
+        },
+        "gambling_simulated": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Gambling Simulated",
+          "type": "string"
+        },
+        "guns_or_other_weapons": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Guns Or Other Weapons",
+          "type": "string"
+        },
+        "horror_or_fear_themes": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Horror Or Fear Themes",
+          "type": "string"
+        },
+        "mature_or_suggestive_themes": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Mature Or Suggestive Themes",
+          "type": "string"
+        },
+        "medical_or_treatment_information": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Medical Or Treatment Information",
+          "type": "string"
+        },
+        "messaging_and_chat": {
+          "default": false,
+          "title": "Messaging And Chat",
+          "type": "boolean"
+        },
+        "profanity_or_crude_humor": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Profanity Or Crude Humor",
+          "type": "string"
+        },
+        "sexual_content_graphic_and_nudity": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Sexual Content Graphic And Nudity",
+          "type": "string"
+        },
+        "sexual_content_or_nudity": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Sexual Content Or Nudity",
+          "type": "string"
+        },
+        "unrestricted_web_access": {
+          "default": false,
+          "title": "Unrestricted Web Access",
+          "type": "boolean"
+        },
+        "user_generated_content": {
+          "default": false,
+          "title": "User Generated Content",
+          "type": "boolean"
+        },
+        "violence_cartoon_or_fantasy": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Violence Cartoon Or Fantasy",
+          "type": "string"
+        },
+        "violence_realistic": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Violence Realistic",
+          "type": "string"
+        },
+        "violence_realistic_prolonged_graphic_or_sadistic": {
+          "default": "NONE",
+          "enum": [
+            "NONE",
+            "INFREQUENT",
+            "FREQUENT"
+          ],
+          "title": "Violence Realistic Prolonged Graphic Or Sadistic",
+          "type": "string"
+        }
+      },
+      "title": "AgeRating",
+      "type": "object"
+    },
+    "PrivacyAnswer": {
+      "description": "One kind of data the app collects, as App Store Connect's privacy questions ask it.",
+      "properties": {
+        "data_type": {
+          "maxLength": 100,
+          "minLength": 1,
+          "title": "Data Type",
+          "type": "string"
+        },
+        "linked_to_user": {
+          "default": false,
+          "title": "Linked To User",
+          "type": "boolean"
+        },
+        "purposes": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 10,
+          "title": "Purposes",
+          "type": "array"
+        },
+        "used_for_tracking": {
+          "default": false,
+          "title": "Used For Tracking",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "data_type"
+      ],
+      "title": "PrivacyAnswer",
+      "type": "object"
+    }
+  },
+  "description": "What the writer drafts: everything but the URLs, within Apple's limits.",
+  "properties": {
+    "age_rating": {
+      "$ref": "#/$defs/AgeRating"
+    },
+    "collects_data": {
+      "default": false,
+      "title": "Collects Data",
+      "type": "boolean"
+    },
+    "copyright": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Copyright",
+      "type": "string"
+    },
+    "description": {
+      "maxLength": 4000,
+      "minLength": 1,
+      "title": "Description",
+      "type": "string"
+    },
+    "keywords": {
+      "default": "",
+      "title": "Keywords",
+      "type": "string"
+    },
+    "locale": {
+      "default": "en-US",
+      "pattern": "^[a-z]{2,3}(-[A-Za-z]{2,4})?$",
+      "title": "Locale",
+      "type": "string"
+    },
+    "name": {
+      "maxLength": 30,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 20,
+      "title": "Notes",
+      "type": "array"
+    },
+    "primary_category": {
+      "enum": [
+        "BOOKS",
+        "BUSINESS",
+        "DEVELOPER_TOOLS",
+        "EDUCATION",
+        "ENTERTAINMENT",
+        "FINANCE",
+        "FOOD_AND_DRINK",
+        "GAMES",
+        "GRAPHICS_AND_DESIGN",
+        "HEALTH_AND_FITNESS",
+        "LIFESTYLE",
+        "MEDICAL",
+        "MUSIC",
+        "NAVIGATION",
+        "NEWS",
+        "PHOTO_AND_VIDEO",
+        "PRODUCTIVITY",
+        "REFERENCE",
+        "SHOPPING",
+        "SOCIAL_NETWORKING",
+        "SPORTS",
+        "TRAVEL",
+        "UTILITIES",
+        "WEATHER"
+      ],
+      "title": "Primary Category",
+      "type": "string"
+    },
+    "privacy": {
+      "items": {
+        "$ref": "#/$defs/PrivacyAnswer"
+      },
+      "maxItems": 40,
+      "title": "Privacy",
+      "type": "array"
+    },
+    "promotional_text": {
+      "default": "",
+      "maxLength": 170,
+      "title": "Promotional Text",
+      "type": "string"
+    },
+    "secondary_category": {
+      "anyOf": [
+        {
+          "enum": [
+            "BOOKS",
+            "BUSINESS",
+            "DEVELOPER_TOOLS",
+            "EDUCATION",
+            "ENTERTAINMENT",
+            "FINANCE",
+            "FOOD_AND_DRINK",
+            "GAMES",
+            "GRAPHICS_AND_DESIGN",
+            "HEALTH_AND_FITNESS",
+            "LIFESTYLE",
+            "MEDICAL",
+            "MUSIC",
+            "NAVIGATION",
+            "NEWS",
+            "PHOTO_AND_VIDEO",
+            "PRODUCTIVITY",
+            "REFERENCE",
+            "SHOPPING",
+            "SOCIAL_NETWORKING",
+            "SPORTS",
+            "TRAVEL",
+            "UTILITIES",
+            "WEATHER"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Secondary Category"
+    },
+    "subtitle": {
+      "default": "",
+      "maxLength": 30,
+      "title": "Subtitle",
+      "type": "string"
+    },
+    "whats_new": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Whats New",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "description",
+    "primary_category"
+  ],
+  "title": "ListingDraft",
+  "type": "object"
+}

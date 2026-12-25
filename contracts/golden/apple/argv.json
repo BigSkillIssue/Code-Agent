@@ -1,0 +1,2435 @@
+{
+  "builds": [
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "platform=iOS Simulator,id=PHONE",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "platform=iOS Simulator,id=PHONE",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_iOS-ios.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_iOS-ios.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-ios.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-ios.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS Simulator",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "platform=iOS Simulator,id=TABLET",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "platform=iOS Simulator,id=TABLET",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_iOS-ipados.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_iOS-ipados.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-ipados.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-ipados.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_macOS",
+            "-destination",
+            "platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Demo_macOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_macOS",
+            "-destination",
+            "platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Demo_macOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_macOS",
+            "-destination",
+            "generic/platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_macOS-macos.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_macOS-macos.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Demo_macOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-macos.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-macos.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_watchOS",
+            "-destination",
+            "generic/platform=watchOS Simulator",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Demo_watchOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=watchOS Simulator",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_watchOS",
+            "-destination",
+            "platform=watchOS Simulator,id=WATCH",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Demo_watchOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "platform=watchOS Simulator,id=WATCH",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_watchOS",
+            "-destination",
+            "generic/platform=watchOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_watchOS-watchos.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_watchOS-watchos.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Demo_watchOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=watchOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-watchos.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-watchos.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "test",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcrun",
+            "simctl",
+            "list",
+            "devices",
+            "available",
+            "--json"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "platform=iOS Simulator,id=PHONE",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "test",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "test",
+          "artifact": "",
+          "issues": [
+            {
+              "file": "/Users/builder/Demo/Sources/App.swift",
+              "line": 3,
+              "message": "cannot find 'x' in scope",
+              "severity": "error"
+            }
+          ],
+          "log_tail": "/Users/builder/Demo/Sources/App.swift:3:5: error: cannot find 'x' in scope",
+          "ok": false,
+          "platform": "ios",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-macos.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "",
+          "issues": [
+            {
+              "file": "/Users/builder/Demo/Sources/App.swift",
+              "line": 3,
+              "message": "cannot find 'x' in scope",
+              "severity": "error"
+            }
+          ],
+          "log_tail": "/Users/builder/Demo/Sources/App.swift:3:5: error: cannot find 'x' in scope",
+          "ok": false,
+          "platform": "macos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "build",
+      "build_number": null,
+      "call": "build",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo",
+            "-destination",
+            "platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "build",
+            "CODE_SIGNING_ALLOWED=NO"
+          ],
+          "timeout": 60.0
+        }
+      ],
+      "config_timeout_s": 60.0,
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "build",
+          "artifact": "",
+          "issues": [],
+          "log_tail": "",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Demo",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Demo"
+    }
+  ],
+  "placeholders": {
+    "data": "<data>",
+    "root": "<root>"
+  },
+  "projects": [
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        }
+      ],
+      "files": [
+        {
+          "kind": "file",
+          "path": "project.yml"
+        }
+      ],
+      "name": "xcodegen spec",
+      "result": {
+        "value": [
+          "-project",
+          "Demo.xcodeproj"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        }
+      ],
+      "files": [
+        {
+          "kind": "file",
+          "path": "project.yml"
+        }
+      ],
+      "name": "xcodegen spec fails",
+      "result": {
+        "error": "xcodegen generate --spec failed: error: bad spec",
+        "hint": ""
+      },
+      "xcodegen_exit": 1
+    },
+    {
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        }
+      ],
+      "files": [
+        {
+          "kind": "file",
+          "path": "project.yml"
+        },
+        {
+          "kind": "dir",
+          "path": "Other.xcworkspace"
+        }
+      ],
+      "name": "xcodegen spec and a workspace",
+      "result": {
+        "value": [
+          "-workspace",
+          "Other.xcworkspace"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": "Demo.xcodeproj"
+        }
+      ],
+      "name": "one project",
+      "result": {
+        "value": [
+          "-project",
+          "Demo.xcodeproj"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": "alpha.xcodeproj"
+        },
+        {
+          "kind": "dir",
+          "path": "Zed.xcodeproj"
+        }
+      ],
+      "name": "projects are sorted by code point",
+      "result": {
+        "value": [
+          "-project",
+          "Zed.xcodeproj"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": "Demo.xcodeproj"
+        },
+        {
+          "kind": "dir",
+          "path": "Demo.xcworkspace"
+        }
+      ],
+      "name": "a workspace wins over a project",
+      "result": {
+        "value": [
+          "-workspace",
+          "Demo.xcworkspace"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": "B.xcworkspace"
+        },
+        {
+          "kind": "dir",
+          "path": "A.xcworkspace"
+        }
+      ],
+      "name": "two workspaces",
+      "result": {
+        "value": [
+          "-workspace",
+          "A.xcworkspace"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": ".Hidden.xcodeproj"
+        },
+        {
+          "kind": "dir",
+          "path": "Demo.xcodeproj"
+        }
+      ],
+      "name": "a hidden project counts",
+      "result": {
+        "value": [
+          "-project",
+          ".Hidden.xcodeproj"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "file",
+          "path": "File.xcodeproj"
+        }
+      ],
+      "name": "a file named like a project counts",
+      "result": {
+        "value": [
+          "-project",
+          "File.xcodeproj"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "file",
+          "path": "Package.swift"
+        }
+      ],
+      "name": "a package",
+      "result": {
+        "value": []
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "file",
+          "path": "Package.swift"
+        },
+        {
+          "kind": "dir",
+          "path": "Demo.xcodeproj"
+        }
+      ],
+      "name": "a project wins over a package",
+      "result": {
+        "value": [
+          "-project",
+          "Demo.xcodeproj"
+        ]
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": "project.yml"
+        }
+      ],
+      "name": "project.yml is a folder",
+      "result": {
+        "error": "no Xcode project here",
+        "hint": "add a project.yml (XcodeGen) or an .xcodeproj"
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [
+        {
+          "kind": "dir",
+          "path": "Package.swift"
+        }
+      ],
+      "name": "Package.swift is a folder",
+      "result": {
+        "error": "no Xcode project here",
+        "hint": "add a project.yml (XcodeGen) or an .xcodeproj"
+      },
+      "xcodegen_exit": 0
+    },
+    {
+      "calls": [],
+      "files": [],
+      "name": "nothing",
+      "result": {
+        "error": "no Xcode project here",
+        "hint": "add a project.yml (XcodeGen) or an .xcodeproj"
+      },
+      "xcodegen_exit": 0
+    }
+  ],
+  "releases": [
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_iOS-ios-7.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_iOS-ios-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-ios-7.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-ios-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_iOS",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_iOS-ipados-7.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_iOS-ipados-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Demo_iOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-ipados-7.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ipados",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-ipados-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ipados",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_macOS",
+            "-destination",
+            "generic/platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_macOS-macos-7.xcarchive",
+            "CODE_SIGN_IDENTITY=-",
+            "CODE_SIGN_STYLE=Manual",
+            "CODE_SIGNING_REQUIRED=NO",
+            "DEVELOPMENT_TEAM=",
+            "PROVISIONING_PROFILE_SPECIFIER=",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_macOS-macos-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Demo_macOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-macos-7.xcarchive",
+            "CODE_SIGN_IDENTITY=-",
+            "CODE_SIGN_STYLE=Manual",
+            "CODE_SIGNING_REQUIRED=NO",
+            "DEVELOPMENT_TEAM=",
+            "PROVISIONING_PROFILE_SPECIFIER=",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-macos-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "macos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_watchOS",
+            "-destination",
+            "generic/platform=watchOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_watchOS-watchos-7.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Demo_watchOS-watchos-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Demo_watchOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": 7,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=watchOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-watchos-7.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=7"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "watchos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-watchos-7.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "watchos",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    },
+    {
+      "action": "archive",
+      "build_number": 42,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-list",
+            "-json",
+            "-project",
+            "Demo.xcodeproj"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Demo_macOS",
+            "-destination",
+            "generic/platform=macOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Demo_macOS-macos-42.xcarchive",
+            "CODE_SIGN_IDENTITY=-",
+            "CODE_SIGN_STYLE=Manual",
+            "CODE_SIGNING_REQUIRED=NO",
+            "DEVELOPMENT_TEAM=",
+            "PROVISIONING_PROFILE_SPECIFIER=",
+            "CURRENT_PROJECT_VERSION=42"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "macos",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "",
+          "issues": [
+            {
+              "file": "/Users/builder/Demo/Sources/App.swift",
+              "line": 3,
+              "message": "cannot find 'x' in scope",
+              "severity": "error"
+            }
+          ],
+          "log_tail": "/Users/builder/Demo/Sources/App.swift:3:5: error: cannot find 'x' in scope",
+          "ok": false,
+          "platform": "macos",
+          "scheme": "Demo_macOS",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": null
+    },
+    {
+      "action": "archive",
+      "build_number": 0,
+      "call": "release_archive",
+      "calls": [
+        {
+          "argv": [
+            "xcodegen",
+            "generate",
+            "--spec",
+            "project.yml",
+            "--quiet"
+          ],
+          "timeout": 120
+        },
+        {
+          "argv": [
+            "xcodebuild",
+            "-project",
+            "Demo.xcodeproj",
+            "-scheme",
+            "Custom_Scheme",
+            "-destination",
+            "generic/platform=iOS",
+            "-derivedDataPath",
+            "<data>/DerivedData",
+            "archive",
+            "-archivePath",
+            "<data>/archives/Custom_Scheme-ios-0.xcarchive",
+            "CODE_SIGNING_ALLOWED=NO",
+            "CURRENT_PROJECT_VERSION=0"
+          ],
+          "timeout": 1800
+        }
+      ],
+      "platform": "ios",
+      "result": {
+        "value": {
+          "action": "archive",
+          "artifact": "<data>/archives/Custom_Scheme-ios-0.xcarchive",
+          "issues": [],
+          "log_tail": "** BUILD SUCCEEDED **",
+          "ok": true,
+          "platform": "ios",
+          "scheme": "Custom_Scheme",
+          "tests_failed": 0,
+          "tests_run": 0
+        }
+      },
+      "scheme": "Custom_Scheme"
+    }
+  ],
+  "schemes": [
+    "Demo_iOS",
+    "Demo_macOS",
+    "Demo_watchOS"
+  ],
+  "simulators": {
+    "devices": {
+      "com.apple.CoreSimulator.SimRuntime.iOS-17-5": [
+        {
+          "isAvailable": true,
+          "name": "iPhone 15",
+          "state": "Shutdown",
+          "udid": "OLD1"
+        }
+      ],
+      "com.apple.CoreSimulator.SimRuntime.iOS-18-2": [
+        {
+          "isAvailable": true,
+          "name": "iPhone 16",
+          "state": "Shutdown",
+          "udid": "PHONE"
+        },
+        {
+          "isAvailable": true,
+          "name": "iPad Pro 13-inch (M4)",
+          "state": "Shutdown",
+          "udid": "TABLET"
+        }
+      ],
+      "com.apple.CoreSimulator.SimRuntime.watchOS-11-2": [
+        {
+          "isAvailable": true,
+          "name": "Apple Watch Series 10 (46mm)",
+          "state": "Shutdown",
+          "udid": "WATCH"
+        }
+      ]
+    }
+  }
+}
