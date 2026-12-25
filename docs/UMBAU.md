@@ -234,7 +234,7 @@ implementiert (gegen TS grün).
 | UW12 | 4c | TS-Porter | Sandbox-Daemon: Dateien, Prozesse, PTY (`node-pty`), Git, Ports, Weiterleitung 🔒 | Sandbox-Tests portiert |
 | UW13 | 4c | TS-Porter | Sandbox-Worker: Chats, Worker auf `@forge/core`, Pipe-Renderer, Produkt-Ablauf, Produkt-MCP, `apple_remote`, neuer Fingerabdruck (TS-Build); bei Bedarf Protokoll 2, das der Python-Server auch versteht | Python-Server mit TS-Sandbox: alle Sandbox-Tests der Black-Box-Suite grün |
 | UW14 | 4d | TS-Porter | Sandbox-Image: Node für Forge, Python und uv bleiben für die Produkte; Postgres, Chromium | **Speichermessung gegen U00** |
-| UW15 | 4c | TS-Porter | Mac-Worker in TS: Long-Poll, Tart-Runner, Export, Job mit `XcodeBuilder` aus `@forge/core`, Store-Bildschirmfotos, VM-Image mit Node statt Python | `mac`-Tests; Lauf auf einem echten Mac |
+| UW15 | 4c | TS-Porter | Mac-Worker in TS: Long-Poll, Tart-Runner, Export, Job mit `XcodeBuilder` aus `@forge/local`, Store-Bildschirmfotos, VM-Image mit Node statt Python | `mac`-Tests; Lauf auf einem echten Mac |
 | UW16 | 4d | TS-Porter | Server-Grundgerüst: Fastify, Einstellungen, Start, DB mit Kysely **auf dem bestehenden Schema** (Basis = Alembic-Kopf 0051; SQLite über better-sqlite3, Postgres über `pg`), Migrationslauf ab 0053; Krypto-Modul (eigenes Fernet/MultiFernet, Zweck-Schlüssel, `sign()`, argon2id, Sitzungs-Hash) 🔒 | Vektoren aus UW00 grün; liest eine von Python angelegte DB |
 | UW17 | 4e | TS-Porter | Auth: Anmeldung, TOTP, Sitzungen, CSRF, OAuth 🔒 | Black-Box „auth“ gegen beide Server grün |
 | UW18 | 4e | TS-Porter | Projekte und Chats, Prüfung der Einträge mit den Ereignis-Schemas aus `@forge/core`, `/api/ws` mit Wiederholung ab `after_seq` | Black-Box „chats“ + aufgezeichnete UI-Fixtures |
