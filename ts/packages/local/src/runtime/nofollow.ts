@@ -21,6 +21,21 @@ import { renameOver } from "./rename-over.js";
 export { LinkError } from "./folder-below.js";
 
 const WINDOWS = process.platform === "win32";
+// Opening a named pipe waits for its other end, and each wait holds one of Node's four file threads for good: a
+// few pipes stop every file operation. With this flag it does not wait. Windows has neither the flag nor such pipes.
+const NONBLOCK: number = constants.O_NONBLOCK ?? 0;
+// What opening says to a socket (Linux: ENXIO, macOS: the next two), to a pipe nobody reads (ENXIO), and to a
+// folder opened for writing.
+const NOT_OPENABLE: ReadonlySet<string | undefined> = new Set(["ENXIO", "EOPNOTSUPP", "ENOTSUP", "EISDIR"]);
+
+/** Something else than a regular file (a named pipe, a folder, a device) is where a file is read or written. */
+export class NotAFileError extends Error {
+  /** A refusal naming the path. */
+  constructor(path: string) {
+    super(`${path} is not a regular file`);
+    this.name = "NotAFileError";
+  }
+}
 
 /** Opens `name` in `folder` without following a link there either; `path` names it in errors. */
 async function openIn(
@@ -50,6 +65,27 @@ async function openIn(
       throw new LinkError(code, `${path} is a link`);
     }
     throw error;
+  }
+}
+
+/** Runs `use` with `name` in `folder` open and its size; a NotAFileError at once for anything but a regular file. */
+async function withRegularFile<T>(
+  folder: Folder,
+  path: string,
+  flags: number,
+  use: (fd: number, size: number) => Promise<T>,
+): Promise<T> {
+  const fd = await openIn(folder, lastPart(path), path, flags | NONBLOCK).catch((error: unknown) => {
+    throw NOT_OPENABLE.has(codeOf(error)) ? new NotAFileError(path) : error;
+  });
+  try {
+    const info = await statFd(fd);
+    if (!info.isFile()) {
+      throw new NotAFileError(path);
+    }
+    return await use(fd, info.size);
+  } finally {
+    await closeFd(fd);
   }
 }
 
@@ -124,7 +160,8 @@ async function replaceIn(
 
 /**
  * Writes `path` inside `base` atomically, keeping an existing file's mode, or appends to it; `executable`
- * true or false sets or clears the execute bits. Missing folders are made.
+ * true or false sets or clears the execute bits. Missing folders are made. A named pipe is replaced like a
+ * file; appending to anything but a regular file is a NotAFileError.
  */
 export async function writeBelow(
   base: string,
@@ -136,28 +173,29 @@ export async function writeBelow(
   await withFolderBelow(base, parentOf(path), true, async (folder) => {
     if (options.append === true) {
       const flags = constants.O_WRONLY | constants.O_CREAT | constants.O_APPEND;
-      const fd = await openIn(folder, lastPart(path), path, flags);
-      try {
-        await writeAllFd(fd, bytes);
-      } finally {
-        await closeFd(fd);
-      }
-      return;
+      return withRegularFile(folder, path, flags, (fd) => writeAllFd(fd, bytes));
     }
-    await replaceIn(base, folder, path, bytes, options.executable);
+    return replaceIn(base, folder, path, bytes, options.executable);
   });
 }
 
-/** The bytes of `path` inside `base`; Node's ENOENT error when it is missing. */
-export async function readBelow(base: string, path: string): Promise<Buffer> {
-  return withFolderBelow(base, parentOf(path), false, async (folder) => {
-    const fd = await openIn(folder, lastPart(path), path, constants.O_RDONLY);
-    try {
-      return await readAllFd(fd);
-    } finally {
-      await closeFd(fd);
-    }
-  });
+/**
+ * Runs `use` with the regular file `path` inside `base` open for reading, and its size. Node's ENOENT error when
+ * it is missing, a NotAFileError when it is something else.
+ */
+export function readFileBelow<T>(
+  base: string,
+  path: string,
+  use: (fd: number, size: number) => Promise<T>,
+): Promise<T> {
+  return withFolderBelow(base, parentOf(path), false, (folder) =>
+    withRegularFile(folder, path, constants.O_RDONLY, use),
+  );
+}
+
+/** The bytes of `path` inside `base`; fails as `readFileBelow` does. */
+export function readBelow(base: string, path: string): Promise<Buffer> {
+  return readFileBelow(base, path, (fd) => readAllFd(fd));
 }
 
 /** Deletes `path` inside `base` if it exists (a link itself is deleted, never its target). */

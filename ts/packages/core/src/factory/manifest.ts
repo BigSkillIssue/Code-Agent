@@ -2,7 +2,8 @@
 // Hosting reads only this file. Secrets are listed by name; their values live in Forge Web's vault and never in
 // the product. Every problem in a manifest is reported as a value, not only the first one.
 // Keys are in Python's field order; list and object defaults are factories so that no two parses share one.
-import { readFile, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { parse as parseToml, TomlError } from "smol-toml";
 import { z } from "zod";
@@ -20,6 +21,8 @@ const RESERVED = ["PORT", "DATABASE_URL"]; // hosting sets these for every servi
 const PATH = /^\//;
 // Absolute on any system: the product is built on one and hosted on another.
 const ABSOLUTE = /^(?:[/\\]|[A-Za-z]:)/;
+// Forge's own text for a named pipe, a device or a socket where the manifest belongs.
+const NOT_REGULAR = "Not a regular file";
 // The libc texts Python's OSError.strerror gives for the errors a reader meets.
 const STRERROR: Readonly<Record<string, string>> = {
   ENOENT: "No such file or directory",
@@ -28,7 +31,10 @@ const STRERROR: Readonly<Record<string, string>> = {
   ENOTDIR: "Not a directory",
   EPERM: "Operation not permitted",
   ELOOP: "Too many levels of symbolic links",
+  ENXIO: NOT_REGULAR, // a socket: it cannot even be opened
 };
+// Without it, opening a named pipe waits for a writer and holds one of Node's few file threads (absent on Windows).
+const NONBLOCK: number = constants.O_NONBLOCK ?? 0;
 // tomllib's text for a byte order mark, which it does not skip (smol-toml does).
 const BOM_PROBLEM = "not valid TOML: Invalid statement (at line 1, column 1)";
 
@@ -105,18 +111,35 @@ export type ManifestProblem = z.infer<typeof ManifestProblem>;
 /** The manifest in a file or in a product folder, or its problems. */
 export async function loadManifest(path: string): Promise<AppManifest | ManifestProblem[]> {
   const file = (await isFolder(path)) ? join(path, MANIFEST) : path;
-  let data: Uint8Array;
+  let data: Uint8Array | string;
   try {
-    data = await readFile(file);
+    data = await readRegular(file);
   } catch (error) {
     // Never Node's own message: it names the path, which the report must not show.
     const code = error instanceof Error && "code" in error ? String(error.code) : "";
-    return [problem("", `cannot read ${MANIFEST}: ${STRERROR[code] ?? (code || "unknown error")}`)];
+    data = STRERROR[code] ?? (code || "unknown error");
+  }
+  if (typeof data === "string") {
+    return [problem("", `cannot read ${MANIFEST}: ${data}`)];
   }
   // Python reads in text mode: strict UTF-8 with line ends as LF. A BOM is kept, as Python's "utf-8" keeps it,
   // so that parseManifest refuses it as tomllib does.
   const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(data);
   return parseManifest(text.replace(/\r\n?/g, "\n"));
+}
+
+/** The bytes of a regular file, or why it is none; a product may hold anything under the manifest's name. */
+async function readRegular(file: string): Promise<Uint8Array | string> {
+  const handle = await open(file, constants.O_RDONLY | NONBLOCK);
+  try {
+    const info = await handle.stat();
+    if (info.isDirectory()) {
+      return "Is a directory";
+    }
+    return info.isFile() ? await handle.readFile() : NOT_REGULAR;
+  } finally {
+    await handle.close();
+  }
 }
 
 /** True when a path is a folder. */

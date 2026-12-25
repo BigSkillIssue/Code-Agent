@@ -18,6 +18,13 @@ export type Show = (line: string) => void;
 
 const PYTHON = "python3.12";
 
+const THIS_MACHINE = "127.0.0.1";
+// Options of a start command, each with the values that open a service to the network.
+const OPEN_VALUES: ReadonlyMap<string, readonly string[]> = new Map([
+  ["--host", ["0.0.0.0", "::"]],
+  ["--forwarded-allow-ips", ["*"]],
+]);
+
 /** Where the web client's dev server sends /api: the service routed there, else the first Python service. */
 export function apiUrl(manifest: AppManifest): string {
   const api =
@@ -39,9 +46,31 @@ export function devCommand(service: Service): string[] {
   return [...service.command];
 }
 
-/** How a service is started: a Python service's command from its lockfile, else its dev command. */
+/** The value of one of these options during development: this machine instead of every address. */
+function devValue(option: string, value: string): string {
+  return OPEN_VALUES.get(option)?.includes(value) ? THIS_MACHINE : value;
+}
+
+/**
+ * A command that listens on this machine only. The manifest's command is for hosting, where a proxy stands in
+ * front; run as it is, it would open the product and its database to the local network.
+ */
+function onThisMachine(command: readonly string[]): string[] {
+  return command.map((word, i) => {
+    const equals = word.indexOf("=");
+    return equals === -1
+      ? devValue(command[i - 1] ?? "", word)
+      : `${word.slice(0, equals)}=${devValue(word.slice(0, equals), word.slice(equals + 1))}`;
+  });
+}
+
+/**
+ * How a service is started: a Python service's command from its lockfile, else its dev command; on this machine
+ * only, whatever the manifest says.
+ */
 export function serviceArgv(service: Service): string[] {
-  return service.runtime === PYTHON ? ["uv", "run", "--locked", ...service.command] : devCommand(service);
+  const command = onThisMachine(devCommand(service));
+  return service.runtime === PYTHON ? ["uv", "run", "--locked", ...command] : command;
 }
 
 /** The variables Forge sets for a service; the executor adds its own environment to them. */

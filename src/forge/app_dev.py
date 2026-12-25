@@ -24,6 +24,8 @@ POLL_S = 0.3
 READY_TIMEOUT_S = 120  # installs are done; the services only have to start
 INSTALL_TIMEOUT_S = 900
 STORAGE = Path(".forge") / "dev" / "storage"
+# Options of a start command, each with the values that open a service to the network.
+OPEN_VALUES = {"--host": ("0.0.0.0", "::"), "--forwarded-allow-ips": ("*",)}
 
 Show = Callable[[str], None]
 
@@ -145,11 +147,11 @@ async def start_service(
         steps = [["uv", "sync", "--locked"]]
         if database_url and (folder / "alembic.ini").is_file():
             steps.append(["uv", "run", "--locked", "alembic", "upgrade", "head"])
-        argv = ["uv", "run", "--locked", *service.command]
+        argv = ["uv", "run", "--locked", *on_this_machine(service.command)]
     else:
         env["API_URL"] = api_url(manifest)
         steps = [] if (folder / "node_modules").is_dir() else [["npm", "ci", "--no-audit"]]
-        argv = dev_command(service)
+        argv = on_this_machine(dev_command(service))
     for step in steps:
         if not await prepare(executor, policy, folder, step, env, service.name, show):
             return None
@@ -172,6 +174,19 @@ def dev_command(service: Service) -> list[str]:
     if service.runtime == "static":
         return ["npm", "run", "dev", "--", "--port", str(service.port), "--strictPort"]
     return list(service.command)
+
+
+def on_this_machine(command: list[str]) -> list[str]:
+    """The command listening on 127.0.0.1 only: the manifest's is for hosting, behind a proxy."""
+    words: list[str] = []
+    for before, word in zip(["", *command], command, strict=False):
+        option, equals, value = word.partition("=")
+        if equals and value in OPEN_VALUES.get(option, ()):
+            word = f"{option}=127.0.0.1"
+        elif word in OPEN_VALUES.get(before, ()):
+            word = "127.0.0.1"
+        words.append(word)
+    return words
 
 
 async def prepare(

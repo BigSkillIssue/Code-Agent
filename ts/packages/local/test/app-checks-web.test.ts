@@ -152,11 +152,15 @@ describe("web", () => {
     expect(existsSync(types)).toBe(false);
   });
 
-  it("leaves no empty types file behind when the generator makes none (decision 11)", async () => {
+  it("fails when the generator makes no types file, and leaves no empty one behind (decision 11, D10)", async () => {
     const types = at("web/src/api/schema.d.ts");
     unlinkSync(types);
     const { report } = await runCheck();
-    expect(gateOf(report, "web (web)").status).toBe("passed");
+    // "passed" before D10 of docs/umbau/review-phase2.md: nothing was compared.
+    expect(gateOf(report, "web (web)")).toMatchObject({
+      status: "failed",
+      summary: "`api:types` did not write src/api/schema.d.ts",
+    });
     expect(existsSync(types)).toBe(false);
   });
 
@@ -185,6 +189,7 @@ describe("commands", () => {
         cmd.env,
       ]);
       expect(envs).toEqual([
+        ["git rev-parse HEAD", {}], // before and after the gates (D6 of docs/umbau/review-phase2.md)
         ["uv sync --locked", {}],
         ["uv run --locked alembic upgrade", { DATABASE_URL: url }],
         ["uv run --locked alembic check", { DATABASE_URL: url }],

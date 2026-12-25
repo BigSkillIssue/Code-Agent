@@ -14,18 +14,24 @@ import {
   typesTarget,
   webSteps,
 } from "@forge/core";
-import { LinkError, readBelow, unlinkBelow, writeBelow } from "../runtime/nofollow.js";
+import { codeOf } from "../runtime/folder-below.js";
+import { LinkError, NotAFileError, readBelow, unlinkBelow, writeBelow } from "../runtime/nofollow.js";
 import { type Checker, isFile } from "./checker.js";
 
 // Strict, and keeping a byte order mark so that parseJsonObject refuses it as Python's json.loads does.
 const STRICT_UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
-/** The text of a JSON file inside `root`; "" (no valid JSON) when it is a link or not UTF-8. */
+/** True for what the product may put in a file's place: a link on the way, a named pipe, a folder, a device. */
+function isNoFile(error: unknown): boolean {
+  return error instanceof LinkError || error instanceof NotAFileError;
+}
+
+/** The text of a JSON file inside `root`; "" (no valid JSON) when it is gone, no regular file or not UTF-8. */
 export async function readJsonText(root: string, path: string): Promise<string> {
   try {
     return STRICT_UTF8.decode(await readBelow(root, path));
   } catch (error) {
-    if (error instanceof LinkError || error instanceof TypeError) {
+    if (isNoFile(error) || codeOf(error) === "ENOENT" || error instanceof TypeError) {
       return ""; // TypeError: not UTF-8
     }
     throw error;
@@ -99,15 +105,21 @@ async function typesStep(
     });
     return false;
   }
-  if (!(await typesMatch(checker, join(checker.root, service.root), output))) {
+  const types = await generatedTypes(checker, join(checker.root, service.root), output);
+  if (types === "differ") {
     checker.record("web", "failed", "the API types differ from openapi.json", {
       service,
       fix: `run \`npm run api:types\` in ${service.root} and commit the generated types`,
       started,
     });
-    return false;
+  } else if (types === "not written") {
+    checker.record("web", "failed", `\`api:types\` did not write ${output}`, {
+      service,
+      fix: `name the file after --output of api:types in ${service.root} without quotes, and commit it`,
+      started,
+    });
   }
-  return true;
+  return types === "same";
 }
 
 /** Whether a path is absolute or has a `..` part; a Windows drive (`C:x`) counts as absolute. */
@@ -116,23 +128,31 @@ function leavesFolder(path: string): boolean {
 }
 
 /**
- * Whether regenerating the API types changes nothing. The file is put back either way; one that was missing
+ * What generating the API types again does to their file: nothing, a change, or it is not there afterwards (then
+ * the script writes elsewhere, and nothing was compared). The file is put back either way; one that was missing
  * before is removed again (Python leaves an empty file, which makes the tree dirty; decision 11 of U40b).
  */
-async function typesMatch(checker: Checker, folder: string, output: string): Promise<boolean> {
+async function generatedTypes(
+  checker: Checker,
+  folder: string,
+  output: string,
+): Promise<"same" | "differ" | "not written"> {
   const target = join(folder, output);
   const before = await readTypes(checker.root, target);
   if (before === "not a file") {
-    return false; // nothing that could be put back, so the generator does not run
+    return "differ"; // nothing that could be put back, so the generator does not run
   }
   try {
     const result = await checker.run(["npm", "run", "api:types"], folder);
     const after = await readTypes(checker.root, target);
     if (failed(result) || after === "not a file") {
-      return false;
+      return "differ";
     }
-    // Python compares b"" for a missing file, so missing and empty count as the same.
-    return (before ?? Buffer.alloc(0)).equals(after ?? Buffer.alloc(0));
+    if (after === null) {
+      return "not written";
+    }
+    // Python compares b"" for a missing file, so one that was missing and is empty now counts as the same.
+    return after.equals(before ?? Buffer.alloc(0)) ? "same" : "differ";
   } finally {
     await putBack(checker.root, target, before);
   }
@@ -142,15 +162,15 @@ async function typesMatch(checker: Checker, folder: string, output: string): Pro
 async function readTypes(root: string, target: string): Promise<Buffer | null | "not a file"> {
   const info = await lstat(target).catch(() => null);
   if (info !== null && !info.isFile()) {
-    return "not a file"; // never opened: reading a named pipe would wait forever
+    return "not a file";
   }
   try {
     return await readBelow(root, target);
   } catch (error) {
-    if (error instanceof LinkError) {
-      return "not a file";
+    if (isNoFile(error)) {
+      return "not a file"; // put there since the look above
     }
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
+    if (codeOf(error) === "ENOENT") {
       return null;
     }
     throw error;

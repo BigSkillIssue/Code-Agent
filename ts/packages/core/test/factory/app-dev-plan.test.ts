@@ -160,7 +160,7 @@ describe("devCommand and serviceArgv", () => {
     expect(serviceArgv(site)).toEqual(["node", "server.js"]);
   });
 
-  it("runs a Python service's command from its lockfile", () => {
+  it("runs a Python service's command from its lockfile, on this machine only (app-dev-host.test.ts)", () => {
     expect(serviceArgv(service(TALLY, "api"))).toEqual([
       "uv",
       "run",
@@ -169,7 +169,7 @@ describe("devCommand and serviceArgv", () => {
       "app.main:create_app",
       "--factory",
       "--host",
-      "0.0.0.0",
+      "127.0.0.1",
       "--port",
       "8000",
     ]);

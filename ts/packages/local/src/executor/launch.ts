@@ -2,6 +2,7 @@
 // and a start failure (no such program, not executable) as a value (decision 14), not an exception.
 import { type ChildProcess, type StdioOptions, spawn } from "node:child_process";
 import { constants } from "node:os";
+import { ProcessGroup, type SignalGroup } from "../runtime/process-group.js";
 import { hasEnded, processGroupOptions } from "../runtime/process-tree.js";
 import type { Env } from "../runtime/which.js";
 import { spawnable } from "../runtime/which.js";
@@ -12,9 +13,10 @@ export interface Ending {
   readonly signal: NodeJS.Signals | null;
 }
 
-/** A started process and the promise of its end (all its stdio closed). */
+/** A started process, its group (POSIX) and the promise of its end (all its stdio closed). */
 export interface Started {
   readonly child: ChildProcess;
+  readonly group: ProcessGroup;
   readonly closed: Promise<Ending>;
 }
 
@@ -29,6 +31,8 @@ export interface LaunchOptions {
   readonly cwd: string;
   readonly env: Env;
   readonly stdio: StdioOptions;
+  /** How its group is signalled (POSIX); default killProcessGroup. */
+  readonly signalGroup?: SignalGroup | undefined;
 }
 
 /** Python's exit code: the code, or the negative number of the signal that killed the process. */
@@ -71,10 +75,27 @@ export function launch(
     child.once("close", (code: number | null, signal: NodeJS.Signals | null) => resolve({ code, signal }));
   });
   return new Promise((resolve) => {
-    child.once("spawn", () => resolve({ child, closed }));
+    child.once("spawn", () => {
+      const { pid } = child;
+      // Never without one: a signal to "group 0" would go to Forge's own.
+      resolve(
+        pid === undefined
+          ? { error: "no pid" }
+          : { child, group: watchedGroup(child, pid, options.signalGroup), closed },
+      );
+    });
     // Kept for the process's life: a later error event (a failed kill) must not go unhandled.
     child.on("error", (error: NodeJS.ErrnoException) => resolve({ error: error.code ?? error.message }));
   });
+}
+
+/** The group of a process that just started, looked at once when the process ends: later its number may be reused. */
+function watchedGroup(child: ChildProcess, pid: number, signalGroup: SignalGroup | undefined): ProcessGroup {
+  const group = new ProcessGroup(pid, signalGroup);
+  if (process.platform !== "win32") {
+    child.once("exit", () => void group.alive());
+  }
+  return group;
 }
 
 /** Waits up to `ms` for the process's end with all its pipes closed; true when it came. */

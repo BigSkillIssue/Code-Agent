@@ -5,6 +5,9 @@
 // stream keeps its first 8 MiB (3); a timeout, jobStop and close stop the whole process tree, and a
 // timed-out command never becomes a job (1, 4); a program that cannot start is exit 127, not an exception (14).
 // Review round 1: job logs are named `<id>-<nonce>.log`, and long scripts run from a file in the scratch folder.
+// Round 1b (docs/umbau/phase2-round1b-api.md): a log is answered in parts (job-log.ts), and nothing starts once
+// `close` has begun.
+import type { StdioOptions } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { constants } from "node:fs";
 import { join } from "node:path";
@@ -16,13 +19,13 @@ import {
   type SandboxPolicy,
 } from "@forge/core";
 import { closeFd } from "../runtime/fd.js";
-import { openBelow, readBelow, unlinkBelow } from "../runtime/nofollow.js";
-import { cleanOutput, OUTPUT_LIMIT_BYTES, StreamText, splitLines } from "../runtime/output.js";
+import { openBelow, unlinkBelow } from "../runtime/nofollow.js";
+import { OUTPUT_LIMIT_BYTES, StreamText } from "../runtime/output.js";
 import type { SignalGroup } from "../runtime/process-group.js";
-import { STOP_GRACE_MS, type StopOptions, stopTree } from "../runtime/process-tree.js";
+import { STOP_GRACE_MS, stopTreeOf } from "../runtime/process-tree.js";
 import { Scratch } from "../runtime/scratch.js";
 import { shellEnv } from "../runtime/shell.js";
-import type { Env } from "../runtime/which.js";
+import { JobLog, LOG_ANSWER_BYTES, type LogAnswer } from "./job-log.js";
 import {
   closedWithin,
   cutPipes,
@@ -67,13 +70,15 @@ export interface LocalExecutorOptions {
    * null elsewhere.
    */
   pipeQuietMs?: number | null;
+  /** Bytes of a job's log that one answer holds at most; default LOG_ANSWER_BYTES. */
+  logAnswerBytes?: number;
 }
 
 /** A background process and the log file its output goes to. */
 interface Job {
   readonly id: string;
   readonly started: Started;
-  readonly logPath: string;
+  readonly log: JobLog;
   readonly startedAt: number;
   exitCode: number | null;
   endedAt: number | null;
@@ -82,6 +87,24 @@ interface Job {
 /** A plain result with only an exit code and stderr. */
 function failed(exitCode: number, stderr: string): CommandResult {
   return CommandResult.parse({ exit_code: exitCode, stdout: "", stderr });
+}
+
+/** The result of a program that cannot be started. */
+function cannotStart(prepared: Prepared, error: string): CommandResult {
+  return failed(127, `cannot start ${prepared.argv[0] ?? ""}: ${error}`);
+}
+
+/** The answer to a command that comes once `close` has begun. */
+function refused(): CommandResult {
+  return failed(126, "the executor is closed");
+}
+
+/** A foreground command that was started, and what it printed so far. */
+interface Foreground {
+  readonly started: Started;
+  readonly stdout: StreamText;
+  readonly stderr: StreamText;
+  readonly temp: string | null;
 }
 
 /** Runs commands locally: argv lists and one-shot shell scripts, now or as jobs with log files. */
@@ -94,10 +117,14 @@ export class LocalExecutor implements Executor {
   private readonly signalGroup: SignalGroup | undefined;
   private readonly scratch: Scratch;
   private readonly pipeQuietMs: number | null;
+  private readonly logAnswerBytes: number;
   // In the log names, so a new executor never reads an earlier session's `j1` log.
   private readonly nonce = randomBytes(4).toString("hex");
   private readonly jobs = new Map<string, Job>();
   private readonly running = new Set<Started>();
+  // Starts under way: what they start is in none of the lists above yet.
+  private readonly starts = new Set<Promise<unknown>>();
+  private closing: Promise<void> | null = null;
   private nextJob = 1;
 
   /** An executor for the project at `root` (job logs go to `<root>/.forge/jobs`). */
@@ -112,6 +139,7 @@ export class LocalExecutor implements Executor {
     this.scratch = new Scratch(options.scratchRoot);
     const { pipeQuietMs = WINDOWS ? PIPE_QUIET_MS : null } = options;
     this.pipeQuietMs = pipeQuietMs;
+    this.logAnswerBytes = options.logAnswerBytes ?? LOG_ANSWER_BYTES;
   }
 
   /** Runs a command now, or starts it as a background job; `onOutput` gets stdout while it runs. */
@@ -122,58 +150,62 @@ export class LocalExecutor implements Executor {
     onOutput?: ((text: string) => void) | undefined,
   ): Promise<CommandResult> {
     this.lastPolicy = policy;
-    // Taken before the first await, so that concurrent starts never share an id.
-    const jobId = background ? `j${this.nextJob++}` : null;
-    const prepared = await prepare(cmd, this.scratch).catch((error: unknown) => {
-      this.release(jobId);
-      throw error;
-    });
-    if (prepared === null) {
-      this.release(jobId);
-      return failed(127, `${cmd.shell} is not installed`);
+    if (this.closing !== null) {
+      return refused();
     }
-    const env = shellEnv(cmd.env, this.hidden);
-    if (jobId !== null) {
-      return this.startJob(jobId, prepared, cmd, env);
+    if (background) {
+      return this.untilStarted(this.startJob(cmd));
     }
-    try {
-      return await this.runNow(prepared.argv, cmd, env, onOutput);
-    } finally {
-      await removeTemp(prepared.temp);
-    }
+    const command = await this.untilStarted(this.startNow(cmd, onOutput));
+    return "started" in command ? this.finish(command, cmd.timeout_s) : command;
   }
 
   /** Log lines of a job from `sinceLine` (0-based); exit_code is null while it runs. */
   async jobOutput(jobId: string, sinceLine = 0): Promise<CommandResult> {
     // The state from before the read: a job that ends meanwhile must not look done with half its log.
     const job = { ...this.job(jobId) };
-    const lines = await this.logLines(job);
-    return this.jobResult(job, lines.slice(sinceLine).join("\n"), lines.length);
+    const answer = await job.log.from(sinceLine, job.exitCode !== null);
+    return this.jobResult(job, answer, answer.note);
   }
 
   /** Stops a job and its children; stderr says how (`SIGTERM`, `SIGKILL`, `taskkill`, ...). */
   async jobStop(jobId: string): Promise<CommandResult> {
-    const job = this.job(jobId);
+    const { started } = this.job(jobId);
     // Also for a job that has ended: what is left of its process group is stopped, too.
-    const how = await stopTree(job.started.child, this.stopOptions());
-    await closedWithin(job.started, this.graceMs);
-    const lines = await this.logLines(job);
-    const result = this.jobResult(job, lines.slice(-LAST_LINES).join("\n"), lines.length);
-    return { ...result, stderr: how };
+    const how = await stopTreeOf(started.child, started.group, this.graceMs);
+    await closedWithin(started, this.graceMs);
+    const job = { ...this.job(jobId) };
+    const answer = await job.log.last(LAST_LINES, job.exitCode !== null);
+    return this.jobResult(job, answer, answer.note === "" ? how : `${how}\n${answer.note}`);
   }
 
-  /** Stops every job and running command with its children, also what is left of ended jobs' groups. */
-  async close(): Promise<void> {
-    const all = [...[...this.jobs.values()].map((job) => job.started), ...this.running];
-    await Promise.allSettled(all.map((started) => stopTree(started.child, this.stopOptions())));
+  /**
+   * Stops every job and running command with its children, also what is left of ended jobs' groups. From now on
+   * `run` refuses every command; starts under way are waited for and stopped, too.
+   */
+  close(): Promise<void> {
+    this.closing ??= this.stopAll();
+    return this.closing;
+  }
+
+  /** Waits for the starts under way, then stops everything and removes the scratch folder. */
+  private async stopAll(): Promise<void> {
+    await Promise.allSettled(this.starts); // no new one begins: `closing` is set in this same moment
+    const jobs = [...this.jobs.values()].map(({ started }) =>
+      stopTreeOf(started.child, started.group, this.graceMs),
+    );
+    await Promise.allSettled([...jobs, ...[...this.running].map((started) => this.stopNow(started))]);
     await this.scratch.remove();
   }
 
-  /** How this executor stops a tree. */
-  private stopOptions(): StopOptions {
-    return this.signalGroup === undefined
-      ? { graceMs: this.graceMs }
-      : { graceMs: this.graceMs, signalGroup: this.signalGroup };
+  /** Gives what `start` gives; until then `close` waits for it. */
+  private async untilStarted<T>(start: Promise<T>): Promise<T> {
+    this.starts.add(start);
+    try {
+      return await start;
+    } finally {
+      this.starts.delete(start);
+    }
   }
 
   /** Gives back a job id that was not used, if no later one was taken meanwhile (ids stay j1, j2, ...). */
@@ -183,35 +215,47 @@ export class LocalExecutor implements Executor {
     }
   }
 
-  /** Runs a command to its end or its timeout, collecting stdout and stderr. */
-  private async runNow(
-    argv: string[],
+  /** Starts a foreground command and begins to collect its output; a result when it does not start. */
+  private async startNow(
     cmd: Command,
-    env: Env,
-    onOutput?: ((text: string) => void) | undefined,
-  ): Promise<CommandResult> {
-    const started = await launch(argv, { cwd: cmd.cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+    onOutput: ((text: string) => void) | undefined,
+  ): Promise<Foreground | CommandResult> {
+    const prepared = await prepare(cmd, this.scratch);
+    if (prepared === null) {
+      return failed(127, `${cmd.shell} is not installed`);
+    }
+    if (this.closing !== null) {
+      return this.notStarted(null, prepared, refused());
+    }
+    const started = await this.startProgram(prepared, cmd, ["ignore", "pipe", "pipe"]);
     if ("error" in started) {
-      return failed(127, `cannot start ${argv[0] ?? ""}: ${started.error}`);
+      return this.notStarted(null, prepared, cannotStart(prepared, started.error));
     }
     this.running.add(started);
     const stdout = new StreamText(this.limit, onOutput);
     const stderr = new StreamText(this.limit);
     started.child.stdout?.on("data", (chunk: Buffer) => stdout.push(chunk));
     started.child.stderr?.on("data", (chunk: Buffer) => stderr.push(chunk));
+    return { started, stdout, stderr, temp: prepared.temp };
+  }
+
+  /** Waits for a foreground command's end or its timeout; its result. */
+  private async finish(command: Foreground, timeoutS: number): Promise<CommandResult> {
+    const { started, stdout, stderr } = command;
     let timedOut = false;
     const timer = setTimeout(
       () => {
         timedOut = true;
         // A failed stop must not become an unhandled rejection; the command's own end still comes.
-        this.stopAfterTimeout(started).catch(() => undefined);
+        this.stopNow(started).catch(() => undefined);
       },
-      Math.min(cmd.timeout_s * 1000, MAX_TIMER_MS),
+      Math.min(timeoutS * 1000, MAX_TIMER_MS),
     );
     this.endAfterExit(started, timer);
     const ending = await started.closed;
     clearTimeout(timer);
     this.running.delete(started);
+    await removeTemp(command.temp);
     if (timedOut) {
       return CommandResult.parse({ exit_code: null, stdout: stdout.text(), stderr: "", timed_out: true });
     }
@@ -234,55 +278,94 @@ export class LocalExecutor implements Executor {
     }
   }
 
-  /** Stops a timed-out command's tree; a child that still holds its pipes after that is cut off. */
-  private async stopAfterTimeout(started: Started): Promise<void> {
-    const { child } = started;
+  /** Stops a foreground command's tree; a child that still holds its pipes after that is cut off. */
+  private async stopNow(started: Started): Promise<void> {
     // Also when the command itself has ended: children of its group may keep the pipes open.
-    await stopTree(child, this.stopOptions());
+    await stopTreeOf(started.child, started.group, this.graceMs);
     if (!(await closedWithin(started, 1000))) {
-      cutPipes(child);
+      cutPipes(started.child);
     }
   }
 
   /** Starts a background job whose stdout and stderr go to its log file. */
-  private async startJob(jobId: string, prepared: Prepared, cmd: Command, env: Env): Promise<CommandResult> {
+  private async startJob(cmd: Command): Promise<CommandResult> {
+    // Taken before the first await, so that concurrent starts never share an id.
+    const jobId = `j${this.nextJob++}`;
+    const prepared = await prepare(cmd, this.scratch).catch((error: unknown) => {
+      this.release(jobId);
+      throw error;
+    });
+    if (prepared === null) {
+      this.release(jobId);
+      return failed(127, `${cmd.shell} is not installed`);
+    }
+    if (this.closing !== null) {
+      return this.notStarted(jobId, prepared, refused());
+    }
     const logPath = join(this.root, ".forge", "jobs", `${jobId}-${this.nonce}.log`);
     const fd = await openBelow(this.root, logPath, LOG_FLAGS).catch((error: unknown) => error as Error);
     if (typeof fd !== "number") {
       // e.g. a link planted in .forge/jobs; the id stays used, so a planted name blocks only one job.
-      return this.notStarted(null, prepared, 126, `cannot open the job log: ${fd.message}`);
+      return this.notStarted(null, prepared, failed(126, `cannot open the job log: ${fd.message}`));
     }
-    let started: Started | { error: string };
-    try {
-      started = await launch(prepared.argv, { cwd: cmd.cwd, env, stdio: ["ignore", fd, fd] });
-    } finally {
-      await closeFd(fd); // the child has its own copy
-    }
-    if ("error" in started) {
-      const stderr = `cannot start ${prepared.argv[0] ?? ""}: ${started.error}`;
+    const started = await this.launchJob(prepared, cmd, fd);
+    if ("exit_code" in started) {
       // The next job may get this id only without its log: that is opened as a new file.
       const removed = await unlinkBelow(this.root, logPath).then(
         () => true,
         () => false,
       );
-      return this.notStarted(removed ? jobId : null, prepared, 127, stderr);
+      return this.notStarted(removed ? jobId : null, prepared, started);
     }
-    const job: Job = { id: jobId, started, logPath, startedAt: Date.now(), exitCode: null, endedAt: null };
+    return this.addJob(jobId, started, logPath, prepared.temp);
+  }
+
+  /** Starts a job's program with its open log, which is closed here; a result when it does not start. */
+  private async launchJob(prepared: Prepared, cmd: Command, fd: number): Promise<Started | CommandResult> {
+    try {
+      if (this.closing !== null) {
+        return refused();
+      }
+      const started = await this.startProgram(prepared, cmd, ["ignore", fd, fd]);
+      return "error" in started ? cannotStart(prepared, started.error) : started;
+    } finally {
+      await closeFd(fd); // the child has its own copy
+    }
+  }
+
+  /** Starts the prepared argv in the command's folder and environment. */
+  private startProgram(
+    prepared: Prepared,
+    cmd: Command,
+    stdio: StdioOptions,
+  ): Promise<Started | { error: string }> {
+    const env = shellEnv(cmd.env, this.hidden);
+    return launch(prepared.argv, { cwd: cmd.cwd, env, stdio, signalGroup: this.signalGroup });
+  }
+
+  /** Notes a job that was started; its first result. */
+  private addJob(jobId: string, started: Started, logPath: string, temp: string | null): CommandResult {
+    const log = new JobLog(this.root, logPath, this.logAnswerBytes);
+    const job: Job = { id: jobId, started, log, startedAt: Date.now(), exitCode: null, endedAt: null };
     this.jobs.set(jobId, job);
     void started.closed.then((ending) => {
       job.exitCode = exitCodeOf(ending);
       job.endedAt = Date.now();
-      return removeTemp(prepared.temp);
+      return removeTemp(temp);
     });
-    const pid = started.child.pid;
+    const { pid } = started.child;
     return CommandResult.parse({ exit_code: null, stdout: "", stderr: "", job_id: jobId, pid });
   }
 
-  /** A job that could not start: its script file is removed and its id (unless null) given back. */
-  private async notStarted(jobId: string | null, prepared: Prepared, code: number, stderr: string) {
+  /** A command that did not start: its script file is removed and its job id (unless null) given back. */
+  private async notStarted(
+    jobId: string | null,
+    prepared: Prepared,
+    result: CommandResult,
+  ): Promise<CommandResult> {
     this.release(jobId);
     await removeTemp(prepared.temp);
-    return failed(code, stderr);
+    return result;
   }
 
   /** The job with this id; JobNotFoundError with the known ids otherwise. */
@@ -294,25 +377,16 @@ export class LocalExecutor implements Executor {
     return job;
   }
 
-  /** The cleaned lines of a job's log; none when it cannot be read. */
-  private async logLines(job: Job): Promise<string[]> {
-    try {
-      return splitLines(cleanOutput(await readBelow(this.root, job.logPath)));
-    } catch {
-      return [];
-    }
-  }
-
-  /** A job's state with `text` as its output. */
-  private jobResult(job: Job, text: string, total: number): CommandResult {
+  /** A job's state with what its log answered. */
+  private jobResult(job: Job, answer: LogAnswer, stderr: string): CommandResult {
     return CommandResult.parse({
       exit_code: job.exitCode,
-      stdout: text,
-      stderr: "",
+      stdout: answer.text,
+      stderr,
       job_id: job.id,
       pid: job.started.child.pid ?? null,
       elapsed_s: ((job.endedAt ?? Date.now()) - job.startedAt) / 1000,
-      total_lines: total,
+      total_lines: answer.total,
     });
   }
 }

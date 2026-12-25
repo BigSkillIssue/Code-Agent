@@ -38,8 +38,10 @@ import { type Answer, ScriptedExecutor } from "./support/scripted-executor.js";
 
 const WINDOWS = process.platform === "win32";
 const LOCAL = WINDOWS ? "postgresql://forge@127.0.0.1:" : "postgresql://forge@/";
+// The template's command as it runs in development: on this machine only (D5 of docs/umbau/review-phase2.md).
 const UVICORN =
-  "uvicorn app.main:create_app --factory --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips *";
+  "uvicorn app.main:create_app --factory --host 127.0.0.1 --port 8000 --proxy-headers " +
+  "--forwarded-allow-ips 127.0.0.1";
 
 let home = "";
 let product = "";

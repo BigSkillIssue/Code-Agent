@@ -11,30 +11,43 @@ export const TRUNCATED_MARK = "\n[output truncated]";
 const ESC = String.fromCharCode(0x1b);
 const ANSI = new RegExp(`${ESC}\\[[0-9;?]*[A-Za-z]|${ESC}[=>]`, "g");
 
-const BOMS: readonly (readonly [Buffer, "utf8" | "utf16le" | "utf16be"])[] = [
+/** How command output is encoded. */
+export type Encoding = "utf8" | "utf16le" | "utf16be";
+
+/** The longest byte order mark, in bytes. */
+export const BOM_BYTES = 3;
+const BOMS: readonly (readonly [Buffer, Encoding])[] = [
   [Buffer.from([0xef, 0xbb, 0xbf]), "utf8"],
   [Buffer.from([0xff, 0xfe]), "utf16le"],
   [Buffer.from([0xfe, 0xff]), "utf16be"],
 ];
 
+/** The encoding a byte order mark at the start names, and the mark's length; UTF-8 without one. */
+export function encodingOf(raw: Buffer): { encoding: Encoding; bom: number } {
+  const found = BOMS.find(([bom]) => raw.subarray(0, bom.length).equals(bom));
+  return found === undefined ? { encoding: "utf8", bom: 0 } : { encoding: found[1], bom: found[0].length };
+}
+
+/** The text of bytes without their byte order mark. */
+export function decodeBytes(body: Buffer, encoding: Encoding): string {
+  // Node has no UTF-16 BE decoder of its own; TextDecoder does it with replacement.
+  return encoding === "utf16be" ? new TextDecoder("utf-16be").decode(body) : body.toString(encoding);
+}
+
 /** Decodes command output; Windows PowerShell 5.1 redirects stderr as UTF-16 with a BOM. */
 export function decodeOutput(raw: Buffer): string {
-  for (const [bom, encoding] of BOMS) {
-    if (raw.subarray(0, bom.length).equals(bom)) {
-      const body = raw.subarray(bom.length);
-      if (encoding === "utf16be") {
-        // Node has no UTF-16 BE decoder of its own; TextDecoder does it with replacement.
-        return new TextDecoder("utf-16be").decode(body);
-      }
-      return encoding === "utf8" ? body.toString("utf8") : body.toString("utf16le");
-    }
-  }
-  return raw.toString("utf8");
+  const { encoding, bom } = encodingOf(raw);
+  return decodeBytes(raw.subarray(bom), encoding);
+}
+
+/** Text without terminal escape codes. */
+export function withoutCodes(text: string): string {
+  return text.replace(ANSI, "");
 }
 
 /** Text without terminal escape codes and with `\n` line endings. */
 export function cleanText(text: string): string {
-  return text.replace(ANSI, "").replaceAll("\r\n", "\n");
+  return withoutCodes(text).replaceAll("\r\n", "\n");
 }
 
 /** Decodes, drops terminal escape codes and uses `\n` line endings. */
@@ -59,7 +72,7 @@ export function splitLines(text: string): string[] {
 }
 
 /** The length of `chunk`'s first `room` bytes, shortened so no UTF-8 character is cut in half. */
-function wholeCharacters(chunk: Buffer, room: number): number {
+export function wholeCharacters(chunk: Buffer, room: number): number {
   // Step back over continuation bytes (10xxxxxx) to the lead byte of the last character.
   let start = room;
   while (start > 0 && start > room - 3 && ((chunk[start - 1] ?? 0) & 0xc0) === 0x80) {

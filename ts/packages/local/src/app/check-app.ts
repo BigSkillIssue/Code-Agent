@@ -34,6 +34,7 @@ export async function checkApp(
   options: { databaseUrl?: string | null; onGate?: (gate: GateResult) => void; deps?: AppDeps } = {},
 ): Promise<AppCheckReport> {
   const checker = new Checker(root, executor, policy, options.onGate, options.deps ?? {});
+  const before = await head(checker);
   const manifest = await loadManifest(root);
   if (Array.isArray(manifest)) {
     const problems = manifest.map((p) => `${p.field || MANIFEST}: ${p.message}`).join("\n");
@@ -48,10 +49,10 @@ export async function checkApp(
       await webGate(checker, service);
     }
   }
-  const [commit, dirty] = await headCommit(checker);
+  const dirty = await isDirty(checker, before);
   return AppCheckReport.parse({
     ok: checker.gates.every((gate) => gate.status !== "failed"),
-    commit,
+    commit: before ?? "",
     dirty,
     checked_at: checker.wallClock(),
     gates: checker.gates,
@@ -99,15 +100,20 @@ async function lockfilesGate(checker: Checker, manifest: AppManifest): Promise<v
   }
 }
 
-/** The commit the check ran on, and whether there were uncommitted changes. */
-async function headCommit(checker: Checker): Promise<[string, boolean]> {
-  const head = await checker.run(["git", "rev-parse", "HEAD"], checker.root, GIT_TIMEOUT_S);
-  if (failed(head)) {
-    return ["", true];
+/** The commit that is checked out, null when git does not say. */
+async function head(checker: Checker): Promise<string | null> {
+  const result = await checker.run(["git", "rev-parse", "HEAD"], checker.root, GIT_TIMEOUT_S);
+  return failed(result) ? null : pyStrip(result.stdout);
+}
+
+/** Whether the gates may have seen anything else than the commit `before`, which was there when they began. */
+async function isDirty(checker: Checker, before: string | null): Promise<boolean> {
+  if (before === null || (await head(checker)) !== before) {
+    return true; // another commit came during the gates: some of them have run on that one
   }
   const status = await checker.run(["git", "status", "--porcelain"], checker.root, GIT_TIMEOUT_S);
   // Without an answer nobody knows that the tree is clean, so the report must not claim it.
-  return [pyStrip(head.stdout), failed(status) || pyStrip(status.stdout) !== ""];
+  return failed(status) || pyStrip(status.stdout) !== "";
 }
 
 /** Writes the report to `.forge/out/app/checks.json` in the product, never through a link; its path. */

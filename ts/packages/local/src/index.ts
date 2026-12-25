@@ -10,10 +10,12 @@ export { findProject, isAppleProject } from "./apple/apple-project.js";
 export type { RunOptions, RunResult } from "./apple/run-tool.js";
 export { saveListing, saveScreen } from "./apple/store-files.js";
 export { XcodeBuilder, type XcodeBuilderOptions } from "./apple/xcode-builder.js";
+export { LOG_ANSWER_BYTES } from "./executor/job-log.js";
 export { LAST_LINES, LocalExecutor, type LocalExecutorOptions } from "./executor/local-executor.js";
 export { forgeHome } from "./runtime/forge-home.js";
 export {
   LinkError,
+  NotAFileError,
   openBelow,
   readBelow,
   symlinkBelow,

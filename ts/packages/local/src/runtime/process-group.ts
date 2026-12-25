@@ -13,7 +13,7 @@ export const killProcessGroup: SignalGroup = (pid, signal) => {
 };
 
 /** Sends `signal` through `signalGroup`; a group that is gone (ESRCH) or not ours to signal (EPERM) is fine. */
-export function sendToGroup(signalGroup: SignalGroup, pid: number, signal: NodeJS.Signals): void {
+function sendToGroup(signalGroup: SignalGroup, pid: number, signal: NodeJS.Signals): void {
   try {
     signalGroup(pid, signal);
   } catch (error) {
@@ -42,7 +42,7 @@ async function liveMemberInProc(pgid: number): Promise<boolean> {
 }
 
 /** True while a live (not zombie) process is in the group `pgid`. */
-export async function groupAlive(pgid: number): Promise<boolean> {
+async function groupAlive(pgid: number): Promise<boolean> {
   try {
     process.kill(-pgid, 0);
   } catch {
@@ -51,16 +51,43 @@ export async function groupAlive(pgid: number): Promise<boolean> {
   return PROC ? liveMemberInProc(pgid) : true;
 }
 
-/** Waits up to `ms` until nothing of group `pgid` lives; true when it is gone. */
-export async function groupGoneWithin(pgid: number, ms: number): Promise<boolean> {
-  const deadline = Date.now() + ms;
-  for (;;) {
-    if (!(await groupAlive(pgid))) {
-      return true;
+/**
+ * The group of one started process. Once it was seen empty it is never asked about or signalled again: the
+ * system may have given its number to somebody else's processes.
+ */
+export class ProcessGroup {
+  private gone = false;
+
+  /** The group `pid` leads, signalled through `signalGroup`. */
+  constructor(
+    private readonly pid: number,
+    private readonly signalGroup: SignalGroup = killProcessGroup,
+  ) {}
+
+  /** Looks whether anything of the group still lives; false for good once it does not. */
+  async alive(): Promise<boolean> {
+    if (!this.gone && !(await groupAlive(this.pid))) {
+      this.gone = true;
     }
-    if (Date.now() >= deadline) {
-      return false;
+    return !this.gone; // also when another look, begun later, saw it empty meanwhile
+  }
+
+  /** Sends `signal` to the group unless it is gone. */
+  send(signal: NodeJS.Signals): void {
+    if (!this.gone) {
+      sendToGroup(this.signalGroup, this.pid, signal);
     }
-    await new Promise((resolve) => setTimeout(resolve, Math.min(50, Math.max(1, deadline - Date.now()))));
+  }
+
+  /** Waits up to `ms` until nothing of the group lives; true when it is gone. */
+  async goneWithin(ms: number): Promise<boolean> {
+    const deadline = Date.now() + ms;
+    while (await this.alive()) {
+      if (Date.now() >= deadline) {
+        return false;
+      }
+      await new Promise((resolve) => setTimeout(resolve, Math.min(50, Math.max(1, deadline - Date.now()))));
+    }
+    return true;
   }
 }

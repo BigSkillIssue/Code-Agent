@@ -4,13 +4,7 @@
 // `taskkill /T` walks the tree, then `/T /F` forces it; `taskkill` without /F only asks politely.
 import { type ChildProcess, execFile } from "node:child_process";
 import { join } from "node:path";
-import {
-  groupAlive,
-  groupGoneWithin,
-  killProcessGroup,
-  type SignalGroup,
-  sendToGroup,
-} from "./process-group.js";
+import { ProcessGroup, type SignalGroup } from "./process-group.js";
 import { envValue } from "./which.js";
 
 /** How long a tree gets to end after the polite stop, before the forced one (and after it). */
@@ -55,33 +49,28 @@ function taskkill(pid: number, force: boolean): Promise<void> {
 }
 
 /** Stops what is left of a group whose leader has ended: SIGTERM, and SIGKILL after `graceMs`. */
-async function stopRemains(pid: number, graceMs: number, signalGroup: SignalGroup): Promise<void> {
-  if (!(await groupAlive(pid))) {
+async function stopRemains(group: ProcessGroup, graceMs: number): Promise<void> {
+  if (!(await group.alive())) {
     return;
   }
-  sendToGroup(signalGroup, pid, "SIGTERM");
-  if (!(await groupGoneWithin(pid, graceMs))) {
-    sendToGroup(signalGroup, pid, "SIGKILL");
-    await groupGoneWithin(pid, graceMs);
+  group.send("SIGTERM");
+  if (!(await group.goneWithin(graceMs))) {
+    group.send("SIGKILL");
+    await group.goneWithin(graceMs);
   }
 }
 
 /** POSIX: SIGTERM to the group; SIGKILL when the leader or any other member is still there after `graceMs`. */
-async function stopGroup(
-  child: ChildProcess,
-  pid: number,
-  graceMs: number,
-  signalGroup: SignalGroup,
-): Promise<string> {
+async function stopGroup(child: ChildProcess, group: ProcessGroup, graceMs: number): Promise<string> {
   const deadline = Date.now() + graceMs;
-  sendToGroup(signalGroup, pid, "SIGTERM");
+  group.send("SIGTERM");
   // The leader may die first while a child ignores SIGTERM: the whole group has to be gone.
-  if ((await exitedWithin(child, graceMs)) && (await groupGoneWithin(pid, deadline - Date.now()))) {
+  if ((await exitedWithin(child, graceMs)) && (await group.goneWithin(deadline - Date.now()))) {
     return "SIGTERM";
   }
-  sendToGroup(signalGroup, pid, "SIGKILL");
+  group.send("SIGKILL");
   await exitedWithin(child, graceMs);
-  await groupGoneWithin(pid, graceMs);
+  await group.goneWithin(graceMs);
   return "SIGKILL";
 }
 
@@ -108,18 +97,20 @@ export interface StopOptions {
  * "already exited" (on POSIX what is left of its group is stopped then, too).
  */
 export async function stopTree(child: ChildProcess, options: StopOptions = {}): Promise<string> {
-  const graceMs = options.graceMs ?? STOP_GRACE_MS;
-  const signalGroup = options.signalGroup ?? killProcessGroup;
-  const pid = child.pid;
-  if (pid === undefined) {
-    return "already exited";
-  }
+  const { graceMs = STOP_GRACE_MS, signalGroup } = options;
+  return child.pid === undefined
+    ? "already exited"
+    : stopTreeOf(child, new ProcessGroup(child.pid, signalGroup), graceMs);
+}
+
+/** stopTree for a process whose group is watched since its start: an empty one is not signalled again. */
+export async function stopTreeOf(child: ChildProcess, group: ProcessGroup, graceMs: number): Promise<string> {
   const windows = process.platform === "win32";
-  if (hasEnded(child)) {
+  if (child.pid === undefined || hasEnded(child)) {
     if (!windows) {
-      await stopRemains(pid, graceMs, signalGroup);
+      await stopRemains(group, graceMs);
     }
     return "already exited";
   }
-  return windows ? stopWindowsTree(child, pid, graceMs) : stopGroup(child, pid, graceMs, signalGroup);
+  return windows ? stopWindowsTree(child, child.pid, graceMs) : stopGroup(child, group, graceMs);
 }

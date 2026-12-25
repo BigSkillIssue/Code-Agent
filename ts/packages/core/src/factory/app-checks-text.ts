@@ -34,21 +34,30 @@ export function parseJsonObject(text: string): JsonObject | null {
   }
 }
 
-/** Whether two JSON values are equal as Python compares dicts: deep, the order of keys ignored. */
-function jsonEqual(left: unknown, right: unknown): boolean {
+// Far beyond any real package.json, and far from the end of the stack. Python's own limit is about the same.
+const DEEPEST = 1000;
+
+/**
+ * Whether two JSON values are equal as Python compares dicts: deep, the order of keys ignored. Values nested
+ * deeper than DEEPEST count as different.
+ */
+function jsonEqual(left: unknown, right: unknown, depth = 0): boolean {
+  if (depth > DEEPEST) {
+    return false;
+  }
   if (Array.isArray(left) || Array.isArray(right)) {
     return (
       Array.isArray(left) &&
       Array.isArray(right) &&
       left.length === right.length &&
-      left.every((item, i) => jsonEqual(item, right[i]))
+      left.every((item, i) => jsonEqual(item, right[i], depth + 1))
     );
   }
   if (isObject(left) && isObject(right)) {
     const keys = Object.keys(left);
     return (
       keys.length === Object.keys(right).length &&
-      keys.every((key) => Object.hasOwn(right, key) && jsonEqual(left[key], right[key]))
+      keys.every((key) => Object.hasOwn(right, key) && jsonEqual(left[key], right[key], depth + 1))
     );
   }
   return left === right;

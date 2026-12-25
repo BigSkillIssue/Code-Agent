@@ -125,22 +125,20 @@ async function startProduct(
     run.show(`database: a throwaway PostgreSQL (${databaseUrl})`);
   }
   for (const service of manifest.services) {
-    const jobId = await startService(run, manifest, service, databaseUrl);
-    if (jobId === null) {
+    if (!(await startService(run, manifest, service, databaseUrl))) {
       return null;
     }
-    run.services.push({ name: service.name, jobId, line: 0 });
   }
   return aborted(run) ? null : { manifest, services: run.services };
 }
 
-/** Prepares and starts one service in the background; its job id, or null on failure or an abort. */
+/** Prepares and starts one service in the background and notes it in `run`; false on failure or an abort. */
 async function startService(
   run: Run,
   manifest: AppManifest,
   service: Service,
   databaseUrl: string | null,
-): Promise<string | null> {
+): Promise<boolean> {
   const folder = join(run.root, service.root);
   const env = serviceEnv(run.root, manifest, service, databaseUrl);
   const steps = serviceSteps(service, databaseUrl, {
@@ -149,11 +147,11 @@ async function startService(
   });
   for (const step of steps) {
     if (aborted(run) || !(await prepare(run, folder, step, env, service.name))) {
-      return null;
+      return false;
     }
   }
   if (aborted(run)) {
-    return null;
+    return false;
   }
   const argv = serviceArgv(service);
   const cmd = Command.parse({
@@ -165,10 +163,12 @@ async function startService(
   const result = await run.executor.run(cmd, run.policy, true);
   if (result.job_id === null) {
     run.show(`[${service.name}] could not start: ${pyStrip(result.stderr || result.stdout)}`);
-    return null;
+    return false;
   }
+  // Before anything is shown: `show` may throw, and stopAll stops only what is noted.
+  run.services.push({ name: service.name, jobId: result.job_id, line: 0 });
   run.show(`[${service.name}] ${argv.join(" ")} (port ${service.port})`);
-  return result.job_id;
+  return true;
 }
 
 /** Runs one preparation step (install, migrate); shows its output when it fails. */
