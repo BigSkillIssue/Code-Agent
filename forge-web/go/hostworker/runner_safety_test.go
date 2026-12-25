@@ -180,3 +180,29 @@ func TestACancelledJobRemovesItsThrowawayContainers(t *testing.T) {
 		}
 	}
 }
+
+// M6: shop's service production-web in staging would have the container of shop-staging's web in production.
+func TestAServiceNameThatReadsAsAnEnvironmentIsReserved(t *testing.T) {
+	for _, kind := range []host.JobKind{host.Release, host.Migrate} {
+		for _, name := range []string{"staging-web", "production-web", "production-"} {
+			dir := t.TempDir()
+			d := newDockerStandIn()
+			job := shopJob(kind, 1, func(p *host.DeployPlan) { p.Services[1].Name = name })
+			result := mustRun(t, runnerFor(dir, d), job, sourceOf(t, dir, "1"), nil)
+			if result.OK || result.Error != "the service name "+name+" is reserved" ||
+				result.Hint != "a service name must not start with staging- or production-" {
+				t.Errorf("%s of %s: result = %+v", kind, name, result)
+			}
+			if touched := d.changing(0); len(touched) != 0 {
+				t.Errorf("%s of %s: docker ran %q", kind, name, touched)
+			}
+		}
+	}
+	for _, name := range []string{"staging", "production", "stagingweb", "web-staging-x"} {
+		dir := t.TempDir()
+		job := deployJob(1, func(p *host.DeployPlan) { p.Services[1].Name = name })
+		if result := mustRun(t, runnerFor(dir, newDockerStandIn()), job, sourceOf(t, dir, "1"), nil); !result.OK {
+			t.Errorf("a service named %s: result = %+v, want ok", name, result)
+		}
+	}
+}

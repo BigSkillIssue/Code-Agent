@@ -5,7 +5,7 @@
 //	forge-host-worker keygen --data DIR
 //	forge-host-worker doctor --data DIR
 //	forge-host-worker firewall [--apply] [--allow ADDR ...]
-//	forge-host-worker run --server URL --data DIR [--token-file FILE] [--slots N] ...
+//	forge-host-worker run --server URL --data DIR [--token-file FILE] [--slots N] [--dns ADDR ...] ...
 package main
 
 import (
@@ -48,8 +48,11 @@ type env struct {
 	// host makes the real Docker side of `run` from --docker and --data: the preflight and the runner. When
 	// set, it replaces preflight and runner. osEnv sets it; tests that have no Docker leave it nil.
 	host func(program, data string) (hostworker.Preflight, hostworker.Runner)
-	// checks are doctor's checks beyond the data folder, from --docker and --test-image; nil: none.
-	checks func(ctx context.Context, program, image string) []hostworker.Check
+	// checks are doctor's checks beyond the data folder, from --docker, --test-image and the containers'
+	// resolv.conf; nil: none.
+	checks func(ctx context.Context, program, image, resolvConf string) []hostworker.Check
+	// resolvConfs are the host's own resolv.conf files, the first with a usable name server counts.
+	resolvConfs []string
 }
 
 // osEnv is the real environment. Its context never ends by itself: run ties it to SIGINT and SIGTERM, so
@@ -68,6 +71,8 @@ func osEnv() env {
 		host:       realHost,
 		disk:       hostworker.DiskUsage,
 		checks:     dockerChecks,
+		// systemd-resolved's list of real servers first: /etc/resolv.conf then names only its own 127.0.0.53.
+		resolvConfs: []string{"/run/systemd/resolve/resolv.conf", "/etc/resolv.conf"},
 	}
 }
 
@@ -79,8 +84,8 @@ func realHost(program, data string) (hostworker.Preflight, hostworker.Runner) {
 }
 
 // dockerChecks are doctor's checks of Docker and gVisor.
-func dockerChecks(ctx context.Context, program, image string) []hostworker.Check {
-	return hostworker.DockerChecks(ctx, hostworker.NewDockerCLI(program), image, os.Geteuid() == 0)
+func dockerChecks(ctx context.Context, program, image, resolvConf string) []hostworker.Check {
+	return hostworker.DockerChecks(ctx, hostworker.NewDockerCLI(program), image, os.Geteuid() == 0, resolvConf)
 }
 
 // networkChecks are doctor's checks of the firewall and Caddy.

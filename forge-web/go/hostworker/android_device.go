@@ -89,8 +89,7 @@ func NewAndroidDevice(host AndroidHost, offer devicewire.DeviceOffer) *AndroidDe
 
 // Device is the emulator session offer on this runner's host, for Client.MakeDevice.
 func (r *HostRunner) Device(offer devicewire.DeviceOffer) devicesession.Device {
-	host := AndroidHost{Docker: r.Docker, Data: r.Data, User: r.User, BuildNetwork: r.ensureBuildNetwork,
-		Unpack: func(_ context.Context, archive, target string) error { return unpack(archive, target) }}
+	host := AndroidHost{Docker: r.Docker, Data: r.Data, User: r.User, BuildNetwork: r.ensureBuildNetwork, Unpack: unpack}
 	if r.Owner != nil {
 		host.HandOver = func(folder string) error { return handOver(folder, *r.Owner) }
 	}
@@ -241,8 +240,9 @@ func (d *AndroidDevice) takeAPK(ctx context.Context, folder string) error {
 // buildArgs is `docker run` for the debug build.
 func (d *AndroidDevice) buildArgs(folder string) []string {
 	args := append([]string{"run", "--rm"}, hardened(d.host.User)...)
-	return append(args, "--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", buildNetwork,
-		"--memory", "6g", "--cpus", "4", "--pids-limit", "4096", // Gradle and the Kotlin compiler
+	args = append(args, "--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", buildNetwork)
+	args = append(args, resolvMount(d.host.Data)...)
+	return append(args, "--memory", "6g", "--cpus", "4", "--pids-limit", "4096", // Gradle and the Kotlin compiler
 		"-v", folder+":/app", "-w", "/app", "-e", "HOME=/tmp", "-e", "GRADLE_USER_HOME=/tmp/gradle",
 		"--label", "forge.app="+d.offer.App, "--label", "forge.role=device-build", "--label", "forge.job="+d.offer.ID,
 		d.offer.BuildImage, "./gradlew", "--no-daemon", "assembleDebug")

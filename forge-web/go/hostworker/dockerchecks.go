@@ -13,13 +13,17 @@ const TestImage = "mirror.gcr.io/library/busybox:1.37"
 // setupGuide is where the manual says how to set up a host.
 const setupGuide = "docs/EINRICHTUNG.md §11"
 
-// sandboxWait is how long the test container may take; the first time its image is fetched.
+// publicName is what doctor looks up: a package registry, which builds need anyway.
+const publicName = "pypi.org"
+
+// sandboxWait is how long a test container may take; the first time its image is fetched.
 const sandboxWait = 300 * time.Second
 
 // DockerChecks are doctor's checks of Docker: "gVisor" (when it fails, the only one, since nothing else can be
-// told), "user namespaces", "worker user", "sandbox" and "build network", in this order. root says whether the
-// worker runs as root. A docker that cannot be asked is a failed check, never an error.
-func DockerChecks(ctx context.Context, d Docker, image string, root bool) []Check {
+// told), "user namespaces", "worker user", "sandbox" and "build network", in this order, and "names" when the
+// last two are fine. root says whether the worker runs as root, resolvConf is the file the containers get as their
+// resolv.conf. A docker that cannot be asked is a failed check, never an error.
+func DockerChecks(ctx context.Context, d Docker, image string, root bool, resolvConf string) []Check {
 	if err := RequireRunsc(ctx, d); err != nil {
 		var known *HostError
 		if errors.As(err, &known) {
@@ -34,10 +38,13 @@ func DockerChecks(ctx context.Context, d Docker, image string, root bool) []Chec
 		remap.Detail = "Docker runs without userns-remap"
 		remap.Fix = `set "userns-remap": "default" in daemon.json (` + setupGuide + ")"
 	}
-	return []Check{
-		{Name: "gVisor", OK: true, Detail: "Docker has the runsc runtime"},
-		remap, workerCheck(userns, root), sandboxCheck(ctx, d, image), networkCheck(ctx, d),
+	sandbox, network := sandboxCheck(ctx, d, image), networkCheck(ctx, d)
+	checks := []Check{{Name: "gVisor", OK: true, Detail: "Docker has the runsc runtime"},
+		remap, workerCheck(userns, root), sandbox, network}
+	if sandbox.OK && network.OK { // else it could only fail for the same reason again
+		checks = append(checks, namesCheck(ctx, d, image, resolvConf))
 	}
+	return checks
 }
 
 // workerCheck: under userns-remap only root can hand the release folders to the containers' user.
@@ -74,4 +81,24 @@ func networkCheck(ctx context.Context, d Docker) Check {
 	}
 	return Check{Name: "build network", Detail: "the network " + buildNetwork + " is missing or has another subnet",
 		Fix: "docker network create --subnet " + buildSubnet + " " + buildNetwork}
+}
+
+// namesCheck looks up a public name as a build does: in gVisor, on the build network and with the worker's
+// resolv.conf. Without names every build and every app that calls another server fails.
+func namesCheck(ctx context.Context, d Docker, image, resolvConf string) Check {
+	args := append([]string{"run", "--rm"}, hardened("1000:1000")...)
+	args = append(args, "--read-only", "--network", buildNetwork)
+	args = append(args, mountResolvConf(resolvConf)...)
+	args = append(args, "--pids-limit", "64", "--memory", "64m", image, "nslookup", publicName)
+	asked, err := dockerFor(ctx, d, sandboxWait, args...)
+	if err == nil && asked.Code == 0 {
+		return Check{Name: "names", OK: true, Detail: "a gVisor container finds " + publicName}
+	}
+	why := asked.Tail()
+	if err != nil {
+		why = err.Error()
+	}
+	return Check{Name: "names", Detail: "a gVisor container does not find " + publicName + ": " + lastRunes(why, 300),
+		Fix: "let port 53 through this host's firewall, or name a server the containers can reach: " +
+			"`forge-host-worker run --dns ADDRESS`; see " + setupGuide}
 }

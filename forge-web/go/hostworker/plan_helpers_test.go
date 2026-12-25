@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"compress/gzip"
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -149,11 +150,15 @@ func tarball(t *testing.T, path string, extra map[string]string) string {
 }
 
 // runnerFor is docker_standin.runner_for(): the runner on <dir>/host as 1500:1500, its health check the
-// stand-in's (a URL holding one of unhealthy is not healthy), a fixed disk.
+// stand-in's (a URL holding one of unhealthy is not healthy), a fixed disk, and the resolv.conf that `run`
+// writes at its start (the stand-in refuses to mount a file that is not there, as Docker does).
 func runnerFor(dir string, d *dockerStandIn, unhealthy ...string) *hostworker.HostRunner {
 	r := hostworker.NewHostRunner(d, filepath.Join(dir, "host"))
 	r.User = "1500:1500"
 	r.Disk = fixedDisk(100e9, 200e9)
+	if err := errors.Join(os.MkdirAll(r.Data, 0o700), hostworker.WriteResolvConf(r.Data, []string{"9.9.9.9"})); err != nil {
+		panic(err)
+	}
 	r.Health = func(_ context.Context, url string, timeout time.Duration) bool {
 		d.mu.Lock()
 		d.health = append(d.health, url)
@@ -190,6 +195,11 @@ func mustState(t *testing.T, r *hostworker.HostRunner, env host.Environment) hos
 		t.Fatalf("State: %v", err)
 	}
 	return s
+}
+
+// resolvMount are the arguments that give a container the worker's resolv.conf (UW06a's fix round, point 6).
+func resolvMount(data string) []string {
+	return []string{"--mount", "type=bind,source=" + filepath.Join(data, "resolv.conf") + ",target=/etc/resolv.conf,readonly"}
 }
 
 // intIs says whether p points at want.

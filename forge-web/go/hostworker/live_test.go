@@ -64,9 +64,9 @@ func TestLiveAppsAsksDockerAsPython(t *testing.T) {
 	}
 	want := []hostworker.LiveApp{
 		{App: "blog", Environment: host.Production, Host: "blog.apps.example",
-			Upstreams: []hostworker.Upstream{{Route: "/", Address: "10.0.0.28:8080"}}},
+			Upstreams: []hostworker.Upstream{{Route: "/", Address: "10.88.1.130:8080"}}},
 		{App: "shop", Environment: host.Staging, Host: shopHost, Domains: domains,
-			Upstreams: []hostworker.Upstream{{Route: "/api", Address: "10.0.0.25:8000"}, {Route: "/", Address: "10.0.0.25:8080"}}},
+			Upstreams: []hostworker.Upstream{{Route: "/api", Address: "10.88.0.129:8000"}, {Route: "/", Address: "10.88.0.130:8080"}}},
 	}
 	for i := range apps {
 		if len(apps[i].Domains) == 0 {

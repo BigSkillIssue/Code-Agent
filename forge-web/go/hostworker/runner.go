@@ -4,29 +4,21 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"io"
 	"math"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 
-	fwcrypto "github.com/BigSkillIssue/Code-Agent/forge-web/go/crypto"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
-
-// HealthTimeout is how long a service may take to answer its health check (Python's HEALTH_TIMEOUT_S).
-const HealthTimeout = 120 * time.Second
 
 // dockerWait is how long a docker command may take unless its caller says otherwise (Python's default).
 const dockerWait = 600 * time.Second
 
-// cleanUpWait is how long removing a cut-off job's throwaway containers may take.
-const cleanUpWait = 30 * time.Second
-
-// buildNetworkGate is the name of the host-wide lock around making the build network; app locks are
-// <app>-<env>, which never start with a NUL.
-const buildNetworkGate = "\x00build-network"
+// changeWait is how long the edge may take after a job that changed what runs.
+const changeWait = 5 * time.Minute
 
 // AppState says which releases of an app are live and kept (state.json, as the Python worker wrote it).
 type AppState struct {
@@ -99,7 +91,10 @@ func (r *HostRunner) Run(ctx context.Context, job host.HostJob, source string, v
 		return host.JobResult{}, err
 	}
 	if result.OK && changesWhatRuns(job.Kind) && r.OnChange != nil {
-		r.OnChange(ctx)
+		// The job may have ended in the meantime; the edge must still hear of what runs now.
+		fresh, cancel := afterJob(ctx, changeWait)
+		defer cancel()
+		r.OnChange(fresh)
 	}
 	result.Seconds = math.Round(time.Since(started).Seconds()*10) / 10
 	return result, nil
@@ -230,13 +225,19 @@ func refuse(job host.HostJob, source string, values map[string]string) error {
 }
 
 // checkPlan refuses what Python let through by chance: a build network other than forge-build (builds
-// must stay behind the firewall's rules), a root or output Docker would read as more than a path, and an
-// env value that would add a line to an env file. The errors name keys, never values.
+// must stay behind the firewall's rules), a root or output Docker would read as more than a path, a service
+// name that another environment's containers could have, and an env value that would add a line to an env file.
+// The errors name keys, never values.
 func checkPlan(plan *host.DeployPlan, values map[string]string) error {
 	if plan.BuildImageNetwork != buildNetwork {
 		return &HostError{Msg: "the plan names another build network"}
 	}
 	for _, service := range plan.Services {
+		if strings.HasPrefix(service.Name, "staging-") || strings.HasPrefix(service.Name, "production-") {
+			// forge-<app>-staging-<service> would be the name of a service of the app <app>-staging, too.
+			return &HostError{Msg: "the service name " + service.Name + " is reserved",
+				HintText: "a service name must not start with staging- or production-"}
+		}
 		if !mountable(service.Root) || !mountable(service.Output) {
 			return unmountable(service.Name)
 		}
@@ -287,113 +288,4 @@ func acquire(ctx context.Context, gate chan struct{}) (func(), error) {
 // docker runs a docker command under Python's default time limit.
 func (r *HostRunner) docker(ctx context.Context, args ...string) (DockerResult, error) {
 	return dockerFor(ctx, r.Docker, dockerWait, args...)
-}
-
-// removeThrowaways removes what a cut-off job left running: killing the docker client does not stop its
-// container. It uses a fresh context, since the job's own has ended. labels narrow it to the containers that
-// carry them too.
-func (r *HostRunner) removeThrowaways(ctx context.Context, jobID string, labels ...string) {
-	removeLabelled(ctx, r.Docker, jobID, labels...)
-}
-
-// removeLabelled is removeThrowaways on any docker; the device sessions use it, too.
-func removeLabelled(ctx context.Context, d Docker, jobID string, labels ...string) {
-	fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanUpWait)
-	defer cancel()
-	list := []string{"ps", "-aq", "--filter", "label=forge.job=" + jobID}
-	for _, label := range labels {
-		list = append(list, "--filter", "label="+label)
-	}
-	listed, err := dockerFor(fresh, d, dockerWait, list...)
-	if err != nil || listed.Code != 0 {
-		return
-	}
-	if names := splitFields(listed.Out); len(names) > 0 {
-		_, _ = dockerFor(fresh, d, dockerWait, append([]string{"rm", "-f"}, names...)...)
-	}
-}
-
-// throwaway runs one of the job's throwaway containers. When it outlives its own time limit, only its
-// docker client was killed and the container still runs, so the job's throwaways are removed as well.
-func (r *HostRunner) throwaway(ctx context.Context, jobID string, timeout time.Duration, args ...string) (DockerResult, error) {
-	result, err := dockerFor(ctx, r.Docker, timeout, args...)
-	if err == nil && result.Code == 124 {
-		r.removeThrowaways(ctx, jobID)
-	}
-	return result, err
-}
-
-// throwawayOut is throwaway with stdout going to w.
-func (r *HostRunner) throwawayOut(ctx context.Context, jobID string, timeout time.Duration, w io.Writer, args ...string) (DockerResult, error) {
-	result, err := dockerOutFor(ctx, r.Docker, timeout, w, args...)
-	if err == nil && result.Code == 124 {
-		r.removeThrowaways(ctx, jobID)
-	}
-	return result, err
-}
-
-// internalNetwork makes a throwaway network that reaches nothing outside it, for a check or a drill.
-func (r *HostRunner) internalNetwork(ctx context.Context, app, name string) error {
-	made, err := r.docker(ctx, "network", "create", "--internal", "--label", "forge.app="+app, name)
-	if err != nil {
-		return err
-	}
-	if made.Code != 0 {
-		return &HostError{Msg: "the check's network could not be made: " + lastRunes(made.Tail(), 300),
-			HintText: "see the Docker daemon's log"}
-	}
-	return nil
-}
-
-// freshDir makes a job's work folder, empty and only the worker's (0700).
-func freshDir(path string) error {
-	if err := os.RemoveAll(path); err != nil {
-		return err
-	}
-	return privateDir(path)
-}
-
-// unpackWork unpacks a job's source into a fresh work folder and hands it to the containers' user.
-func (r *HostRunner) unpackWork(source, work string) error {
-	if err := freshDir(work); err != nil {
-		return err
-	}
-	if err := unpack(source, work); err != nil {
-		return err
-	}
-	if r.Owner != nil {
-		return handOver(work, *r.Owner)
-	}
-	return nil
-}
-
-// cleanUpAfter removes what a throwaway job made, however it ended, on a context of its own. The order counts:
-// a cut-off job's containers may still run and write the work folder, and Docker keeps a network ("": none) that
-// a container, its database <network>-db included, is on. What cannot be removed does not change the job's
-// answer; CleanUp empties the work folders at the next start.
-func (r *HostRunner) cleanUpAfter(ctx context.Context, jobID, work, network string) {
-	if ctx.Err() != nil {
-		r.removeThrowaways(ctx, jobID)
-	}
-	if network != "" {
-		fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanUpWait)
-		defer cancel()
-		_, _ = r.docker(fresh, "rm", "-f", network+"-db")
-		_, _ = r.docker(fresh, "network", "rm", network)
-	}
-	_ = os.RemoveAll(work)
-}
-
-// CleanUp removes what no job outlives, at the start of `run`: <data>/tmp, checks, drills, android,
-// archives and devices entirely, and the half-written files in <data>/outgoing. Everything else stays; missing
-// folders are no error.
-func CleanUp(data string) error {
-	var errs []error
-	for _, name := range []string{"tmp", "checks", "drills", "android", "archives", "devices"} {
-		errs = append(errs, os.RemoveAll(filepath.Join(data, name)))
-	}
-	if err := fwcrypto.RemoveStaleParts(filepath.Join(data, "outgoing")); err != nil && !errors.Is(err, os.ErrNotExist) {
-		errs = append(errs, err)
-	}
-	return errors.Join(errs...)
 }

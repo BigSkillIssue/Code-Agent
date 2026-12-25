@@ -82,7 +82,12 @@ func doctorCommand(e env, args []string, stdout, stderr io.Writer) int {
 	}
 	var checks []hostworker.Check
 	if e.checks != nil {
-		checks = e.checks(e.ctx, *docker, *image)
+		file, remove, err := checkedResolvConf(e, *data)
+		if err != nil {
+			return failed(stderr, "no resolv.conf for the containers: "+err.Error())
+		}
+		defer remove()
+		checks = e.checks(e.ctx, *docker, *image, file)
 	}
 	if e.hostChecks != nil {
 		checks = append(checks, e.hostChecks(e.ctx)...)
@@ -95,6 +100,34 @@ func doctorCommand(e env, args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return 0
+}
+
+// checkedResolvConf is the resolv.conf doctor checks names with: the one `run` wrote, or before the first run a
+// temporary one with what `run` would write. doctor changes nothing in the data folder. Call remove at the end.
+func checkedResolvConf(e env, data string) (file string, remove func(), err error) {
+	file = hostworker.ResolvConf(data)
+	if info, err := os.Stat(file); err == nil && info.Mode().IsRegular() {
+		return file, func() {}, nil
+	}
+	folder, err := os.MkdirTemp("", "forge-doctor-")
+	if err != nil {
+		return "", nil, err
+	}
+	remove = func() { _ = os.RemoveAll(folder) }
+	if err := writeResolvConf(e, folder, nil); err != nil {
+		remove()
+		return "", nil, err
+	}
+	return hostworker.ResolvConf(folder), remove, nil
+}
+
+// writeResolvConf writes the containers' resolv.conf into folder: the servers of --dns, or else the host's own.
+func writeResolvConf(e env, folder string, given []string) error {
+	servers, err := hostworker.NameServers(given, e.resolvConfs...)
+	if err != nil {
+		return err
+	}
+	return hostworker.WriteResolvConf(folder, servers)
 }
 
 // firewallCommand prints the rules for app containers, or loads them with --apply.

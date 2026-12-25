@@ -14,10 +14,11 @@ const migrateWait = 1800 * time.Second
 
 // migrateArgs is `docker run` for one service's migrations: like the service, but once and then gone, and
 // with the job's label so a cut-off job can remove it.
-func migrateArgs(plan *host.DeployPlan, service host.ServicePlan, releaseDir, network, envFile, user, jobID string) []string {
+func migrateArgs(plan *host.DeployPlan, service host.ServicePlan, releaseDir, envFile, user, data, jobID string) []string {
 	args := []string{"run", "--rm"}
 	args = append(args, hardened(user)...)
-	args = append(args, "--read-only", "--tmpfs", "/tmp:rw,size=256m", "--network", network)
+	args = append(args, "--read-only", "--tmpfs", "/tmp:rw,size=256m", "--network", appNetwork(plan.App, plan.Environment))
+	args = append(args, resolvMount(data)...)
 	args = append(args, limitArgs(plan.Limits)...)
 	args = append(args, "--env-file", envFile, "-v", filepath.Join(releaseDir, service.Root)+":/app:ro", "-w", "/app",
 		"--label", "forge.app="+plan.App, "--label", "forge.role=migrate", "--label", "forge.job="+jobID, service.Image)
@@ -31,10 +32,6 @@ func (r *HostRunner) migrate(ctx context.Context, jobID string, plan *host.Deplo
 	if err != nil || failed != nil {
 		return orFailed(failed), err
 	}
-	network, err := r.ensureNetwork(ctx, plan)
-	if err != nil {
-		return host.JobResult{}, err
-	}
 	url, err := r.databaseURL(ctx, plan)
 	if err != nil {
 		return host.JobResult{}, err
@@ -44,7 +41,7 @@ func (r *HostRunner) migrate(ctx context.Context, jobID string, plan *host.Deplo
 		if len(service.Migrate) == 0 || url == "" {
 			continue
 		}
-		done, err := r.runMigrations(ctx, jobID, plan, service, releaseDir, network, url)
+		done, err := r.runMigrations(ctx, jobID, plan, service, releaseDir, url)
 		if err != nil {
 			return host.JobResult{}, err
 		}
@@ -59,7 +56,7 @@ func (r *HostRunner) migrate(ctx context.Context, jobID string, plan *host.Deplo
 
 // runMigrations runs one service's migrations in a throwaway container; the database's URL goes in through
 // an env file, the service's secrets not at all.
-func (r *HostRunner) runMigrations(ctx context.Context, jobID string, plan *host.DeployPlan, service host.ServicePlan, releaseDir, network, url string) (DockerResult, error) {
+func (r *HostRunner) runMigrations(ctx context.Context, jobID string, plan *host.DeployPlan, service host.ServicePlan, releaseDir, url string) (DockerResult, error) {
 	if !plainFolder(releaseDir, service.Root) {
 		return DockerResult{}, unmountable(service.Name)
 	}
@@ -72,7 +69,7 @@ func (r *HostRunner) runMigrations(ctx context.Context, jobID string, plan *host
 	var done DockerResult
 	err := withEnvFile(r.Data, env, func(envFile string) error {
 		var err error
-		done, err = r.throwaway(ctx, jobID, migrateWait, migrateArgs(plan, service, releaseDir, network, envFile, r.User, jobID)...)
+		done, err = r.throwaway(ctx, jobID, migrateWait, migrateArgs(plan, service, releaseDir, envFile, r.User, r.Data, jobID)...)
 		return err
 	})
 	return done, err

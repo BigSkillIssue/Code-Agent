@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"flag"
 	"io"
@@ -27,6 +28,7 @@ type serveOptions struct {
 	slots                           int
 	devices                         bool
 	blobQuotaGB                     float64
+	dns                             []string
 }
 
 // serveFlags parses the options of `run`; ok false means exit with code.
@@ -44,8 +46,16 @@ func serveFlags(args []string, stderr io.Writer) (o serveOptions, code int, ok b
 	flags.StringVar(&o.caddyData, "caddy-data", hostworker.CaddyData, "Caddy's storage, to remove deleted apps' certificates")
 	flags.StringVar(&o.downloads, "downloads", hostworker.DownloadsRoot, "where the Windows apps' downloads go")
 	flags.StringVar(&o.wgConfig, "wg-config", hostworker.WireGuardConfig, "the wg-quick file of Forge's network")
+	flags.Func("dns", "a name server for the containers, a public IPv4 address (repeatable, at most 3; default: the host's own)",
+		func(value string) error {
+			o.dns = append(o.dns, value)
+			return nil
+		})
 	if code, ok := parse(flags, args, stderr, "server", "data"); !ok {
 		return o, code, false
+	}
+	if _, err := hostworker.NameServers(o.dns); err != nil {
+		return o, failed(stderr, err.Error()), false
 	}
 	switch {
 	case o.slots < 1 || o.slots > 8:
@@ -82,12 +92,16 @@ func serveCommand(e env, args []string, _, stderr io.Writer) int {
 			return hostFailed(stderr, err)
 		}
 	}
+	// At every start: the host's name servers may have changed, and containers see the file only when they start.
+	if err := writeResolvConf(e, o.data, o.dns); err != nil {
+		return failed(stderr, "the containers' resolv.conf cannot be written: "+err.Error())
+	}
 	runner = withDisk(runner, o.data, e.disk)
 	client := newClient(o, token, key, runner, e.disk, log)
 	if err := connected.listen(e, o, client, runner, log); err != nil {
 		return failed(stderr, "Caddy's questions cannot be answered: "+err.Error())
 	}
-	cleanUp(o.data, log)
+	cleanUp(e.ctx, runner, o.data, log)
 	stop := connected.start(e.ctx, log)
 	err = client.Serve(e.ctx)
 	stop()
@@ -123,8 +137,14 @@ func hostFailed(stderr io.Writer, err error) int {
 
 // cleanUp removes what no job outlives (a crash may have left it) and what cut-off blobs left; trouble is
 // only logged, since the worker can still serve.
-func cleanUp(data string, log *slog.Logger) {
-	if err := hostworker.CleanUp(data); err != nil {
+func cleanUp(ctx context.Context, runner hostworker.Runner, data string, log *slog.Logger) {
+	var err error
+	if r, ok := runner.(*hostworker.HostRunner); ok {
+		err = r.CleanUp(ctx) // also the containers and networks
+	} else {
+		err = hostworker.CleanUp(data)
+	}
+	if err != nil {
 		log.Warn("cleaning up after the last run failed: " + err.Error())
 	}
 	if err := hostworker.RemoveBlobParts(filepath.Join(data, "blobs")); err != nil {

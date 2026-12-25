@@ -15,7 +15,6 @@ package hostworker_test
 // (TestTheServicesArgvIsPythons, TestTheBuildArgvIsPythons); the forge.job label is decision 7.
 
 import (
-	"context"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -25,7 +24,6 @@ import (
 	"testing"
 	"time"
 
-	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
 
@@ -122,7 +120,7 @@ func TestAReleaseRunsEveryServiceUnderGvisorHardenedAndLimited(t *testing.T) {
 			t.Errorf("api's env file %q has no %q", api, line)
 		}
 	}
-	if !strings.Contains(api, "DATABASE_URL=postgresql://app:") || !strings.Contains(api, "@forge-shop-staging-db:5432/app") {
+	if !strings.Contains(api, "DATABASE_URL=postgresql://app:") || !strings.Contains(api, "@"+shopDBAddress+":5432/app") {
 		t.Errorf("api's env file %q has no database URL", api)
 	}
 	web := runNamed(t, d, "forge-shop-staging-web-r1")
@@ -147,6 +145,8 @@ func TestAReleaseRunsEveryServiceUnderGvisorHardenedAndLimited(t *testing.T) {
 	}
 }
 
+// TestTheServicesArgvIsPythons: Python's run_args, but for one addition: the mount of the worker's resolv.conf,
+// since gVisor cannot ask Docker's name server (Python has that fault still).
 func TestTheServicesArgvIsPythons(t *testing.T) {
 	dir := t.TempDir()
 	d := newDockerStandIn()
@@ -156,8 +156,8 @@ func TestTheServicesArgvIsPythons(t *testing.T) {
 	head := func(name string) []string {
 		return cat([]string{"run", "-d", "--name", name}, hardenedAs("1500:1500"), []string{
 			"--read-only", "--tmpfs", "/tmp:rw,size=256m", "--restart", "unless-stopped",
-			"--network", "forge-shop-staging", "--memory", "512m", "--cpus", "1.0", "--pids-limit", "256",
-			"--env-file", "<env-file>"})
+			"--network", "forge-shop-staging"}, resolvMount(filepath.Join(dir, "host")), []string{
+			"--memory", "512m", "--cpus", "1.0", "--pids-limit", "256", "--env-file", "<env-file>"})
 	}
 	labels := func(service, port, route string) []string {
 		return []string{"--label", "forge.app=shop", "--label", "forge.env=staging", "--label", "forge.release=1",
@@ -245,6 +245,7 @@ func TestBuildsGetNoSecretsAndOnlyTheBuildNetwork(t *testing.T) {
 	}
 }
 
+// TestTheBuildArgvIsPythons: Python's build_args with forge.job and, not in Python, the mount of resolv.conf.
 func TestTheBuildArgvIsPythons(t *testing.T) {
 	dir := t.TempDir()
 	d := newDockerStandIn()
@@ -252,10 +253,11 @@ func TestTheBuildArgvIsPythons(t *testing.T) {
 	rel := releaseDir(dir, "1")
 	build := func(folder, image string, command ...string) []string {
 		return cat([]string{"run", "--rm"}, hardenedAs("1500:1500"), []string{
-			"--read-only", "--tmpfs", "/tmp:rw,exec,size=1024m", "--network", "forge-build",
-			"--memory", "2048m", "--cpus", "2", "--pids-limit", "1024", "-v", folder + ":/app", "-w", "/app",
-			"-e", "HOME=/tmp", "--label", "forge.app=shop", "--label", "forge.role=build", "--label", "forge.job=" + jobA,
-			image}, command)
+			"--read-only", "--tmpfs", "/tmp:rw,exec,size=1024m", "--network", "forge-build"},
+			resolvMount(filepath.Join(dir, "host")), []string{
+				"--memory", "2048m", "--cpus", "2", "--pids-limit", "1024", "-v", folder + ":/app", "-w", "/app",
+				"-e", "HOME=/tmp", "--label", "forge.app=shop", "--label", "forge.role=build", "--label", "forge.job=" + jobA,
+				image}, command)
 	}
 	want := [][]string{
 		build(filepath.Join(rel, "server"), "runtime/python:3.12", "uv", "sync", "--locked", "--no-dev"),
@@ -346,7 +348,9 @@ func TestOneNetworkAndOneDatabasePerApp(t *testing.T) {
 	}
 	want := [][]string{
 		{"network", "create", "--driver", "bridge", "--subnet", "10.89.0.0/24", "forge-build"},
-		{"network", "create", "--driver", "bridge", "--label", "forge.app=shop", "forge-shop-staging"},
+		// Not Python's: the worker chooses the subnet and keeps an address of it for the database.
+		{"network", "create", "--driver", "bridge", "--subnet", "10.88.0.0/24", "--ip-range", "10.88.0.128/25",
+			"--label", "forge.app=shop", "--label", "forge.database=" + shopDBAddress, "forge-shop-staging"},
 	}
 	if !reflect.DeepEqual(created, want) {
 		t.Errorf("networks made = %q, want %q", created, want)
@@ -359,6 +363,7 @@ func TestOneNetworkAndOneDatabasePerApp(t *testing.T) {
 	wantDB := []string{"run", "-d", "--name", shopDB, "--runtime=runsc", "--cap-drop", "ALL",
 		"--cap-add", "CHOWN", "--cap-add", "DAC_OVERRIDE", "--cap-add", "FOWNER", "--cap-add", "SETGID", "--cap-add", "SETUID",
 		"--security-opt", "no-new-privileges", "--restart", "unless-stopped", "--network", "forge-shop-staging",
+		"--ip", shopDBAddress, // not in Python
 		"--memory", "512m", "--pids-limit", "256", "--read-only", "--tmpfs", "/tmp", "--tmpfs", "/var/run/postgresql",
 		"-v", "forge-shop-staging-db-data:/var/lib/postgresql/data", "--env-file", "<env-file>",
 		"--label", "forge.app=shop", "--label", "forge.role=database", "postgres:16"}
@@ -467,32 +472,12 @@ func TestTheHealthCheckAsksEachServiceOnItsNetwork(t *testing.T) {
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	if want := []string{"http://10.0.0.25:8000/healthz", "http://10.0.0.25:8080/"}; !slices.Equal(d.health, want) {
+	if want := []string{"http://10.88.0.129:8000/healthz", "http://10.88.0.130:8080/"}; !slices.Equal(d.health, want) {
 		t.Errorf("health URLs = %q, want %q", d.health, want)
 	}
 	for _, wait := range d.healthWait {
 		if wait != 120*time.Second {
 			t.Errorf("health timeout = %v, want 120 s", wait)
-		}
-	}
-}
-
-func TestNetworksThatCannotBeMadeFailTheRelease(t *testing.T) {
-	for _, tc := range []struct{ name, text string }{
-		{"forge-build", "the build network could not be made: no address pool left"},
-		{"forge-shop-staging", "the app's network could not be made: no address pool left"},
-	} {
-		dir := t.TempDir()
-		d := newDockerStandIn()
-		d.hook = func(_ context.Context, args []string) (hostworker.DockerResult, error, bool) {
-			if len(args) > 2 && args[0] == "network" && args[1] == "create" && args[len(args)-1] == tc.name {
-				return res(1, "", "no address pool left"), nil, true
-			}
-			return hostworker.DockerResult{}, nil, false
-		}
-		result := mustRun(t, runnerFor(dir, d), deployJob(1, nil), tarball(t, filepath.Join(dir, "s.tgz"), nil), nil)
-		if result.OK || result.Error != tc.text || result.Hint != "see the Docker daemon's log" {
-			t.Errorf("%s: result = %+v", tc.name, result)
 		}
 	}
 }

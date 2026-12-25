@@ -67,7 +67,7 @@ func TestDoctorChecksDockerThenTheDataFolder(t *testing.T) {
 	data := readyData(t, "fhw_"+hostID+"_x")
 	code, out, stderr := call(realChecks(t), "doctor", "--data", data, "--docker", program)
 	want := []string{"ok   gVisor", "FAIL user namespaces", "ok   worker user", "ok   sandbox", "ok   build network",
-		"ok   host key", "ok   token", "ok   disk"}
+		"ok   names", "ok   host key", "ok   token", "ok   disk"}
 	if code != 1 || stderr != "" || !slices.Equal(checkNames(out), want) {
 		t.Errorf("doctor = exit %d, %q\n%s\nwant 1 (no userns-remap) and %q", code, stderr, out, want)
 	}

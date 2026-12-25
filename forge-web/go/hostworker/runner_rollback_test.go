@@ -133,7 +133,7 @@ func TestAnUnhealthyRollbackKeepsTheLiveRelease(t *testing.T) {
 	for _, n := range []int{1, 2} {
 		mustRun(t, r, deployJob(n, nil), tarball(t, filepath.Join(dir, itoa(n)+".tgz"), nil), nil)
 	}
-	sick := runnerFor(dir, d, "10.0.0.25:8080")
+	sick := runnerFor(dir, d, ":8080")
 	result := mustRun(t, sick, shopJob(host.Rollback, 0, nil), "", nil)
 	if result.OK || result.RolledBack || result.Release != 2 ||
 		result.Error != "the previous release did not get healthy; the live one stays" {
@@ -171,9 +171,10 @@ func TestTheStateAndPlansOfThePythonWorkerAreRead(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(app, "plans", "1.json"), []byte(pythonPlan), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	d.containers["forge-shop-staging-api-r1"] = &standInContainer{labels: map[string]string{
+	d.addNetwork("forge-shop-staging", map[string]string{"forge.app": "shop"}, "172.18.0.0/16")
+	d.containers["forge-shop-staging-api-r1"] = &standInContainer{network: "forge-shop-staging", labels: map[string]string{
 		"forge.app": "shop", "forge.env": "staging", "forge.release": "1"}}
-	d.containers["forge-shop-staging-api-r2"] = &standInContainer{running: true, labels: map[string]string{
+	d.containers["forge-shop-staging-api-r2"] = &standInContainer{running: true, network: "forge-shop-staging", labels: map[string]string{
 		"forge.app": "shop", "forge.env": "staging", "forge.release": "2"}}
 	d.order = []string{"forge-shop-staging-api-r1", "forge-shop-staging-api-r2"}
 	if s := mustState(t, r, host.Staging); !intIs(s.Live, 2) || !intIs(s.Previous, 1) {

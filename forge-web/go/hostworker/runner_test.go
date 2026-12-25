@@ -241,6 +241,7 @@ func TestJobsOfOneAppWaitForEachOther(t *testing.T) {
 	r := runnerFor(dir, d)
 	releasing := runAsync(r, context.Background(), deployJob(1, nil), tarball(t, filepath.Join(dir, "s.tgz"), nil))
 	g.wait(t)
+	before := len(d.callsOf("ps"))
 	stopping := runAsync(r, context.Background(), shopJob(host.Stop, 0, nil), "")
 
 	// logs takes no lock, and another environment has a lock of its own.
@@ -258,7 +259,7 @@ func TestJobsOfOneAppWaitForEachOther(t *testing.T) {
 		t.Fatalf("the stop ran during the release: %+v", o.result)
 	default:
 	}
-	for _, c := range d.callsOf("ps") {
+	for _, c := range d.callsOf("ps")[before:] {
 		if slices.Contains(c, "label=forge.env=staging") {
 			t.Errorf("the stop listed containers during the release: %q", c)
 		}

@@ -15,10 +15,11 @@ const TestImage = "mirror.gcr.io/library/busybox:1.37"
 // "build network", in this order; an ok check has no Fix. root: does the worker run as root.
 // Any error of d counts as a failed check; for the first one: "Docker does not answer: <err>" with
 // RequireRunsc's hint (Python broke off there).
-func DockerChecks(ctx context.Context, d Docker, image string, root bool) []Check
+// The fix round (API-UW06a.md, at the end) adds the check "names" and the parameter resolvConf.
+func DockerChecks(ctx context.Context, d Docker, image string, root bool, resolvConf string) []Check
 ```
-`cmd/forge-hostworker`: `env.checks` becomes `func(ctx context.Context, program, image string) []hostworker.Check`
-(from `--docker` and `--test-image`, whose default is `TestImage`); `osEnv` sets it with `os.Geteuid() == 0`. `doctor`
+`cmd/forge-hostworker`: `env.checks` becomes `func(ctx context.Context, program, image, resolvConf string) []hostworker.Check`
+(from `--docker` and `--test-image`, whose default is `TestImage`; `resolvConf` since the fix round); `osEnv` sets it with `os.Geteuid() == 0`. `doctor`
 prints these checks before `DataChecks`; exit 1 when one fails.
 
 ## Every job of this card

@@ -93,7 +93,7 @@ func (d *dockerStandIn) internalNetworks() []string {
 }
 
 // onlyInternalNetwork is the one throwaway network a job made: <prefix><12 hex digits> (token_hex(6)), made
-// with Python's arguments.
+// with Python's arguments and the job's label (the start of the worker finds what a crash left by it).
 func onlyInternalNetwork(t *testing.T, d *dockerStandIn, prefix string) string {
 	t.Helper()
 	made := d.internalNetworks()
@@ -104,7 +104,7 @@ func onlyInternalNetwork(t *testing.T, d *dockerStandIn, prefix string) string {
 	if !ok || len(token) != 12 || strings.Trim(token, "0123456789abcdef") != "" {
 		t.Errorf("network %q, want %s and 12 hex digits", made[0], prefix)
 	}
-	if !d.called("network", "create", "--internal", "--label", "forge.app=shop", made[0]) {
+	if !d.called("network", "create", "--internal", "--label", "forge.app=shop", "--label", jobLabel, made[0]) {
 		t.Errorf("network calls = %q", d.callsOf("network"))
 	}
 	return made[0]

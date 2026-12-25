@@ -150,7 +150,7 @@ func TestTheDrillsCommandsAreRestoreds(t *testing.T) {
 	}
 	name := network + "-db"
 	execs := [][]string{
-		{"exec", name, "pg_isready", "-U", "app", "-d", "app"},
+		{"exec", name, "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "app"},
 		{"exec", name, "pg_restore", "--no-owner", "-U", "app", "-d", "app", "/restore/db.dump"},
 		{"exec", name, "psql", "-U", "app", "-d", "app", "-tAc",
 			"select count(*) from information_schema.tables where table_schema = 'public'"},

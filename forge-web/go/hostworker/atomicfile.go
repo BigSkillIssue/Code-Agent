@@ -16,15 +16,19 @@ func privateDir(path string) error {
 	return os.MkdirAll(path, 0o700)
 }
 
-// writeAtomic writes data to path through a temporary file in the same folder, synced and renamed over
-// path: a reader sees the old or the new file, never half of one, and a link at path is replaced rather
-// than followed. The file is 0600, missing folders 0700.
+// writeAtomic is replaceFile for the worker's own files: 0600, missing folders 0700.
 func writeAtomic(path string, data []byte) error {
-	dir := filepath.Dir(path)
-	if err := privateDir(dir); err != nil {
+	if err := privateDir(filepath.Dir(path)); err != nil {
 		return err
 	}
-	tmp, err := os.CreateTemp(dir, "."+filepath.Base(path)+".*.tmp") // O_EXCL, 0600
+	return replaceFile(path, data, 0o600)
+}
+
+// replaceFile writes data to path through a temporary file in the same folder, synced and renamed over
+// path: a reader sees the old or the new file, never half of one, and a link at path is replaced rather
+// than followed. The file gets this mode whatever the umask; a failure leaves nothing behind.
+func replaceFile(path string, data []byte, mode os.FileMode) error {
+	tmp, err := os.CreateTemp(filepath.Dir(path), "."+filepath.Base(path)+".*.tmp") // O_EXCL, 0600
 	if err != nil {
 		return err
 	}
@@ -37,7 +41,7 @@ func writeAtomic(path string, data []byte) error {
 		err = closeErr
 	}
 	if err == nil {
-		err = os.Chmod(name, 0o600) // CreateTemp's mode already, said out loud for Windows' sake
+		err = os.Chmod(name, mode) // not at the creation, where the umask would take bits away
 	}
 	if err == nil {
 		err = os.Rename(name, path)

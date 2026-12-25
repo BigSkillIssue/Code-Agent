@@ -42,7 +42,7 @@ func TestMigrationsRunOnceAndTheReleaseUsesTheirBuild(t *testing.T) {
 	if len(once) != 1 {
 		t.Fatalf("throwaway env files = %q, want the migration's only", once)
 	}
-	if !strings.Contains(once[0], "DATABASE_URL=postgresql://app:") || !strings.Contains(once[0], "@forge-shop-staging-db:5432") ||
+	if !strings.Contains(once[0], "DATABASE_URL=postgresql://app:") || !strings.Contains(once[0], "@"+shopDBAddress+":5432") ||
 		strings.Contains(once[0], "s3cr3t") {
 		t.Errorf("the migration's env = %q (a database URL, no secrets)", once[0])
 	}
@@ -56,8 +56,13 @@ func TestMigrationsRunOnceAndTheReleaseUsesTheirBuild(t *testing.T) {
 	if n := len(withLabel(d.runs(), "forge.role=migrate")); n != 1 {
 		t.Errorf("migration runs = %d, want 1 (a release runs none)", n)
 	}
+	// Another source under the same number is built anew, while the release is not in use (M3).
+	if res := mustRun(t, r, shopJob(host.Migrate, 2, nil), source, nil); !res.OK {
+		t.Fatalf("migrate 2 = %+v", res)
+	}
+	builds = len(withLabel(d.runs(), "forge.role=build"))
 	other := tarball(t, filepath.Join(dir, "o.tgz"), map[string]string{"server/app/extra.py": "x = 1\n"})
-	if res := mustRun(t, r, deployJob(1, nil), other, nil); !res.OK {
+	if res := mustRun(t, r, deployJob(2, nil), other, nil); !res.OK {
 		t.Fatalf("release of another source = %+v", res)
 	}
 	if n := len(withLabel(d.runs(), "forge.role=build")); n <= builds {
@@ -65,6 +70,8 @@ func TestMigrationsRunOnceAndTheReleaseUsesTheirBuild(t *testing.T) {
 	}
 }
 
+// TestTheMigrateArgvAndEnvAreMigrateArgs: Python's migrate_args with forge.job and, not in Python, the mount of
+// resolv.conf.
 func TestTheMigrateArgvAndEnvAreMigrateArgs(t *testing.T) {
 	dir := t.TempDir()
 	d := newDockerStandIn()
@@ -75,7 +82,7 @@ func TestTheMigrateArgvAndEnvAreMigrateArgs(t *testing.T) {
 	}
 	got, path := envFileOut(t, migrations[0])
 	want := cat([]string{"run", "--rm"}, hardenedAs("1500:1500"), []string{
-		"--read-only", "--tmpfs", "/tmp:rw,size=256m", "--network", "forge-shop-staging",
+		"--read-only", "--tmpfs", "/tmp:rw,size=256m", "--network", "forge-shop-staging"}, resolvMount(filepath.Join(dir, "host")), []string{
 		"--memory", "512m", "--cpus", "1.0", "--pids-limit", "256", "--env-file", "<env-file>",
 		"-v", filepath.Join(releaseDir(dir, "1"), "server") + ":/app:ro", "-w", "/app",
 		"--label", "forge.app=shop", "--label", "forge.role=migrate", "--label", "forge.job=" + jobA,

@@ -61,7 +61,7 @@ func (d *dockerStandIn) containerNames() []string {
 func (d *dockerStandIn) hasNetwork(name string) bool {
 	d.mu.Lock()
 	defer d.mu.Unlock()
-	return d.networks[name]
+	return d.networks[name] != nil
 }
 
 func (d *dockerStandIn) volumeNames() []string {

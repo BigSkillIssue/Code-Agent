@@ -146,7 +146,7 @@ func countMembers(files io.Reader, size int64) (int, error) {
 
 // restored restores the dump into a throwaway database on a network of its own and counts what came back.
 func (r *HostRunner) restored(ctx context.Context, job host.HostJob, network, dump string, kept int) (host.JobResult, error) {
-	if err := r.internalNetwork(ctx, job.App, network); err != nil {
+	if err := r.internalNetwork(ctx, job.ID, job.App, network); err != nil {
 		return host.JobResult{}, err
 	}
 	const inside = "/restore/" + dumpEntry

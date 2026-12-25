@@ -68,7 +68,7 @@ func (r *HostRunner) check(ctx context.Context, jobID string, plan *host.DeployP
 		return host.JobResult{}, err
 	}
 	defer r.cleanUpAfter(ctx, jobID, c.folder, c.network)
-	if err := r.unpackWork(source, c.folder); err != nil {
+	if err := r.unpackWork(ctx, source, c.folder); err != nil {
 		return host.JobResult{}, err
 	}
 	failed, output, err := r.buildRelease(ctx, jobID, withDevBuilds(plan), c.folder)
@@ -81,7 +81,7 @@ func (r *HostRunner) check(ctx context.Context, jobID string, plan *host.DeployP
 		return host.JobResult{OK: false, Checks: []host.CheckState{state}, LogTail: tail,
 			Error: "the build of " + failed.Name + " failed"}, nil
 	}
-	if err := r.internalNetwork(ctx, plan.App, c.network); err != nil {
+	if err := r.internalNetwork(ctx, jobID, plan.App, c.network); err != nil {
 		return host.JobResult{}, err
 	}
 	if plan.Database {
@@ -131,7 +131,7 @@ func (r *HostRunner) checkStep(ctx context.Context, c checkRun, service host.Ser
 		return DockerResult{}, unmountable(service.Name)
 	}
 	done, err := dockerFor(ctx, r.Docker, stepWait, stepArgs(c, service, r.User, command)...)
-	if err == nil && done.Code == 124 {
+	if err != nil || done.Code != 0 {
 		// Only the steps' containers: the next step still needs the check's database.
 		r.removeThrowaways(ctx, c.jobID, checkRole)
 	}

@@ -111,7 +111,7 @@ func TestTheCheckArgvIsBuildArgsAndStepArgs(t *testing.T) {
 	if len(password) != 22 {
 		t.Fatalf("the database's password = %q, want a token_urlsafe(16)", password)
 	}
-	url := "postgresql://app:" + password + "@" + network + "-db:5432/app"
+	url := "postgresql://app:" + password + "@10.88.0.2:5432/app" // its address; Python has the container's name
 
 	// The folder is read from the first build: <data>/checks/<12 hex>/server.
 	var folder string
@@ -124,8 +124,8 @@ func TestTheCheckArgvIsBuildArgsAndStepArgs(t *testing.T) {
 	}
 	build := func(root, image string, command ...string) []string {
 		return cat([]string{"run", "--rm"}, hardenedAs("1500:1500"), []string{"--read-only", "--tmpfs", "/tmp:rw,exec,size=1024m",
-			"--network", "forge-build", "--memory", "2048m", "--cpus", "2", "--pids-limit", "1024",
-			"-v", filepath.Join(folder, root) + ":/app", "-w", "/app", "-e", "HOME=/tmp",
+			"--network", "forge-build"}, resolvMount(filepath.Join(dir, "host")), []string{"--memory", "2048m", "--cpus", "2",
+			"--pids-limit", "1024", "-v", filepath.Join(folder, root) + ":/app", "-w", "/app", "-e", "HOME=/tmp",
 			"--label", "forge.app=shop", "--label", "forge.role=build", "--label", jobLabel, image}, command)
 	}
 	step := func(root, image string, env []string, command ...string) []string {
@@ -299,9 +299,9 @@ func TestACheckThatCannotRunSaysWhy(t *testing.T) {
 	}
 }
 
-// plantLink replaces the folder web beside the mounted folder by a link to a folder of the host, as the code
+// plantWebLink replaces the folder web beside the mounted folder by a link to a folder of the host, as the code
 // of a service whose root is "." can.
-func plantLink(t *testing.T, victim string) func(args []string) {
+func plantWebLink(t *testing.T, victim string) func(args []string) {
 	return func(args []string) {
 		base := strings.TrimSuffix(argAfter(args, "-v"), ":/app")
 		web := filepath.Join(base, "web")
@@ -334,7 +334,7 @@ func TestALinkACheckPlantsIsNeverMounted(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(victim, "keep"), []byte("keep"), 0o600); err != nil {
 			t.Fatal(err)
 		}
-		result, d, _ := checked(t, func(d *dockerStandIn) { d.hook = before(tc.plant, plantLink(t, victim)) }, api)
+		result, d, _ := checked(t, func(d *dockerStandIn) { d.hook = before(tc.plant, plantWebLink(t, victim)) }, api)
 		if result.OK || result.Error != "the service web has a root or output Docker cannot mount" {
 			t.Errorf("%s: result = %+v", tc.name, result)
 		}

@@ -186,6 +186,20 @@ func TestAJobOverItsTimeLimitFails(t *testing.T) {
 	}
 }
 
+// M2: a release that got healthy is switched to even when its time is over; the server must hear that it is live.
+func TestAJobThatWasFinishedAfterItsTimeLimitIsReportedAsItIs(t *testing.T) {
+	c, s, runner, _ := newClient(t)
+	runner.run = func(ctx context.Context, _ host.HostJob) (host.JobResult, error) {
+		<-ctx.Done()
+		return host.JobResult{OK: true, Release: 7}, nil
+	}
+	s.offer(plainJob(jobA, "rollback", "shop", 0.05))
+	serving(t, c)
+	if got := s.nextReport(t); !got.Result.OK || got.Result.Release != 7 || got.Result.Error != "" {
+		t.Errorf("report = %s, want ok and release 7", got.Raw)
+	}
+}
+
 func TestEveryJobGetsAnAnswer(t *testing.T) {
 	t.Run("runner error", func(t *testing.T) {
 		c, s, runner, _ := newClient(t)

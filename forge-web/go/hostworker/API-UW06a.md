@@ -140,7 +140,7 @@ func dockerFor(ctx context.Context, d Docker, timeout time.Duration, args ...str
 // the parent ctx ended: ctx.Err()
 func writeAtomic(path string, data []byte) error             // temp + Sync + Rename, 0600, folders 0700; a link at path is replaced, not followed
 func writeEnvFile(path string, env map[string]string) error  // O_WRONLY|O_CREATE|O_EXCL, 0600; bad value: nothing written, error names only the key
-func unpack(archive, target string) error                    // errors are *SourceError
+func unpack(ctx context.Context, archive, target string) error // errors are *SourceError; ctx.Err() when ctx ends (Round 1)
 func fileDigest(path string) (string, error)                 // lower-case SHA-256 hex
 func handOver(folder string, owner UserIDs) error              // Lchown of folder and everything below (no-op on Windows)
 func waitReady(ctx context.Context, d Docker, name string, timeout time.Duration) error
@@ -151,12 +151,12 @@ func (r *HostRunner) throwawayDatabase(ctx context.Context, jobID, name, network
 are not unpacked`; absolute, `..` segment or any `\` -> `<name>: leaves the release's folder`; a declared or
 counted size over 2 GiB in sum -> `the source is larger than 2 GB`; more than 100 000 entries -> `the source
 has more than 100000 entries`; a name longer than 4096 bytes -> `the source has a path longer than 4096
-characters`. Regular files get Python's `filter="data"` mode: `mode & 0o755`, no x bits when the owner has
+bytes`. Regular files get Python's `filter="data"` mode: `mode & 0o755`, no x bits when the owner has
 none, then `| 0o600`; folders get the default mode (no setuid, setgid, sticky, g+w, o+w).
 
 Database: `throwawayDatabase` -> `run -d --name <name> ... --tmpfs /var/lib/postgresql/data [-v mount]...
 --env-file <Data>/tmp/<hex>.env --label forge.app=<app> --label forge.role=database --label
-forge.job=<jobID> postgres:16`, 512m; text `the check's database could not start: <Tail, last 500>`.
+forge.job=<jobID> postgres:16`, 512m; the URL holds its address (*Fix round*); text `the check's database could not start: <Tail, last 500>`.
 
 ## cmd/forge-hostworker
 
@@ -170,3 +170,103 @@ type env struct {
 }
 ```
 `run` calls `hostworker.CleanUp(<data>)` after the preflight and before serving (an error is logged).
+
+## Round 1 (review of UW06a)
+
+New signatures; `export_test.go` compiles with and without them:
+
+```go
+func unpack(ctx context.Context, archive, target string) error
+// CleanUp is CleanUp(r.Data), then every container with the label forge.job, whatever its state:
+// `ps -aq --filter label=forge.job`, `rm -f <ids...>` (none listed: no rm); then the networks with that label:
+// `network ls -q --filter label=forge.job`, `network rm <ids...>` (none listed: no rm). One part that fails does
+// not keep the others back; the error names docker's reason, also for a network that stays. The folders are cleaned even when
+// Docker fails. `run` calls it for a *HostRunner (CleanUp(data) for any other runner) before the first poll;
+// an error is only logged.
+func (r *HostRunner) CleanUp(ctx context.Context) error
+```
+
+- **M1, failing after the first start.** Any end before the release is healthy (error, health check, ctx, a plan
+  that cannot be kept) leaves no container of the new release, also not one whose `docker run` was cut off:
+  `rm -f` with a fresh context. A rollback stops what it started (also a cut-off `docker start`) and keeps it.
+  The live release and state.json stay as they were. The links of ALL services are checked before the first start.
+- **M2, healthy.** Once the last health check said yes, the switch runs on its own deadline, also when ctx ended
+  during that check: old one stopped, state.json written, OnChange called once with a context that has not ended,
+  `Run` returns the ok result and a nil error. The same for a rollback. A failure to drop the oldest release does
+  not change the result. The client (`runApp`) reports an ok result as it is, even when the job's time is over;
+  anything else at that point stays `the job took longer than its time limit`.
+- **M3, the same number again.** `prepare` (release and migrate): before the folder is emptied, every container with
+  the release's label is removed, also of services the plan no longer names. If the release is live or previous and
+  its marker is not the source's digest (another source, or no marker), nothing is touched: `release <n> is in use
+  and was built from another source`, hint `deploy again to get a new release number`. A rollback and `start` check
+  the links of all services of the kept plan before the first `docker start`; error as in a release.
+- **M4, throwaways.** After every failed throwaway `run` (an exit code such as 125, or an error of the docker call)
+  the job's containers are removed by their label, as after a cut-off. A check's step removes only the
+  containers of its own role (`--filter label=forge.job=<id> --filter label=forge.role=check`): the check's
+  database stays for the next step.
+- **M5, the files' volume.** Made but not handed over (ctx ends in `volume create` or `chown`, or docker fails):
+  first the job's containers, then `volume rm`, with a fresh context (Docker refuses to remove a volume a container
+  uses). A volume that was there is never removed: only an inspect that says `no such volume` means there is none;
+  any other failure (daemon away, 124) fails the job before `volume create`, which would succeed on an old volume.
+- **M6, service names.** In `checkPlan`: `the service name <name> is reserved`, hint `a service name must not start
+  with staging- or production-`. `staging` and `production` alone are allowed.
+- **N1.** The logs of what did not get healthy are read before `rm -f`; the stand-in has no logs after it.
+- **N2.** `pruneDumps` and both CleanUps remove `<data>/apps/<app>-<env>/backups/.dump-*.part`; a backup only its own app's.
+- **N4 and nits.** pax global headers count as entries. `unpack` ends with ctx.Err() also in the middle of a file. A
+  file and a folder of one name in the archive are a *SourceError whose reason starts with the entry's name (its
+  wording is free). `dropRelease` removes `plans/<n>.built` before the folder, and keeps the folder when it cannot.
+
+## Fix round (port note, "Fix round after UW06a's review", points 1 to 9)
+
+New names; the tests do not compile without them. In which files they live is free.
+
+```go
+// NameServers are the name servers the containers get. given (--dns) win: each one IPv4 address, none of
+// privateNetworks, duplicates once, at most 3 different ones; a wrong one gives nil and an error. Without given
+// the first of files that has a usable server counts, alone (`nameserver` lines, at most 3, duplicates once;
+// private and IPv6 ones are skipped, a link is followed, a file that cannot be read is passed over). None:
+// 9.9.9.9 and 149.112.112.112.
+func NameServers(given []string, files ...string) ([]string, error)
+// ResolvConf is <data>/resolv.conf.
+func ResolvConf(data string) string
+// WriteResolvConf writes it: `nameserver X` lines, then `options timeout:2 attempts:2`. 0644 whatever the umask,
+// temp + rename (a link at the path is replaced, not followed), nothing left behind when it fails; it does not
+// make the data folder.
+func WriteResolvConf(data string, servers []string) error
+func DockerChecks(ctx context.Context, d Docker, image string, root bool, resolvConf string) []Check
+```
+
+- **1, the live release again.** `release` with the number of the live release and the same source (marker): links
+  checked, a stopped database and stopped containers started, health asked; ok with `Release` and `Services`,
+  OnChange once. Nothing is built, run anew, stopped or removed, whatever happens. Not healthy, a container
+  missing or not startable: `ok false`, `RolledBack` false, Error `<names> did not get healthy; the live release
+  stays as it is`. Cut off: ctx's error, the containers keep running.
+- **2, the start.** `(*HostRunner).CleanUp` above. The networks of checks and drills get `--label forge.job=<id>`
+  too: `network create --internal --label forge.app=<app> --label forge.job=<id> <name>`.
+- **3 to 5, addresses.** `DATABASE_URL` is `postgresql://app:<password>@<address>:5432/app`, never the container's name.
+  A missing app network: `network ls -q`, `network inspect` of them, the first /24 of 10.88.0.0/16 that overlaps no
+  subnet of them, then `network create --driver bridge --subnet 10.88.N.0/24 --ip-range 10.88.N.128/25 --label
+  forge.app=<app> --label forge.database=10.88.N.2 <name>`. An answer with `overlap` in it: the next free one, at
+  most 5 creates; any other: at once `the app's network could not be made: <tail>`, hint `see the Docker daemon's
+  log` (also when `network ls` fails: no create then). None free: `the app's network could not be made: no /24 of
+  10.88.0.0/16 is free`, a hint. An `inspect` that misses a network which has just gone (exit 1) still counts for the others.
+  A new database runs with `--ip <label>` directly after `--network <name>`. A network without the label stays as it is:
+  no `--ip`, and the address comes from `inspect` of the running database (a template with `IPAddress`, the
+  container as the last argument); throwaway databases the same. Usable is exactly one IPv4 address, not
+  0.0.0.0, not loopback, exit 0; else (label or answer) `the database has no usable address on the network
+  <network>` with a hint, and no service starts.
+- **6, name servers.** `--mount type=bind,source=<data>/resolv.conf,target=/etc/resolv.conf,readonly`, directly after
+  `--network <name>`: builds (also a check's), Android and device builds, services, migrations. Not: databases,
+  chown, a check's steps, drills, SQL, archives, the emulator (Docker's own runtime).
+- **8.** `pg_isready -h 127.0.0.1 -U app -d app`, everywhere.
+- **9, doctor.** Sixth check `names`, only when gVisor, the sandbox and the build network are ok: `run --rm <hardened
+  1000:1000> --read-only --network forge-build --mount <as in 6, source resolvConf> --pids-limit 64 --memory 64m IMAGE`
+  and a command of the image that looks up pypi.org, at most 300 s. Ok: `a gVisor container finds pypi.org`. Else `a gVisor
+  container does not find pypi.org: <Tail or error, last 300>`, the fix names `--dns` and the firewall.
+
+`cmd/forge-hostworker`: `env.resolvConfs []string` (osEnv: `/run/systemd/resolve/resolv.conf`, `/etc/resolv.conf`)
+and `env.checks func(ctx context.Context, program, image, resolvConf string) []hostworker.Check`. `run --dns ADDRESS`
+is repeatable; a wrong one is exit 2 before anything else happens. After the preflight and before the clean-up
+and the first poll `run` always writes `<data>/resolv.conf`; when it cannot: exit 2. `doctor` uses that file; when it
+is missing, one in a temporary folder with what `run` without `--dns` would write, removed afterwards. It writes
+nothing into the data folder and does not make it.

@@ -51,6 +51,10 @@ func (r *HostRunner) containers(ctx context.Context, app string, env host.Enviro
 	if err != nil {
 		return nil, err
 	}
+	if listed.Code != 0 { // "none" would let their folders be emptied under them
+		return nil, &HostError{Msg: "the app's containers could not be listed: " + lastRunes(listed.Tail(), 300),
+			HintText: "see the Docker daemon's log"}
+	}
 	return splitFields(listed.Out), nil
 }
 
@@ -70,11 +74,16 @@ func (r *HostRunner) stopRelease(ctx context.Context, app string, env host.Envir
 	if err != nil || len(names) == 0 {
 		return err
 	}
-	_, err = r.docker(ctx, append([]string{"stop"}, names...)...)
+	stopped, err := r.docker(ctx, append([]string{"stop"}, names...)...)
+	if err == nil && stopped.Code != 0 {
+		return &HostError{Msg: "the containers could not be stopped: " + lastRunes(stopped.Tail(), 300),
+			HintText: "see the Docker daemon's log"}
+	}
 	return err
 }
 
-// dropRelease removes a release's containers, its folder, its plan and its build marker.
+// dropRelease removes a release's containers, its build marker, its folder and its plan. The marker goes before the
+// folder, or a half-removed folder could pass for a complete build.
 func (r *HostRunner) dropRelease(ctx context.Context, app string, env host.Environment, release int) error {
 	names, err := r.containers(ctx, app, env, release)
 	if err != nil {
@@ -83,23 +92,34 @@ func (r *HostRunner) dropRelease(ctx context.Context, app string, env host.Envir
 	if err := r.remove(ctx, names); err != nil {
 		return err
 	}
-	folder, n := r.Folder(app, env), strconv.Itoa(release)
-	if err := os.RemoveAll(filepath.Join(folder, "releases", n)); err != nil {
+	if err := removeIfThere(r.markerPath(app, env, release)); err != nil {
 		return err
 	}
-	if err := removeIfThere(filepath.Join(folder, "plans", n+".json")); err != nil {
+	if err := os.RemoveAll(r.releaseDir(app, env, release)); err != nil {
 		return err
 	}
-	return removeIfThere(filepath.Join(folder, "plans", n+".built"))
+	return removeIfThere(r.planPath(app, env, release))
 }
 
-// remove removes containers.
+// remove removes containers; one that is not there is no error.
 func (r *HostRunner) remove(ctx context.Context, names []string) error {
 	if len(names) == 0 {
 		return nil
 	}
-	_, err := r.docker(ctx, append([]string{"rm", "-f"}, names...)...)
-	return err
+	removed, err := r.docker(ctx, append([]string{"rm", "-f"}, names...)...)
+	if err != nil || removed.Code == 0 || onlyMissing(removed.Err) {
+		return err
+	}
+	return &HostError{Msg: "the containers could not be removed: " + lastRunes(removed.Tail(), 300),
+		HintText: "see the Docker daemon's log"}
+}
+
+// onlyMissing says whether docker complained about nothing but containers that are not there.
+func onlyMissing(complaints string) bool {
+	lines := strings.Split(strings.TrimSpace(complaints), "\n")
+	return !slices.ContainsFunc(lines, func(line string) bool {
+		return !strings.Contains(strings.ToLower(line), "no such container")
+	})
 }
 
 // failedLogs is the end of the logs of the services that did not get healthy.
@@ -126,6 +146,15 @@ func (r *HostRunner) startLive(ctx context.Context, app string, env host.Environ
 	}
 	if len(names) == 0 {
 		return host.JobResult{OK: false, Error: noLiveRelease}, nil
+	}
+	plan, err := r.savedPlan(app, env, live)
+	if err != nil {
+		return host.JobResult{}, err
+	}
+	if plan != nil {
+		if err := checkLinks(plan, r.releaseDir(app, env, plan.Release)); err != nil {
+			return host.JobResult{}, err
+		}
 	}
 	started, err := r.docker(ctx, append([]string{"start"}, names...)...)
 	if err != nil {

@@ -54,12 +54,12 @@ func TestTheAppIsBuiltInstalledAndStartedOnALockedDownEmulator(t *testing.T) {
 		if want := []string{"unpack source.tar.gz", "hand over " + phoneID, "network", "build", "emulator"}; !slices.Equal(d.events, want) {
 			t.Errorf("order = %q, want %q", d.events, want)
 		}
-		build := []string{"run", "--rm", "--runtime=runsc", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-			"--user", "1000:1000", "--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", "forge-build",
+		build := cat([]string{"run", "--rm", "--runtime=runsc", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+			"--user", "1000:1000", "--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", "forge-build"}, resolvMount(host.Data), []string{
 			"--memory", "6g", "--cpus", "4", "--pids-limit", "4096", "-v", filepath.Join(work, "src", "android") + ":/app",
 			"-w", "/app", "-e", "HOME=/tmp", "-e", "GRADLE_USER_HOME=/tmp/gradle", "--label", "forge.app=lehm",
 			"--label", "forge.role=device-build", "--label", "forge.job=" + phoneID,
-			"forge/android-build:35", "./gradlew", "--no-daemon", "assembleDebug"}
+			"forge/android-build:35", "./gradlew", "--no-daemon", "assembleDebug"})
 		if got := d.call(t, "assembleDebug").args; !slices.Equal(got, build) {
 			t.Errorf("build =\n%q, want\n%q", got, build)
 		}

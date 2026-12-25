@@ -6,9 +6,9 @@ package hostworker_test
 // is the runner's.) Besides Python's switches (fail, failing) it has a hook for single answers, a block for
 // commands that wait for their context (a cancelled job), overtime for those that outlive their own time
 // limit, and a delay (races). As the real daemon it keeps a network a running container is on, and as
-// DockerCLI it keeps only the end of a long stdout in Run, but passes all of it on in RunOut. The plan, job
-// and source helpers of docker_standin.py are in plan_helpers_test.go, those of the throwaway jobs in
-// throwaway_helpers_test.go.
+// DockerCLI it keeps only the end of a long stdout in Run, but passes all of it on in RunOut. Networks and
+// addresses are in docker_fake_networks_test.go, the plan, job and source helpers of docker_standin.py in
+// plan_helpers_test.go, those of the throwaway jobs in throwaway_helpers_test.go.
 
 import (
 	"archive/tar"
@@ -37,14 +37,16 @@ type sawEnv struct {
 type standInContainer struct {
 	labels  map[string]string
 	running bool
-	network string // --network
+	network string   // --network
+	fixed   string   // --ip
+	address string   // on its network, while it runs
+	mounts  []string // its -v values; a volume one of them names cannot be removed
 }
 
 type dockerStandIn struct {
 	mu           sync.Mutex
 	runtimes     []string
 	userns       bool
-	subnets      map[string]string
 	volumes      map[string]bool
 	failing      map[string]bool // arguments whose `run` fails (failing tests, say)
 	fail         map[string]bool // images whose `run` fails (a broken build)
@@ -55,7 +57,7 @@ type dockerStandIn struct {
 	limits       []time.Duration // the time each call had (its context's deadline), 0 for none
 	containers   map[string]*standInContainer
 	order        []string // container names in the order they were made
-	networks     map[string]bool
+	networks     map[string]*standInNetwork
 	logs         map[string]string // container -> what `docker logs` prints
 	health       []string          // the URLs the runner's health check asked
 	healthWait   []time.Duration
@@ -77,13 +79,12 @@ type dockerStandIn struct {
 func newDockerStandIn() *dockerStandIn {
 	return &dockerStandIn{
 		runtimes:   []string{"runc", "runsc"},
-		subnets:    map[string]string{},
 		volumes:    map[string]bool{},
 		failing:    map[string]bool{},
 		fail:       map[string]bool{},
 		envFiles:   map[string]string{},
 		containers: map[string]*standInContainer{},
-		networks:   map[string]bool{},
+		networks:   builtIn(),
 		logs:       map[string]string{},
 	}
 }
@@ -149,13 +150,14 @@ func (d *dockerStandIn) answer(ctx context.Context, args []string) (hostworker.D
 	case "volume":
 		return d.doVolume(rest), nil
 	case "container":
-		return d.doContainer(rest), nil
+		return d.doInspect(rest[1:]), nil // container inspect is the only one asked
 	case "inspect":
 		return d.doInspect(rest), nil
 	case "rm":
 		for _, name := range rest {
 			if !strings.HasPrefix(name, "-") {
 				delete(d.containers, name)
+				d.order = slices.DeleteFunc(d.order, func(n string) bool { return n == name })
 			}
 		}
 		return res(0, "", ""), nil
@@ -165,13 +167,19 @@ func (d *dockerStandIn) answer(ctx context.Context, args []string) (hostworker.D
 			if !ok {
 				return res(1, "", "Error response from daemon: No such container: "+name), nil
 			}
-			c.running = args[0] == "start"
+			if wrong := d.startOrStop(c, args[0] == "start"); wrong != "" {
+				return res(1, "", wrong), nil
+			}
 		}
 		return res(0, "", ""), nil
 	case "ps":
 		return d.doPs(rest), nil
 	case "logs":
-		return res(0, d.logs[rest[len(rest)-1]], ""), nil
+		name := rest[len(rest)-1]
+		if _, ok := d.containers[name]; !ok { // as the real daemon: after `rm` the log is gone
+			return res(1, "", "Error response from daemon: No such container: "+name), nil
+		}
+		return res(0, d.logs[name], ""), nil
 	case "stats":
 		var lines []string
 		for _, name := range rest {
@@ -195,6 +203,22 @@ func (d *dockerStandIn) answer(ctx context.Context, args []string) (hostworker.D
 		return res(0, string(out), ""), nil
 	}
 	return res(0, "", ""), nil // exec and the rest
+}
+
+// startOrStop starts or stops a container; what the daemon says when it cannot. The lock is held.
+func (d *dockerStandIn) startOrStop(c *standInContainer, start bool) string {
+	if start == c.running {
+		return ""
+	}
+	if start {
+		if wrong := d.join(c); wrong != "" {
+			return wrong
+		}
+	} else {
+		c.address = ""
+	}
+	c.running = start
+	return ""
 }
 
 // waitForEnd reports the call as blocked and waits until its context ends.
@@ -257,45 +281,22 @@ func (d *dockerStandIn) doInfo(args []string) hostworker.DockerResult {
 	return res(0, string(out), "")
 }
 
-func (d *dockerStandIn) doNetwork(args []string) hostworker.DockerResult {
-	name := args[len(args)-1]
-	switch args[0] {
-	case "inspect":
-		if !d.networks[args[1]] {
-			return res(1, "", "")
-		}
-		return res(0, d.subnets[args[1]], "")
-	case "rm":
-		for _, c := range d.containers {
-			if c.running && c.network == name {
-				return res(1, "", "Error response from daemon: error while removing network: network "+name+" has active endpoints")
-			}
-		}
-		delete(d.networks, name)
-		return res(0, "", "")
-	}
-	if d.networks[name] { // as the real daemon: a second create of the same name fails
-		return res(1, "", "Error response from daemon: network with name "+name+" already exists")
-	}
-	d.networks[name] = true
-	if i := slices.Index(args, "--subnet"); i >= 0 {
-		d.subnets[name] = args[i+1]
-	}
-	return res(0, "", "")
-}
-
 func (d *dockerStandIn) doVolume(args []string) hostworker.DockerResult {
 	switch args[0] {
 	case "inspect":
 		if d.volumes[args[1]] {
 			return res(0, "", "")
 		}
-		return res(1, "", "")
+		return res(1, "", "Error response from daemon: get "+args[1]+": no such volume")
 	case "rm":
 		for _, name := range args[1:] {
-			if !strings.HasPrefix(name, "-") {
-				delete(d.volumes, name)
+			if strings.HasPrefix(name, "-") {
+				continue
 			}
+			if user := d.userOf(name); user != "" {
+				return res(1, "", "Error response from daemon: remove "+name+": volume is in use - ["+user+"]")
+			}
+			delete(d.volumes, name)
 		}
 		return res(0, "", "")
 	}
@@ -303,23 +304,14 @@ func (d *dockerStandIn) doVolume(args []string) hostworker.DockerResult {
 	return res(0, "", "")
 }
 
-func (d *dockerStandIn) doContainer(args []string) hostworker.DockerResult {
-	c, ok := d.containers[args[len(args)-1]]
-	switch {
-	case !ok:
-		return res(1, "", "no such container")
-	case c.running:
-		return res(0, "true", "")
+// userOf is a container that mounts the volume ("" for none).
+func (d *dockerStandIn) userOf(volume string) string {
+	for name, c := range d.containers {
+		if slices.ContainsFunc(c.mounts, func(m string) bool { return strings.HasPrefix(m, volume+":") }) {
+			return name
+		}
 	}
-	return res(0, "false", "")
-}
-
-func (d *dockerStandIn) doInspect(args []string) hostworker.DockerResult {
-	name := args[len(args)-1]
-	if _, ok := d.containers[name]; !ok {
-		return res(1, "", "")
-	}
-	return res(0, "10.0.0."+itoa(len(name)), "")
+	return ""
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }
@@ -327,13 +319,36 @@ func itoa(n int) string { return strconv.Itoa(n) }
 // labelsOf are the --label values of a docker run.
 func labelsOf(args []string) map[string]string {
 	labels := map[string]string{}
-	for i := 1; i < len(args); i++ {
-		if args[i-1] == "--label" {
-			k, v, _ := strings.Cut(args[i], "=")
-			labels[k] = v
-		}
+	for _, label := range valuesOf(args, "--label") {
+		k, v, _ := strings.Cut(label, "=")
+		labels[k] = v
 	}
 	return labels
+}
+
+// valuesOf are the arguments after each flag.
+func valuesOf(args []string, flag string) []string {
+	var values []string
+	for i := 1; i < len(args); i++ {
+		if args[i-1] == flag {
+			values = append(values, args[i])
+		}
+	}
+	return values
+}
+
+// missingSource is what docker says of a --mount whose file is not there (-v would make a folder of it).
+func missingSource(args []string) string {
+	for _, mount := range valuesOf(args, "--mount") {
+		for _, part := range strings.Split(mount, ",") {
+			if path, ok := strings.CutPrefix(part, "source="); ok {
+				if _, err := os.Stat(path); err != nil {
+					return `Error response from daemon: invalid mount config for type "bind": bind source path does not exist: ` + path
+				}
+			}
+		}
+	}
+	return ""
 }
 
 func (d *dockerStandIn) doRun(ctx context.Context, args []string) (hostworker.DockerResult, error) {
@@ -366,14 +381,24 @@ func (d *dockerStandIn) doRun(ctx context.Context, args []string) (hostworker.Do
 		}
 		d.envSeen = append(d.envSeen, seen)
 	}
-	labels := labelsOf(args)
+	made := &standInContainer{labels: labelsOf(args), network: argAfter(args, "--network"), fixed: argAfter(args, "--ip"),
+		mounts: valuesOf(args, "-v")}
+	wrong := missingSource(args)
+	if wrong == "" {
+		wrong = d.join(made)
+	}
+	if wrong != "" {
+		d.mu.Unlock()
+		return res(125, "", "docker: "+wrong), nil
+	}
+	made.running = true
 	if slices.Contains(args, "--rm") {
 		if slices.Contains(args, "--env-file") {
 			d.onceEnvFiles = append(d.onceEnvFiles, envText)
 		}
 		d.rmN++
 		name := "rm-" + itoa(d.rmN)
-		d.containers[name] = &standInContainer{labels: labels, running: true, network: argAfter(args, "--network")}
+		d.containers[name] = made
 		d.order = append(d.order, name)
 		block, blocked := d.block, d.blocked
 		if d.overtime != nil && d.overtime(args) {
@@ -400,7 +425,7 @@ func (d *dockerStandIn) doRun(ctx context.Context, args []string) (hostworker.Do
 	if _, ok := d.containers[name]; !ok {
 		d.order = append(d.order, name)
 	}
-	d.containers[name] = &standInContainer{labels: labels, running: true, network: argAfter(args, "--network")}
+	d.containers[name] = made
 	return res(0, "c0ffee", ""), nil
 }
 

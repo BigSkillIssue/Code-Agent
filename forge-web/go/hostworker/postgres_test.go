@@ -127,7 +127,7 @@ func TestAStoppedDatabaseIsStartedBeforeItsDump(t *testing.T) {
 	calls := d.callsOf("")[before:]
 	start := slices.IndexFunc(calls, func(c []string) bool { return slices.Equal(c, []string{"start", shopDB}) })
 	ready := slices.IndexFunc(calls, func(c []string) bool {
-		return slices.Equal(c, []string{"exec", shopDB, "pg_isready", "-U", "app", "-d", "app"})
+		return slices.Equal(c, []string{"exec", shopDB, "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "app"})
 	})
 	dump := slices.IndexFunc(calls, func(c []string) bool { return slices.Contains(c, "pg_dump") })
 	if start < 0 || ready < start || dump < ready {
@@ -158,7 +158,7 @@ func TestWaitReadyGivesUpAfterItsTime(t *testing.T) {
 		t.Errorf("pg_isready asked %d times, want 2 or 3 in 1.5 s", len(asked))
 	}
 	for _, c := range asked {
-		if !slices.Equal(c, []string{"exec", "forge-x-db", "pg_isready", "-U", "app", "-d", "app"}) {
+		if !slices.Equal(c, []string{"exec", "forge-x-db", "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "app"}) {
 			t.Errorf("asked %q", c)
 		}
 	}
@@ -173,6 +173,7 @@ func TestTheThrowawayDatabaseIsInMemoryAndLabelled(t *testing.T) {
 	dir := t.TempDir()
 	d := newDockerStandIn()
 	r := runnerFor(dir, d)
+	d.addNetwork("forge-check-abc123", nil, "10.88.7.0/24")
 	url, err := r.ThrowawayDatabase(context.Background(), jobA, "forge-check-abc123-db", "forge-check-abc123", "shop",
 		[]string{"/work/db.dump:/restore/db.dump:ro"})
 	if err != nil {
@@ -199,7 +200,7 @@ func TestTheThrowawayDatabaseIsInMemoryAndLabelled(t *testing.T) {
 		t.Errorf("the env file %s is left", path)
 	}
 	password, ok := strings.CutPrefix(url, "postgresql://app:")
-	password, ok2 := strings.CutSuffix(password, "@forge-check-abc123-db:5432/app")
+	password, ok2 := strings.CutSuffix(password, "@10.88.7.2:5432/app")
 	if !ok || !ok2 || len(password) != 22 || strings.Trim(password, urlSafe) != "" {
 		t.Errorf("url = %q, want a token_urlsafe(16) password", url)
 	}
@@ -212,7 +213,7 @@ func TestTheThrowawayDatabaseIsInMemoryAndLabelled(t *testing.T) {
 	if !slices.Equal(env, []string{"POSTGRES_DB=app", "POSTGRES_PASSWORD=" + password, "POSTGRES_USER=app"}) {
 		t.Errorf("the database's env = %q", env)
 	}
-	if !d.called("exec", "forge-check-abc123-db", "pg_isready", "-U", "app", "-d", "app") {
+	if !d.called("exec", "forge-check-abc123-db", "pg_isready", "-h", "127.0.0.1", "-U", "app", "-d", "app") {
 		t.Errorf("the throwaway database was not waited for")
 	}
 	d.fail["postgres:16"] = true
@@ -238,7 +239,7 @@ func TestTheDatabasePasswordIsMadeOnceAndKept(t *testing.T) {
 	if err := json.Unmarshal(raw, &kept); err != nil || len(kept["password"]) != 32 || strings.Trim(kept["password"], urlSafe) != "" {
 		t.Fatalf("db.json = %s, want {\"password\": token_urlsafe(24)}", raw)
 	}
-	want := "DATABASE_URL=postgresql://app:" + kept["password"] + "@forge-shop-staging-db:5432/app\n"
+	want := "DATABASE_URL=postgresql://app:" + kept["password"] + "@" + shopDBAddress + ":5432/app\n"
 	if !strings.Contains(d.envFile("forge-shop-staging-api-r1"), want) {
 		t.Errorf("the api's env has not %q", want)
 	}
@@ -287,7 +288,8 @@ func TestADatabaseThatDoesNotStartFailsTheRelease(t *testing.T) {
 func TestAStoppedDatabaseIsStartedNotMadeAgain(t *testing.T) {
 	dir := t.TempDir()
 	d := newDockerStandIn()
-	d.containers[shopDB] = &standInContainer{labels: map[string]string{"forge.app": "shop", "forge.role": "database"}}
+	d.addNetwork("forge-shop-staging", map[string]string{"forge.app": "shop"}, "172.18.0.0/16")
+	d.containers[shopDB] = &standInContainer{network: "forge-shop-staging", labels: map[string]string{"forge.app": "shop", "forge.role": "database"}}
 	d.order = []string{shopDB}
 	if res := mustRun(t, runnerFor(dir, d), deployJob(1, nil), tarball(t, filepath.Join(dir, "s.tgz"), nil), nil); !res.OK {
 		t.Fatalf("release = %+v", res)
@@ -297,5 +299,55 @@ func TestAStoppedDatabaseIsStartedNotMadeAgain(t *testing.T) {
 	}
 	if !d.called("container", "inspect", "-f", "{{.State.Running}}", shopDB) {
 		t.Errorf("no container inspect: %q", d.callsOf("container"))
+	}
+}
+
+// Half-written dumps of a worker that was killed hold customer data and no job names them again (N2).
+func TestHalfWrittenDumpsAreRemoved(t *testing.T) {
+	r, _, _ := releasedUpTo(t, 1)
+	backups := filepath.Join(r.Folder("shop", host.Staging), "backups")
+	part := filepath.Join(backups, ".dump-123.part")
+	writeUnder(t, filepath.Join(backups, "1000-r0.dump"), "old")
+	writeUnder(t, filepath.Join(backups, "notes.txt"), "keep")
+	writeUnder(t, part, "customer data")
+	if res := mustRun(t, r, shopJob(host.Backup, 0, nil), "", nil); !res.OK {
+		t.Fatalf("backup = %+v", res)
+	}
+	if got := backupsOf(t, filepath.Dir(r.Data)); len(got) != 3 || got[0] != "1000-r0.dump" || got[2] != "notes.txt" {
+		t.Errorf("after a backup: %q, want both dumps and notes.txt", got)
+	}
+	for name, cleanUp := range map[string]func() error{
+		"CleanUp":            func() error { return hostworker.CleanUp(r.Data) },
+		"HostRunner.CleanUp": func() error { return hostworker.CleanUpHost(context.Background(), r) },
+	} {
+		writeUnder(t, part, "customer data")
+		if err := cleanUp(); err != nil {
+			t.Errorf("%s = %v", name, err)
+		}
+		if got := backupsOf(t, filepath.Dir(r.Data)); len(got) != 3 || exists(part) {
+			t.Errorf("after %s: %q, want both dumps and notes.txt", name, got)
+		}
+	}
+}
+
+func TestABackupLeavesTheDumpAnotherAppIsWriting(t *testing.T) {
+	r, d, dir := releasedUpTo(t, 1)
+	if res := mustRun(t, r, envJob(host.Release, "shop", host.Production, 1, nil), sourceOf(t, dir, "p"), nil); !res.OK {
+		t.Fatalf("production = %+v", res)
+	}
+	during := 0
+	d.setHook(func(_ context.Context, args []string) (hostworker.DockerResult, error, bool) {
+		if slices.Contains(args, "pg_dump") && args[1] == "forge-shop-production-db" {
+			during++ // production's dump is half written while staging is backed up and pruned
+			if res := mustRun(t, r, shopJob(host.Backup, 0, nil), "", nil); !res.OK {
+				t.Errorf("staging's backup = %+v", res)
+			}
+		}
+		return pass()
+	})
+	result := mustRun(t, r, envJob(host.Backup, "shop", host.Production, 0, nil), "", nil)
+	dumps, _ := filepath.Glob(filepath.Join(r.Folder("shop", host.Production), "backups", "*-r1.dump"))
+	if !result.OK || during != 1 || len(dumps) != 1 {
+		t.Errorf("production's backup = %+v, dumps %q", result, dumps)
 	}
 }

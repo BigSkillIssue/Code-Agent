@@ -56,7 +56,7 @@ func (c *Client) runApp(ctx context.Context, job host.HostJob) (host.JobResult, 
 	over := timedOut(ctx, runCtx)
 	cancel()
 	switch {
-	case over:
+	case over && (err != nil || !result.OK): // what did get done is reported as it is, or the server would offer it again
 		return host.JobResult{}, errTooLong
 	case err != nil:
 		return host.JobResult{}, err

@@ -37,6 +37,9 @@ var (
 		Fix: "docker network create --subnet 10.89.0.0/24 forge-build"}
 )
 
+// okNames is the check of names under gVisor (UW06a's fix round, point 9; not in Python).
+var okNames = hostworker.Check{Name: "names", OK: true, Detail: "a gVisor container finds pypi.org"}
+
 func noSandbox(why string) hostworker.Check {
 	return hostworker.Check{Name: "sandbox", Detail: "a hardened gVisor container does not start: " + why,
 		Fix: "see Docker's log (journalctl -u docker) and docs/EINRICHTUNG.md §11"}
@@ -46,9 +49,18 @@ func noSandbox(why string) hostworker.Check {
 func readyDocker() *dockerStandIn {
 	d := newDockerStandIn()
 	d.userns = true
-	d.networks["forge-build"] = true
-	d.subnets["forge-build"] = "10.89.0.0/24"
+	d.addNetwork("forge-build", nil, "10.89.0.0/24")
 	return d
+}
+
+// dockerChecks are doctor's Docker checks with a resolv.conf as `run` writes it.
+func dockerChecks(t *testing.T, d hostworker.Docker, image string, root bool) []hostworker.Check {
+	t.Helper()
+	data := t.TempDir()
+	if err := hostworker.WriteResolvConf(data, []string{"9.9.9.9"}); err != nil {
+		t.Fatal(err)
+	}
+	return hostworker.DockerChecks(context.Background(), d, image, root, hostworker.ResolvConf(data))
 }
 
 // checksAre compares doctor's checks one by one, in order.
@@ -64,8 +76,8 @@ func TestAReadyHostPassesTheDockerChecks(t *testing.T) {
 		t.Errorf("TestImage = %q", hostworker.TestImage)
 	}
 	d := readyDocker()
-	checksAre(t, "a ready host", hostworker.DockerChecks(context.Background(), d, hostworker.TestImage, true),
-		okGvisor, okUserns, okWorker, okSandbox, okNetwork)
+	checksAre(t, "a ready host", dockerChecks(t, d, hostworker.TestImage, true),
+		okGvisor, okUserns, okWorker, okSandbox, okNetwork, okNames)
 	want := [][]string{
 		{"info", "--format", "{{json .Runtimes}}"},
 		{"info", "--format", "{{json .SecurityOptions}}"},
@@ -73,8 +85,9 @@ func TestAReadyHostPassesTheDockerChecks(t *testing.T) {
 			"--pids-limit", "64", "--memory", "64m", hostworker.TestImage, "true"}),
 		{"network", "inspect", "forge-build", "-f", "{{(index .IPAM.Config 0).Subnet}}"},
 	}
-	if got := d.callsOf(""); !reflect.DeepEqual(got, want) {
-		t.Errorf("calls =\n%q\nwant\n%q", got, want)
+	got := d.callsOf("")
+	if len(got) != len(want)+1 || !reflect.DeepEqual(got[:len(want)], want) { // the last is the names' (below)
+		t.Errorf("calls =\n%q\nwant\n%q and a look-up", got, want)
 	}
 	if got := d.limitOf(having("true")); got != 300 {
 		t.Errorf("the test container has %d s, want 300", got)
@@ -84,38 +97,38 @@ func TestAReadyHostPassesTheDockerChecks(t *testing.T) {
 func TestTheDockerChecksNameEveryMissingPiece(t *testing.T) {
 	d := newDockerStandIn()
 	d.fail[hostworker.TestImage] = true
-	checksAre(t, "a bare host", hostworker.DockerChecks(context.Background(), d, hostworker.TestImage, true),
+	checksAre(t, "a bare host", dockerChecks(t, d, hostworker.TestImage, true),
 		okGvisor, noUserns, okWorker, noSandbox("npm ERR! build failed"), noNetwork)
 	if slices.ContainsFunc(d.callsOf("network"), func(c []string) bool { return c[1] != "inspect" }) {
 		t.Errorf("the doctor changed networks: %q", d.callsOf("network"))
 	}
 
 	d = readyDocker()
-	d.subnets["forge-build"] = "172.18.0.0/16"
-	checksAre(t, "another subnet, not root", hostworker.DockerChecks(context.Background(), d, hostworker.TestImage, false),
+	d.addNetwork("forge-build", nil, "172.18.0.0/16")
+	checksAre(t, "another subnet, not root", dockerChecks(t, d, hostworker.TestImage, false),
 		okGvisor, okUserns, noRoot, okSandbox, noNetwork)
 
 	d = readyDocker()
 	d.hook = answers(reply{having("network", "inspect"), res(0, "10.89.0.0/24\n", "")},
 		reply{having("example.org/test:1"), res(1, "", strings.Repeat("ß", 400)+"END")})
-	checksAre(t, "another image", hostworker.DockerChecks(context.Background(), d, "example.org/test:1", true),
+	checksAre(t, "another image", dockerChecks(t, d, "example.org/test:1", true),
 		okGvisor, okUserns, okWorker, noSandbox(strings.Repeat("ß", 297)+"END"), okNetwork)
 
 	d = readyDocker()
 	d.overtime = having("true")
-	checksAre(t, "a container that hangs", hostworker.DockerChecks(context.Background(), d, hostworker.TestImage, true),
+	checksAre(t, "a container that hangs", dockerChecks(t, d, hostworker.TestImage, true),
 		okGvisor, okUserns, okWorker, noSandbox("docker run took longer than 300s"), okNetwork)
 }
 
 func TestWithoutGvisorTheDoctorSaysHowToInstallIt(t *testing.T) {
 	d := readyDocker()
 	d.runtimes = []string{"runc"}
-	checksAre(t, "runc only", hostworker.DockerChecks(context.Background(), d, hostworker.TestImage, true),
+	checksAre(t, "runc only", dockerChecks(t, d, hostworker.TestImage, true),
 		hostworker.Check{Name: "gVisor", Detail: noRunsc, Fix: noRunscHint})
 	if calls := d.callsOf(""); len(calls) != 1 {
 		t.Errorf("without gVisor docker was still asked %q", calls)
 	}
-	checksAre(t, "no daemon", hostworker.DockerChecks(context.Background(), answering(1, "", "Cannot connect to the Docker daemon"), hostworker.TestImage, true),
+	checksAre(t, "no daemon", dockerChecks(t, answering(1, "", "Cannot connect to the Docker daemon"), hostworker.TestImage, true),
 		hostworker.Check{Name: "gVisor", Detail: "Docker does not answer: Cannot connect to the Docker daemon", Fix: noAnswer})
 
 	// No docker program at all: Python's doctor broke off with a traceback; here it is a failed check.
@@ -124,7 +137,7 @@ func TestWithoutGvisorTheDoctorSaysHowToInstallIt(t *testing.T) {
 	missing.hook = func(context.Context, []string) (hostworker.DockerResult, error, bool) {
 		return hostworker.DockerResult{}, errors.New(why), true
 	}
-	checksAre(t, "no docker program", hostworker.DockerChecks(context.Background(), missing, hostworker.TestImage, true),
+	checksAre(t, "no docker program", dockerChecks(t, missing, hostworker.TestImage, true),
 		hostworker.Check{Name: "gVisor", Detail: "Docker does not answer: " + why, Fix: noAnswer})
 }
 
@@ -137,8 +150,8 @@ func TestUnderUsernsTheWorkerMustBeRoot(t *testing.T) {
 	} {
 		d := readyDocker()
 		d.userns = tc.userns
-		checks := hostworker.DockerChecks(context.Background(), d, hostworker.TestImage, tc.root)
-		if len(checks) != 5 || checks[2] != tc.want {
+		checks := dockerChecks(t, d, hostworker.TestImage, tc.root)
+		if len(checks) != 6 || checks[2] != tc.want {
 			t.Errorf("userns %v, root %v: %s, want %+v", tc.userns, tc.root, hostworker.Report(checks), tc.want)
 		}
 	}

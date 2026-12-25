@@ -315,3 +315,40 @@ Beide Teile sind 🔒 und brauchen eine Sicherheitsprüfung.
 - `tail` zählt in Zeichen (Runen). agent_sql schneidet `[:19000]` vom Anfang.
 - Nur stdlib, x/crypto und x/sys. Jede Datei hat höchstens 500 Zeilen.
 - Gate: `cd forge-web/go && gofmt -l . && go vet ./... && GOOS=windows go vet ./... && GOOS=darwin go vet ./... && go test -count=1 ./...`.
+
+
+# Fix round after UW06a's review, with the two faults under real gVisor (orchestrator, 2026-12-25, binding)
+
+**Round 1** (M1–M6, N1–N4) as in `hostworker/API-UW06a.md` and the tests of `pending/uw06a-round1-tests.patch`. In addition:
+1. Deploying the live release again from the same source starts its existing containers, checks their health and answers
+   ok; nothing is removed or rebuilt.
+2. The clean-up at the start (`(*HostRunner).CleanUp`) removes every container and every network with a `forge.job`
+   label: also UW06b's checks and drills and UW07b's builds and emulators. So all of them carry it, the networks too.
+
+**Names under gVisor** (Docker's name server 127.0.0.11 does not exist inside runsc):
+3. `DATABASE_URL` holds the database's address, not its container's name.
+4. The worker chooses the app network's subnet itself: the first free /24 of 10.88.0.0/16, found by looking at Docker's
+   networks. `docker network create --subnet 10.88.N.0/24 --ip-range 10.88.N.128/25 --label forge.database=10.88.N.2`;
+   the database runs with `--ip 10.88.N.2`, which no other container of the network can get, also after Docker's
+   restart. Docker says the subnet overlaps: the next one, a few times, then a `*HostError`. No free one: a `*HostError`.
+5. A network without that label (made by the Python worker) stays as it is: no `--ip`, and the URL has the address that
+   `docker inspect` gives once the database runs. The throwaway databases of checks and drills do the same.
+   An empty or odd address is an error, never a URL without a host.
+6. Containers of gVisor that reach the internet (builds, Android builds, services, migrations) get
+   `--mount type=bind,source=<data>/resolv.conf,target=/etc/resolv.conf,readonly`. The worker writes the file (0644,
+   atomic) at its start: `nameserver` lines, `options timeout:2 attempts:2`. Never for `--network none` or `--internal`.
+7. Which servers: `run --dns ADDRESS` (repeatable, at most 3), else the host's own from
+   `/run/systemd/resolve/resolv.conf`, then `/etc/resolv.conf`, else 9.9.9.9 and 149.112.112.112. IPv4 only, and
+   none of the networks the firewall closes (`privateNetworks`): from the host's files such a one is skipped, given with
+   `--dns` it is refused with a reason (exit 2).
+8. `pg_isready` asks with `-h 127.0.0.1`, everywhere.
+9. `doctor` checks names under gVisor: a hardened container on the build network with that resolv.conf looks up a public
+   name (as `pypi.org`) with the test image's own tools; the fix names `--dns` and the firewall. Not a failure of the
+   other checks, and only when Docker, gVisor and the build network are ok.
+
+The Python worker gets both fixes as well (user, 2026-12-25; `review-phase1.md`).
+
+**Confirmed after the tests (2026-12-25):** the live release again with one of its containers missing is `ok` false and
+rebuilds nothing (the text says that a new release number helps); `doctor` without a `resolv.conf` uses a temporary file
+and leaves the data folder alone; changed settings under the same number and source are not taken over; at most 5 tries
+for a subnet. The Python worker gets the same fixes (user, 2026-12-25; `review-phase1.md`).

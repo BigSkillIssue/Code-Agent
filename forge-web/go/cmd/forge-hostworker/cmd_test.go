@@ -61,8 +61,9 @@ func testEnv(t *testing.T, vars map[string]string) (env, context.CancelFunc) {
 	}
 	e.preflight = nil
 	e.runner = hostworker.PlaceholderRunner{}
-	e.host = nil   // no Docker: the preflight and runner above are used as they are (UW06a)
-	e.checks = nil // nor for doctor (UW06b, cmd_doctor_test.go)
+	e.host = nil        // no Docker: the preflight and runner above are used as they are (UW06a)
+	e.checks = nil      // nor for doctor (UW06b, cmd_doctor_test.go)
+	e.resolvConfs = nil // not this machine's name servers (cmd_dns_test.go)
 	e.disk = func(string) (uint64, uint64, error) { return 100 << 30, 200 << 30, nil }
 	return e, cancel
 }

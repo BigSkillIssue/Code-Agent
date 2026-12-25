@@ -25,11 +25,12 @@ const (
 var bundleStages = [...]string{"app", "build", "outputs", "bundle", "release", "app-release.aab"}
 
 // androidArgs is `docker run` for the Gradle build: the tests, then the release bundle.
-func androidArgs(job host.HostJob, folder, user string) []string {
+func androidArgs(job host.HostJob, folder, user, data string) []string {
 	args := []string{"run", "--rm"}
 	args = append(args, hardened(user)...)
-	return append(args, "--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", buildNetwork,
-		"--memory", "6g", "--cpus", "4", "--pids-limit", "4096", // Gradle and the Kotlin compiler
+	args = append(args, "--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m", "--network", buildNetwork)
+	args = append(args, resolvMount(data)...)
+	return append(args, "--memory", "6g", "--cpus", "4", "--pids-limit", "4096", // Gradle and the Kotlin compiler
 		"-v", folder+":/app", "-w", "/app", "-e", "HOME=/tmp", "-e", "GRADLE_USER_HOME=/tmp/gradle",
 		"--label", "forge.app="+job.App, "--label", "forge.role=android", "--label", "forge.job="+job.ID,
 		job.Android.Image, "./gradlew", "--no-daemon", "-PversionCode="+strconv.Itoa(job.Android.VersionCode),
@@ -41,7 +42,7 @@ func androidArgs(job host.HostJob, folder, user string) []string {
 func (r *HostRunner) android(ctx context.Context, job host.HostJob, source string) (host.JobResult, error) {
 	work := filepath.Join(r.Data, "android", job.ID)
 	defer r.cleanUpAfter(ctx, job.ID, work, "")
-	if err := r.unpackWork(source, work); err != nil {
+	if err := r.unpackWork(ctx, source, work); err != nil {
 		return host.JobResult{}, err
 	}
 	folder := filepath.Join(work, androidFolder)
@@ -52,7 +53,7 @@ func (r *HostRunner) android(ctx context.Context, job host.HostJob, source strin
 	if err := r.ensureBuildNetwork(ctx); err != nil {
 		return host.JobResult{}, err
 	}
-	built, err := r.throwaway(ctx, job.ID, androidWait, androidArgs(job, folder, r.User)...)
+	built, err := r.throwaway(ctx, job.ID, androidWait, androidArgs(job, folder, r.User, r.Data)...)
 	if err != nil {
 		return host.JobResult{}, err
 	}

@@ -95,7 +95,7 @@ func TestTheAndroidBuildRunsWithoutSecrets(t *testing.T) {
 	}
 	work := filepath.Join(dir, "host", "android", jobA)
 	want := cat([]string{"run", "--rm"}, hardenedAs("1500:1500"), []string{"--read-only", "--tmpfs", "/tmp:rw,exec,size=4096m",
-		"--network", "forge-build", "--memory", "6g", "--cpus", "4", "--pids-limit", "4096",
+		"--network", "forge-build"}, resolvMount(filepath.Join(dir, "host")), []string{"--memory", "6g", "--cpus", "4", "--pids-limit", "4096",
 		"-v", filepath.Join(work, "android") + ":/app", "-w", "/app", "-e", "HOME=/tmp", "-e", "GRADLE_USER_HOME=/tmp/gradle",
 		"--label", "forge.app=shop", "--label", "forge.role=android", "--label", jobLabel, androidImage,
 		"./gradlew", "--no-daemon", "-PversionCode=7", "-PversionName=1.0.7", "testReleaseUnitTest", "bundleRelease"})

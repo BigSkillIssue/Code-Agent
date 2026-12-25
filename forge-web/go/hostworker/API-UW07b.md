@@ -53,4 +53,5 @@ do not change.
 
 `Unpack`, `HandOver`, `BuildNetwork` and the time limits become UW06a's `unpack`, `handOver`, `buildNetwork`,
 `dockerFor`/`dockerOutFor` and `(DockerResult).Tail`: do not define these names here. `cmd/forge-hostworker` sets
-`MakeDevice` only then. `CleanUp` removes only files, `<Data>/devices` too; the containers of a crash are for the review (UW06a, M4).
+`MakeDevice` only then. `CleanUp(data)` removes only files, `<Data>/devices` too; the containers of a crash are removed by
+`(*HostRunner).CleanUp` (API-UW06a.md, *Round 1* and *Fix round*).
