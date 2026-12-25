@@ -714,3 +714,11 @@ Tests:
 1. `core/src/factory/store-listing.ts`. 2. Verträge für `AgeRating`, `ListingDraft`, `StoreListing` erweitern: ja. 3. `laxBool` nur für Wahrheitswerte. 4. `listingProblems` mit Pythons Texten und `loc`-Format.
 5. Umfang: Modelle, `saveListing`, die vier Konstanten, beide Optionslisten, `SCREENS_DIR`, `OUT_DIR`, `screenFileName`, `saveScreen`. **Nicht** jetzt: die Textfunktionen der Stufe B und `saveApproval` (erst mit UW13), also auch keine goldenen Daten dafür.
 6./7. Neuplanung in UW13/UW24. 8. `CATEGORIES`, `LIMITS`, Feldnamen exportieren: ja. 9. Kein Zeilenende: byte-gleich zu Python. 10. Kompaktes JSON in der Datenbank.
+
+**Nachträge (2026-12-25, bindend)**
+1. Ein Schema mit `/` wird gebaut; im Archivnamen wird jedes unerlaubte Zeichen zu `_`. Führendes `-` wird abgelehnt, auch bei der UDID.
+2. Ein Abbruch endet mit `signal.reason`, nicht mit `AppleBuildError`.
+3. `xcodebuild -list` und `simctl list` liefern JSON nur auf stdout: Für diese beiden Aufrufe wird stdout allein gelesen, stderr nur für die Fehlermeldung. Warnungen dort machen das JSON sonst unlesbar.
+4. `close()` kennt einen Simulator schon, bevor `simctl boot` startet; nur ein Exit-Code ≠ 0 nimmt ihn wieder heraus. So fährt auch ein Abbruch mitten im Hochfahren ihn herunter.
+5. Fehlt nach einem Foto die PNG-Datei, ist das ein `AppleBuildError` („the screenshot was not written").
+6. Der goldene Fall „a line number beyond 2^53" wird im Test ausgelassen, mit Begründung.
