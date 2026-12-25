@@ -90,6 +90,15 @@ func (a *API) send(req *http.Request) (*http.Response, error) {
 	return client.Do(req)
 }
 
+// exchange sends a request and gives back any answer; the device sessions read its status themselves.
+func (a *API) exchange(ctx context.Context, method, path string, body io.Reader, contentType string) (*http.Response, error) {
+	req, err := a.request(ctx, method, path, body, contentType)
+	if err != nil {
+		return nil, err
+	}
+	return a.send(req)
+}
+
 // call sends a request and refuses any answer that is not a success, as httpx's raise_for_status does.
 // The caller closes the body of the answer it gets.
 func (a *API) call(ctx context.Context, method, path string, body io.Reader, contentType string) (*http.Response, error) {

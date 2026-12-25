@@ -59,7 +59,7 @@ func (r *HostRunner) android(ctx context.Context, job host.HostJob, source strin
 	if built.Code != 0 {
 		return host.JobResult{OK: false, Error: "the Android build or its tests failed", LogTail: built.Tail()}, nil
 	}
-	bundle := openBundle(folder)
+	bundle := openBuilt(folder, bundleStages[:])
 	if bundle == nil {
 		return host.JobResult{OK: false, Error: "the build made no release bundle", LogTail: built.Tail()}, nil
 	}
@@ -75,12 +75,12 @@ func (r *HostRunner) android(ctx context.Context, job host.HostJob, source strin
 	return host.JobResult{OK: true, Checks: []host.CheckState{made}}, nil
 }
 
-// openBundle opens the release bundle when it is a plain file on a path of plain folders, else nil. The build's
-// own code wrote that folder and the worker is root: a link anywhere on the way, the folder itself included,
-// would send a file of the host to Forge Web.
-func openBundle(folder string) *os.File {
+// openBuilt opens what a build left in folder at stages when it is a plain file on a path of plain folders, else
+// nil. The build's own code wrote that folder and the worker is root: a link anywhere on the way, the folder
+// itself included, would hand out a file of the host.
+func openBuilt(folder string, stages []string) *os.File {
 	path := folder
-	for _, stage := range bundleStages {
+	for _, stage := range stages {
 		if info, err := os.Lstat(path); err != nil || !info.IsDir() {
 			return nil
 		}
@@ -89,13 +89,13 @@ func openBundle(folder string) *os.File {
 	if info, err := os.Lstat(path); err != nil || !info.Mode().IsRegular() {
 		return nil
 	}
-	bundle, err := os.OpenFile(path, os.O_RDONLY|plainOpen, 0)
+	built, err := os.OpenFile(path, os.O_RDONLY|plainOpen, 0)
 	if err != nil {
 		return nil
 	}
-	if info, err := bundle.Stat(); err != nil || !info.Mode().IsRegular() {
-		bundle.Close()
+	if info, err := built.Stat(); err != nil || !info.Mode().IsRegular() {
+		built.Close()
 		return nil
 	}
-	return bundle
+	return built
 }

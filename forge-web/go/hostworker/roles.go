@@ -7,14 +7,15 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/devicesession"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
 
 // measure is one usage report's measurement.
 type measure func(ctx context.Context) (host.HostUsage, error)
 
-// startRoleLoops starts the loops of the host's roles: reporting what the apps use, or a storage node's
-// room for blobs. The other roles have nothing to run yet, and the device loop of --devices is UW07's.
+// startRoleLoops starts the loops of the host's roles: reporting what the apps use and, with --devices, the
+// device sessions, or reporting a storage node's room for blobs. The other roles have nothing to run yet.
 func (c *Client) startRoleLoops(ctx context.Context, tasks *sync.WaitGroup) {
 	roles := c.Roles()
 	var others []string
@@ -31,7 +32,7 @@ func (c *Client) startRoleLoops(ctx context.Context, tasks *sync.WaitGroup) {
 	case c.hasRole(host.RoleApps):
 		loop = c.appsUsage
 		if c.Devices {
-			c.log().Warn("--devices: this worker runs no emulators yet")
+			c.startDevices(ctx, tasks)
 		}
 	case c.Devices:
 		c.log().Warn("--devices needs the apps role; no emulators run on this host")
@@ -47,6 +48,17 @@ func (c *Client) startRoleLoops(ctx context.Context, tasks *sync.WaitGroup) {
 		defer tasks.Done()
 		c.reportUsage(ctx, loop)
 	}()
+}
+
+// startDevices starts the loop of the device sessions; Serve waits for its end, so no emulator outlives it.
+func (c *Client) startDevices(ctx context.Context, tasks *sync.WaitGroup) {
+	if c.MakeDevice == nil {
+		c.log().Warn("--devices: this worker runs no emulators yet")
+		return
+	}
+	sessions := &devicesession.Client{Prefix: "/api/host/devices", Work: c.DataDir, Send: c.API.exchange,
+		Make: c.MakeDevice, Log: c.log()}
+	tasks.Go(func() { _ = sessions.Serve(ctx) })
 }
 
 // appsUsage is what the runner measures of the apps.

@@ -332,6 +332,7 @@ func TestCleanUpRemovesWhatNoJobOutlives(t *testing.T) {
 		"drills/" + jobA + "/db.dump":           "PGDMP",
 		"android/" + jobA + "/gradlew":          "#!",
 		"archives/" + jobA + "/backup.tar":      "plain",
+		"devices/" + jobA + "/android/gradlew":  "#!",
 		"outgoing/" + jobA + ".fbk":             "FBK1",
 		"outgoing/" + jobB + ".aab":             "aab",
 		"outgoing/." + jobC + ".fbk.12345.part": "half",
@@ -350,7 +351,7 @@ func TestCleanUpRemovesWhatNoJobOutlives(t *testing.T) {
 	if err := hostworker.CleanUp(data); err != nil {
 		t.Fatalf("CleanUp = %v", err)
 	}
-	for _, gone := range []string{"tmp", "checks", "drills", "android", "archives", "outgoing/." + jobC + ".fbk.12345.part"} {
+	for _, gone := range []string{"tmp", "checks", "drills", "android", "archives", "devices", "outgoing/." + jobC + ".fbk.12345.part"} {
 		if _, err := os.Lstat(filepath.Join(data, filepath.FromSlash(gone))); !errors.Is(err, os.ErrNotExist) {
 			t.Errorf("%s is still there", gone)
 		}

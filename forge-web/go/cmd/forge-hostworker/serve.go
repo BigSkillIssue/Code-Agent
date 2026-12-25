@@ -9,7 +9,9 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/devicesession"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/hostworker"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/devicewire"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
 
@@ -140,11 +142,27 @@ func withDisk(runner hostworker.Runner, data string, disk hostworker.DiskFunc) h
 	return runner
 }
 
+// deviceMaker makes the emulator sessions of --devices; nil without the real runner, which has passed its
+// preflight. A host without KVM takes sessions all the same: each ends at once and tells the agent why.
+func deviceMaker(runner hostworker.Runner, log *slog.Logger) func(devicewire.DeviceOffer) devicesession.Device {
+	r, ok := runner.(*hostworker.HostRunner)
+	if !ok {
+		return nil
+	}
+	if _, err := os.Stat(hostworker.KVMDevice); err != nil {
+		log.Warn("--devices: this host has no " + hostworker.KVMDevice + "; turn on KVM (nested virtualisation on a VM)")
+	}
+	return r.Device
+}
+
 // newClient is the worker's client of the server with the options of `run`.
 func newClient(o serveOptions, token string, key [32]byte, runner hostworker.Runner, disk hostworker.DiskFunc, log *slog.Logger) *hostworker.Client {
 	client := hostworker.NewClient(&hostworker.API{Server: o.server, Token: token, Version: version}, key, runner, o.data)
 	client.Slots, client.Devices, client.Log = o.slots, o.devices, log
 	client.Blobs.MaxBytes = int64(o.blobQuotaGB * 1e9)
 	client.Blobs.Disk = disk
+	if o.devices {
+		client.MakeDevice = deviceMaker(runner, log)
+	}
 	return client
 }

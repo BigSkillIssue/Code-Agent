@@ -28,14 +28,6 @@ const (
 	stopGrace            = time.Second // for the script to see "stop" before the sandbox is closed
 )
 
-// DeviceProblem says the device could not do what was asked; Hint says what may help.
-type DeviceProblem struct {
-	Message, Hint string
-}
-
-// Error is the message.
-func (p *DeviceProblem) Error() string { return p.Message }
-
 func deviceProblem(message string) error { return &DeviceProblem{Message: message} }
 
 // DeviceConfig is the .wsb of a device session, on one line: the session's folder (read and write) and

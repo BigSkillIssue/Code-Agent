@@ -8,6 +8,8 @@ import (
 	"sync"
 	"time"
 
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/devicesession"
+	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/devicewire"
 	"github.com/BigSkillIssue/Code-Agent/forge-web/go/wire/host"
 )
 
@@ -34,8 +36,10 @@ type Client struct {
 	Slots      int           // 1..8
 	Blobs      *BlobStore    // the storage role's
 	Mesh       MeshSync      // nil: none
-	Devices    bool          // --devices (the device loop itself is UW07)
+	Devices    bool          // --devices
 	UsageEvery time.Duration // the usage loop's interval
+	// MakeDevice makes the device of one session, with Devices on an apps host. nil: this host runs none.
+	MakeDevice func(offer devicewire.DeviceOffer) devicesession.Device
 	// Sleep is every wait (backoff and the usage interval); it returns early when ctx ends. nil: a timer.
 	Sleep func(ctx context.Context, d time.Duration)
 	Log   *slog.Logger // nil: slog.Default()

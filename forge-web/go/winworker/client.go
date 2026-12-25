@@ -84,7 +84,7 @@ func (c *Client) Serve(ctx context.Context) error {
 	defer cancel()
 	var jobs sync.WaitGroup
 	if sandbox, ok := c.runner.(*SandboxRunner); ok && c.Devices() {
-		devices := &DeviceClient{api: c.api, sandbox: sandbox, opts: c.opts}
+		devices := newDeviceClient(c.api, sandbox, c.opts)
 		jobs.Go(func() { _ = devices.Serve(ctx) })
 	}
 	backoff := c.opts.Backoff

@@ -21,10 +21,11 @@ GOOS=windows GOARCH=arm64 CGO_ENABLED=0 go build ./cmd/forge-winworker
 | --- | --- |
 | `wire/` | JSON types exchanged with the server, after `forge-web/contracts/` (UW03) |
 | `crypto/` | sealed secrets and `FBK1`, byte for byte against `forge-web/contracts/vectors/` (UW04) |
-| `hostworker/` | Linux host worker: join, long-poll, gVisor runner, Postgres, Caddy, WireGuard (UW05–UW07) |
+| `devicesession/` | the device loop both workers run: poll, start, relay actions and answers (UW07b) |
+| `hostworker/` | Linux host worker: join, long-poll, gVisor runner, Postgres, Caddy, WireGuard, Android emulator (UW05–UW07) |
 | `winworker/` | Windows worker: build, Velopack, Windows Sandbox, device sessions, service (UW08) |
 | `cmd/forge-hostworker/`, `cmd/forge-winworker/` | the two programs |
-| `arch_test.go`, `gomod_test.go` | only allowed modules (no replace, tool or nested module); `wire` and `crypto` never import the workers |
+| `arch_test.go`, `gomod_test.go` | only allowed modules (no replace, tool or nested module); `wire`, `crypto` and `devicesession` never import the workers |
 
 CI: the `go` job in `.github/workflows/forge-web.yml` runs gofmt, vet and the tests on Linux, macOS and
 Windows and cross-builds both programs for linux, darwin and windows on amd64 and arm64.

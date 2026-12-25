@@ -69,6 +69,15 @@ func (a *api) newRequest(ctx context.Context, method, path string, body io.Reade
 	return request, nil
 }
 
+// send sends one request and gives back whatever the server answers; the device loop reads it.
+func (a *api) send(ctx context.Context, method, path string, body io.Reader, contentType string) (*http.Response, error) {
+	request, err := a.newRequest(ctx, method, path, body, contentType)
+	if err != nil {
+		return nil, err
+	}
+	return a.http.Do(request)
+}
+
 // call sends payload as JSON (nothing when nil) and reads the answer; its status and body.
 func (a *api) call(ctx context.Context, method, path string, payload any) (int, []byte, error) {
 	ctx, cancel := context.WithTimeout(ctx, callTimeout)

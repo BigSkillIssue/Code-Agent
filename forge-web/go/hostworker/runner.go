@@ -293,18 +293,23 @@ func (r *HostRunner) docker(ctx context.Context, args ...string) (DockerResult, 
 // container. It uses a fresh context, since the job's own has ended. labels narrow it to the containers that
 // carry them too.
 func (r *HostRunner) removeThrowaways(ctx context.Context, jobID string, labels ...string) {
+	removeLabelled(ctx, r.Docker, jobID, labels...)
+}
+
+// removeLabelled is removeThrowaways on any docker; the device sessions use it, too.
+func removeLabelled(ctx context.Context, d Docker, jobID string, labels ...string) {
 	fresh, cancel := context.WithTimeout(context.WithoutCancel(ctx), cleanUpWait)
 	defer cancel()
 	list := []string{"ps", "-aq", "--filter", "label=forge.job=" + jobID}
 	for _, label := range labels {
 		list = append(list, "--filter", "label="+label)
 	}
-	listed, err := r.docker(fresh, list...)
+	listed, err := dockerFor(fresh, d, dockerWait, list...)
 	if err != nil || listed.Code != 0 {
 		return
 	}
 	if names := splitFields(listed.Out); len(names) > 0 {
-		_, _ = r.docker(fresh, append([]string{"rm", "-f"}, names...)...)
+		_, _ = dockerFor(fresh, d, dockerWait, append([]string{"rm", "-f"}, names...)...)
 	}
 }
 
@@ -379,12 +384,12 @@ func (r *HostRunner) cleanUpAfter(ctx context.Context, jobID, work, network stri
 	_ = os.RemoveAll(work)
 }
 
-// CleanUp removes what no job outlives, at the start of `run`: <data>/tmp, checks, drills, android and
-// archives entirely, and the half-written files in <data>/outgoing. Everything else stays; missing folders
-// are no error.
+// CleanUp removes what no job outlives, at the start of `run`: <data>/tmp, checks, drills, android,
+// archives and devices entirely, and the half-written files in <data>/outgoing. Everything else stays; missing
+// folders are no error.
 func CleanUp(data string) error {
 	var errs []error
-	for _, name := range []string{"tmp", "checks", "drills", "android", "archives"} {
+	for _, name := range []string{"tmp", "checks", "drills", "android", "archives", "devices"} {
 		errs = append(errs, os.RemoveAll(filepath.Join(data, name)))
 	}
 	if err := fwcrypto.RemoveStaleParts(filepath.Join(data, "outgoing")); err != nil && !errors.Is(err, os.ErrNotExist) {

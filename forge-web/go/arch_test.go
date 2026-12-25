@@ -10,6 +10,7 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -21,7 +22,8 @@ var allowedModules = []string{"golang.org/x/crypto", "golang.org/x/sys"}
 
 // sharedLayers must stay free of the workers: the wire types and the crypto are what both workers (and the
 // tests against the Python vectors) build on, so a dependency the other way round would be a cycle in spirit.
-var sharedLayers = []string{"wire", "crypto"}
+// devicesession is the device loop both workers run.
+var sharedLayers = []string{"wire", "crypto", "devicesession"}
 
 var workerLayers = []string{"hostworker", "winworker"}
 
@@ -42,7 +44,17 @@ func TestOnlyAllowedImports(t *testing.T) {
 func TestSharedLayersDoNotImportWorkers(t *testing.T) {
 	graph := packageGraph(modulePath(t), moduleImports(t))
 	for _, v := range layerViolations(graph) {
-		t.Errorf("%s: wire and crypto must not import the workers", v)
+		t.Errorf("%s: the shared layers must not import the workers", v)
+	}
+}
+
+// TestBothWorkersShareTheDeviceLoop: Python had it twice.
+func TestBothWorkersShareTheDeviceLoop(t *testing.T) {
+	graph := packageGraph(modulePath(t), moduleImports(t))
+	for _, worker := range workerLayers {
+		if !slices.Contains(graph[worker], "devicesession") {
+			t.Errorf("%s does not import devicesession", worker)
+		}
 	}
 }
 
@@ -91,7 +103,7 @@ func TestImportRules(t *testing.T) {
 
 func TestLayout(t *testing.T) {
 	graph := packageGraph(modulePath(t), moduleImports(t))
-	for _, pkg := range []string{"wire", "crypto", "hostworker", "winworker", "cmd/forge-hostworker", "cmd/forge-winworker"} {
+	for _, pkg := range []string{"wire", "crypto", "devicesession", "hostworker", "winworker", "cmd/forge-hostworker", "cmd/forge-winworker"} {
 		if _, ok := graph[pkg]; !ok {
 			t.Errorf("package %s is missing", pkg)
 		}
