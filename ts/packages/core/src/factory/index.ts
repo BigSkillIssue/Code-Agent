@@ -13,4 +13,5 @@ export * from "./manifest.js";
 export * from "./names.js";
 export * from "./plist.js";
 export * from "./png-ico.js";
+export * from "./store-listing.js";
 export * from "./windows.js";

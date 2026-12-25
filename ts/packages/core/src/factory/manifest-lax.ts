@@ -52,7 +52,7 @@ function laxInt(value: unknown): number | undefined {
 }
 
 /** pydantic's lax bool: from 0 or 1 and from the words it knows, in any case; anything else is left to zod. */
-function laxBool(value: unknown): boolean | undefined {
+export function laxBool(value: unknown): boolean | undefined {
   if (value === 0 || value === 1) {
     return value === 1;
   }

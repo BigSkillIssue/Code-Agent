@@ -6,6 +6,7 @@ export { checkApp, saveReport } from "./app/check-app.js";
 export type { AppDeps } from "./app/checker.js";
 export { runDev, waitHealthy } from "./app/dev-follow.js";
 export { type Product, type Running, withRunningProduct } from "./app/dev-run.js";
+export { saveListing, saveScreen } from "./apple/store-files.js";
 export { LAST_LINES, LocalExecutor, type LocalExecutorOptions } from "./executor/local-executor.js";
 export {
   LinkError,
